@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 76" width="152" height="152" role="img">
+  <title>PDI139 Organic Chemistry</title>
+  <rect x="2" y="2" width="72" height="72" rx="18" fill="#eee8ff" stroke="#ded0fb"/>
+  <path d="M15 54h46" stroke="#ded0fb"/>
+  <g transform="translate(20 10) scale(1.125)" fill="none" stroke="#6840d8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4h10m-8 0v10L5 25a2 2 0 0 0 2 3h18a2 2 0 0 0 2-3l-8-11V4M9 20h14"/><circle cx="15" cy="23" r="1"/></g>
+  <text x="38" y="67" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#6840d8">PDI139</text>
+</svg>

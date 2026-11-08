@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 76" width="152" height="152" role="img">
+  <title>PHY355 Research methods</title>
+  <rect x="2" y="2" width="72" height="72" rx="18" fill="#eee8ff" stroke="#ded0fb"/>
+  <path d="M15 54h46" stroke="#ded0fb"/>
+  <g transform="translate(20 10) scale(1.125)" fill="none" stroke="#6840d8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="13" r="8"/><path d="m19 19 10 10M9 13h8m-4-4v8"/></g>
+  <text x="38" y="67" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#6840d8">PHY355</text>
+</svg>

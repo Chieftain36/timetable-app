@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 76" width="152" height="152" role="img">
+  <title>MMS207 Creative projects management</title>
+  <rect x="2" y="2" width="72" height="72" rx="18" fill="#e4f5ee" stroke="#c9e9da"/>
+  <path d="M15 54h46" stroke="#c9e9da"/>
+  <g transform="translate(20 10) scale(1.125)" fill="none" stroke="#2a805e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="26" height="17" rx="3"/><path d="M11 10V5h10v5M3 17h26m-15 0v4h4v-4"/></g>
+  <text x="38" y="67" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#2a805e">MMS207</text>
+</svg>

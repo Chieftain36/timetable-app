@@ -1,0 +1,894 @@
+﻿Code,Titles,Theme,SVG
+ACC302,Audit and Assurance (ACCA),finance,ACC/ACC302.svg
+ACC303,Taxation (ACCA),finance,ACC/ACC303.svg
+ACC403,Financial Statement Analysis (ACCA),finance,ACC/ACC403.svg
+ACC407,Enterprise Resource Planning,business,ACC/ACC407.svg
+BIO101,Introduction to general biology,biology,BIO/BIO101.svg
+BIO103,Laboratory Methodology in Biology,biology,BIO/BIO103.svg
+BIO104,General chemistry,chemistry,BIO/BIO104.svg
+CHE104,General chemical laboratory methodology,chemistry,CHE/CHE104.svg
+CHE111,Organic chemistry,chemistry,CHE/CHE111.svg
+CHE115,Psychological and pedagogical practice,psychology,CHE/CHE115.svg
+CHE504,Master's scientific research work 3,research,CHE/CHE504.svg
+CHE506,Instrumental Analytical Chemistry,chemistry,CHE/CHE506.svg
+CSS105,Fundamentals of Programming I,code,CSS/CSS105.svg
+CSS109,Calculus 1,math,CSS/CSS109.svg
+CSS112,Physics 1,physics,CSS/CSS112.svg
+CSS206,Database Management Systems 1,database,CSS/CSS206.svg
+CSS214,Introduction to iOS Programming,code,CSS/CSS214.svg
+CSS215,Introduction to Algorithms,algorithm,CSS/CSS215.svg
+CSS216,Mobile Application Development,code,CSS/CSS216.svg
+CSS217,Software Architecture and Design Patterns,art,CSS/CSS217.svg
+CSS222,Algorithms 1,algorithm,CSS/CSS222.svg
+CSS225,Web programming fundamentals,code,CSS/CSS225.svg
+CSS227,Probability and Mathematical Statistics,statistics,CSS/CSS227.svg
+CSS228,Algorithms 2,algorithm,CSS/CSS228.svg
+CSS241,Cryptography and Network Security,security,CSS/CSS241.svg
+CSS251,Physics 2,physics,CSS/CSS251.svg
+CSS280,Industrial practice 1,education,CSS/CSS280.svg
+CSS281,Industrial Practice 2,education,CSS/CSS281.svg
+CSS309,Low-level Architecture,code,CSS/CSS309.svg
+CSS312,Computer Networks 1,network,CSS/CSS312.svg
+CSS314,Parallel Computing,code,CSS/CSS314.svg
+CSS324,Introduction to Machine Learning,ai,CSS/CSS324.svg
+CSS327,Introduction to Android Programming,code,CSS/CSS327.svg
+CSS330,Data wrangling and visualization,art,CSS/CSS330.svg
+CSS331,Operating Systems,code,CSS/CSS331.svg
+CSS346,FPGA Programming,code,CSS/CSS346.svg
+CSS350,Cloud Computing,network,CSS/CSS350.svg
+CSS356,Introduction to IoT,code,CSS/CSS356.svg
+CSS360,Network Security,security,CSS/CSS360.svg
+CSS365,Ethical Hacking and Penetration Testing,code,CSS/CSS365.svg
+CSS380,Industrial practice 1,education,CSS/CSS380.svg
+CSS381,Industrial practice 2,education,CSS/CSS381.svg
+CSS389,Industrial Practice 1,education,CSS/CSS389.svg
+CSS407,Industrial practice 2,education,CSS/CSS407.svg
+CSS410,Research tools and methods,research,CSS/CSS410.svg
+CSS414,Industrial practice 2,education,CSS/CSS414.svg
+CSS415,IT Management,business,CSS/CSS415.svg
+CSS416,Parallel and Distributed computing,network,CSS/CSS416.svg
+CSS417,Linux Administration,interface,CSS/CSS417.svg
+CSS434,Business analytics,business,CSS/CSS434.svg
+CSS438,Medical Image Processing,health,CSS/CSS438.svg
+CSS439,Distributed Big Data Systems,network,CSS/CSS439.svg
+CSS447,General Project,code,CSS/CSS447.svg
+CSS450,Industrial project (Introduction),code,CSS/CSS450.svg
+CSS451,Industrial project (Development),code,CSS/CSS451.svg
+CSS452,Industrial project (Design),art,CSS/CSS452.svg
+CSS453,Industrial project (Testing),code,CSS/CSS453.svg
+CSS465,Project Management,business,CSS/CSS465.svg
+CSS468,Digital Marketing,business,CSS/CSS468.svg
+CSS469,IT in Education (EdTech),education,CSS/CSS469.svg
+CSS480,Industrial practice 3,education,CSS/CSS480.svg
+CSS481,Industrial practice 3,education,CSS/CSS481.svg
+CSS483,Industrial practice 2,education,CSS/CSS483.svg
+CSS497,Pregraduational Internship,code,CSS/CSS497.svg
+CSS507,"Data Сollection, Wrangling, Analysis and Visualization",art,CSS/CSS507.svg
+CSS516,Research Tools and Methods,research,CSS/CSS516.svg
+CSS571,Research work for the Master's Degree including an internship and a Master's Thesis 1,research,CSS/CSS571.svg
+CSS572,Research work for the Master's Degree including an internship and a Master's Thesis 2,research,CSS/CSS572.svg
+CSS580,Experimental Research Work of Master Student 1,research,CSS/CSS580.svg
+CSS582,Experimental Research Work of Master Student 2,research,CSS/CSS582.svg
+CSS602,Data driven decision making,code,CSS/CSS602.svg
+CSS619,Natural Language Processing and Large Language Models,ai,CSS/CSS619.svg
+CSS621,Computer Vision and Image Analysis,ai,CSS/CSS621.svg
+CSS623,Information Security,security,CSS/CSS623.svg
+CSS633,Machine Learning,ai,CSS/CSS633.svg
+CSS634,Deep Learning,ai,CSS/CSS634.svg
+CSS671,Research work for the Master's Degree including an internship and a Master's Thesis 3,research,CSS/CSS671.svg
+CSS672,Research work for the Master's Degree including an internship and a Master's Thesis 4,research,CSS/CSS672.svg
+CSS685,Research practice,research,CSS/CSS685.svg
+CSS690,Research practice,research,CSS/CSS690.svg
+CSS704,Research Methods,research,CSS/CSS704.svg
+CSS706,Advanced Artificial Intelligence,ai,CSS/CSS706.svg
+CSS773,SRWDs 1 (Progress Report),code,CSS/CSS773.svg
+CSS775,SRWDs 2 (Progress Report),code,CSS/CSS775.svg
+CSS783,Pedagogical Practice,education,CSS/CSS783.svg
+CSS870,SRWDs 4 (Progress Report),code,CSS/CSS870.svg
+CSS874,SRWDs 6 (Progress Report),code,CSS/CSS874.svg
+CSS880,SRWDs 3 (Publications),code,CSS/CSS880.svg
+CSS884,SRWDs 5 (Publications),code,CSS/CSS884.svg
+CSS890,Scientific & Research Practice,research,CSS/CSS890.svg
+CSS961,SRWDs 7 (Internship Certificate),code,CSS/CSS961.svg
+CSS973,SRWDs 9 (Progress Report),code,CSS/CSS973.svg
+CSS976,SRWDs 10 (Progress Report),code,CSS/CSS976.svg
+CSS983,SRWDs 8 (Publications),code,CSS/CSS983.svg
+ECO103,Mathematics for Economics,math,ECO/ECO103.svg
+ECO109,Principles of Economics,finance,ECO/ECO109.svg
+ECO110,Advanced MS Excel,finance,ECO/ECO110.svg
+ECO115,Macroeconomics,finance,ECO/ECO115.svg
+ECO203,Statistics,statistics,ECO/ECO203.svg
+ECO209,Macroeconomics (CFA),finance,ECO/ECO209.svg
+ECO319,Introduction to Data Science,finance,ECO/ECO319.svg
+ECO331,Applied Public Economics,finance,ECO/ECO331.svg
+ECO399,Microeconomics 2,finance,ECO/ECO399.svg
+ECO414,Applied Econometrics 2,statistics,ECO/ECO414.svg
+ECO415,Business Career I,business,ECO/ECO415.svg
+ECO416,Business Career II,business,ECO/ECO416.svg
+ECO417,Business Career III,business,ECO/ECO417.svg
+ECO421,Introduction to Sustainability Economic Development,ecology,ECO/ECO421.svg
+ECO423,Big Data Analysis,statistics,ECO/ECO423.svg
+ECO508,Corporate financial management,finance,ECO/ECO508.svg
+ECO514,Business research,research,ECO/ECO514.svg
+ECO520,Macroeconomic analysis,finance,ECO/ECO520.svg
+ECO526,AI for Financial Technologies,finance,ECO/ECO526.svg
+ECO529,Macroeconomics (CIMA) 2,finance,ECO/ECO529.svg
+ECO564,Corporate finance management,finance,ECO/ECO564.svg
+ECO603,Research work for the Master's Degree including an internship and a Master's Thesis 3,research,ECO/ECO603.svg
+ECO608,Research work for the Master's Degree including an internship and a Master's Thesis 4,research,ECO/ECO608.svg
+ECO612,Research practice,research,ECO/ECO612.svg
+EDU400,Integrated teaching strategies,education,EDU/EDU400.svg
+EDU401,Communication and collaboration in education,education,EDU/EDU401.svg
+EDU402,Technology integration for educators,education,EDU/EDU402.svg
+EDU403,Culturally responsive pedagogy,education,EDU/EDU403.svg
+EDU404,Project-based learning in education,education,EDU/EDU404.svg
+EDU405,Assessment skills in education,education,EDU/EDU405.svg
+EDU406,Editing in translation,language,EDU/EDU406.svg
+EDU409,Practice in simultaneous interpretation,education,EDU/EDU409.svg
+EDU410,Gamification in education,education,EDU/EDU410.svg
+EDU411,STEM Education and Integration,education,EDU/EDU411.svg
+EDU416,Artificial Intelligence in Education,ai,EDU/EDU416.svg
+EDU419,Management in inclusive education,education,EDU/EDU419.svg
+EDU420,Project-based learning in translation studies,language,EDU/EDU420.svg
+EDU425,Virtual design and digital manufacturing,art,EDU/EDU425.svg
+EDU426,Advanced Robotics and Programming,code,EDU/EDU426.svg
+EDU427,Autonomous Systems Design,art,EDU/EDU427.svg
+EDU432,Managment in Inclusive Education,education,EDU/EDU432.svg
+EDU434,Work with Adoptive Parents (practice),education,EDU/EDU434.svg
+EDU435,Art therapy (practice),art,EDU/EDU435.svg
+FFA222,Fundamentals of Linguistics,language,FFA/FFA222.svg
+FFA323,Fundamentals of editing,media,FFA/FFA323.svg
+FIN202,Financial Accounting,finance,FIN/FIN202.svg
+FIN203,Derivative securities – Options,finance,FIN/FIN203.svg
+FIN205,Asset Management,business,FIN/FIN205.svg
+FIN307,Cost Accounting (ACCA),finance,FIN/FIN307.svg
+FIN308,Portfolio Management (CFA),business,FIN/FIN308.svg
+FIN316,Corporate Finance (CFA),finance,FIN/FIN316.svg
+FIN317,Fixed Income Securities (CFA),finance,FIN/FIN317.svg
+FIN401,Labor economics,finance,FIN/FIN401.svg
+FIN402,1 C Accounting,finance,FIN/FIN402.svg
+FIN405,Financial Management (ACCA),finance,FIN/FIN405.svg
+FOU101,Community engagement and value based Society 1,community,FOU/FOU101.svg
+FOU401,English Language A1,language,FOU/FOU401.svg
+FPH201,Highlights of Western Literature,writing,FPH/FPH201.svg
+FPH301,Drama,art,FPH/FPH301.svg
+HPE119,Pedagogy,education,HPE/HPE119.svg
+HPE124,The Ancient History of Kazakhstan,history,HPE/HPE124.svg
+HPE202,Theory and methods of educational work,education,HPE/HPE202.svg
+HPE204,Ethnopedagogy,education,HPE/HPE204.svg
+HPE211,Medieval history of Asia and Africa,history,HPE/HPE211.svg
+HPE213,History of medieval Europe,history,HPE/HPE213.svg
+HPE216,Physiological development of students and school hygiene,biology,HPE/HPE216.svg
+HPE219,The history of the Middle Ages of Kazakhstan,history,HPE/HPE219.svg
+HPE301,Archives and museums,history,HPE/HPE301.svg
+HPE303,Archives and museums (educational practice),education,HPE/HPE303.svg
+HPE317,Dimensional assessment technologies,education,HPE/HPE317.svg
+HPE321,Innovations in Education and the Fundamentals of AI,education,HPE/HPE321.svg
+HPE325,Methods of teaching history,history,HPE/HPE325.svg
+HPE327,Socio- cultural connections of the Turkic peoples of Zhetysu,history,HPE/HPE327.svg
+HPE401,Theory and methodology of historical research,history,HPE/HPE401.svg
+HPE405,History of Turkic inscription,history,HPE/HPE405.svg
+HPE407,Kazakh history in western and Eastern sources,history,HPE/HPE407.svg
+HPE423,Historical figures in world history,history,HPE/HPE423.svg
+IBCTL101,IB foundations,education,IBCTL/IBCTL101.svg
+IBCTL201,IB MYP (Middle Year Program) / IB PYP (Primary Year Program),education,IBCTL/IBCTL201.svg
+IBCTL202,IB MYP (Middle Year Program),education,IBCTL/IBCTL202.svg
+IBCTL203,IB DP (Diploma Program),education,IBCTL/IBCTL203.svg
+INF106,Information and Communication Technologies,code,INF/INF106.svg
+INF202,Database Management Systems 1,database,INF/INF202.svg
+INF211,Educational practice 2,education,INF/INF211.svg
+INF228,UX/UI design,interface,INF/INF228.svg
+INF229,Mobile Application Development 1,code,INF/INF229.svg
+INF304,Data collection and analysis,code,INF/INF304.svg
+INF313,Computer networks 1,network,INF/INF313.svg
+INF314,Computer networks 2,network,INF/INF314.svg
+INF316,Web front,code,INF/INF316.svg
+INF318,Introduction to Testing,code,INF/INF318.svg
+INF321,Machine Learning,ai,INF/INF321.svg
+INF322,Graphic Design,art,INF/INF322.svg
+INF324,Computer vision,ai,INF/INF324.svg
+INF337,Deep Learning,ai,INF/INF337.svg
+INF345,Fundamentals of DevOps,code,INF/INF345.svg
+INF346,UX/UI design,interface,INF/INF346.svg
+INF347,Fundamentals of Cyber Security,security,INF/INF347.svg
+INF359,Game Design,art,INF/INF359.svg
+INF360,IT-law,law,INF/INF360.svg
+INF365,Fundamentals of Finance,finance,INF/INF365.svg
+INF376,Natural Language Processing,ai,INF/INF376.svg
+INF391,Management in IT Ops,business,INF/INF391.svg
+INF406,Data Ethics & Applied Analytics,philosophy,INF/INF406.svg
+INF407,Business Analysis and System Development,business,INF/INF407.svg
+INF412,IT Asset Management,business,INF/INF412.svg
+INF414,"IT Governance, Risk, Compliance",code,INF/INF414.svg
+INF415,Leadership in IT,business,INF/INF415.svg
+INF422,Cloud Computing Essentials,network,INF/INF422.svg
+INF423,Statistics and Visualization for Data Analysis,statistics,INF/INF423.svg
+INF426,IT Asset Management,business,INF/INF426.svg
+INF429,IT Audit and controls,finance,INF/INF429.svg
+INF431,Accounting Information Systems,finance,INF/INF431.svg
+INF450,IT Infrastructure Security Administration,security,INF/INF450.svg
+INF451,Project management information system,code,INF/INF451.svg
+INF474,Security Data Analytics,security,INF/INF474.svg
+INF502,Research work for the Master's Degree including an internship and a Master's Thesis 1,research,INF/INF502.svg
+INF505,Research work for the Master's Degree including an internship and a Master's Thesis 2,research,INF/INF505.svg
+INF604,Research work for the Master's Degree including an internship and a Master's Thesis 3,research,INF/INF604.svg
+IRN105,Introduction to International Relations,geography,IRN/IRN105.svg
+IRN111,Academic Writing 1,writing,IRN/IRN111.svg
+IRN115,Introduction to Political Philosophy,philosophy,IRN/IRN115.svg
+IRN119,Fundamentals of Economics,finance,IRN/IRN119.svg
+IRN203,International (Public) Law,law,IRN/IRN203.svg
+IRN205,Foreign Policy Analysis,geography,IRN/IRN205.svg
+IRN209,International Relations Theories,geography,IRN/IRN209.svg
+IRN216,International Conflicts and Peace,geography,IRN/IRN216.svg
+IRN219,Introduction to Comparative Politics,community,IRN/IRN219.svg
+IRN220,Contemporary history of International Relations,history,IRN/IRN220.svg
+IRN225,Fundamentals of Geopolitics,community,IRN/IRN225.svg
+IRN240,Critical Geopolitics,community,IRN/IRN240.svg
+IRN308,Foreign Language of Specialization 2 (A2) (French),language,IRN/IRN308.svg
+IRN316,Foreign Language of Specialization 2 (A2) (Chineese),language,IRN/IRN316.svg
+IRN340,China and World affairs,geography,IRN/IRN340.svg
+IRN355,International Security,security,IRN/IRN355.svg
+IRN359,Political Economy of Central Asian Countries,community,IRN/IRN359.svg
+IRN370,Global Political Economy,community,IRN/IRN370.svg
+IRN371,Decolonial Studies and Nation Building in Central Asia,geography,IRN/IRN371.svg
+IRN410,Foreign Language of Specialization 4 (B1) (French),language,IRN/IRN410.svg
+IRN416,Foreign Language of Specialization 4 (B1) (Chinese),language,IRN/IRN416.svg
+IRN434,Salient Issues of the Eurasian Space,geography,IRN/IRN434.svg
+IRN453,Nationalism and Religion,philosophy,IRN/IRN453.svg
+IRN455,International Development and Global Governance,geography,IRN/IRN455.svg
+IRN457,Politics in the Middle East & North Africa,community,IRN/IRN457.svg
+IRN480,Pre-research internship,research,IRN/IRN480.svg
+JUR101,Introduction to Journalism,media,JUR/JUR101.svg
+JUR106,Journalism history,history,JUR/JUR106.svg
+JUR137,SMM in journalism,media,JUR/JUR137.svg
+JUR148,Beta Academic (Preparation),media,JUR/JUR148.svg
+JUR149,Beta Industrial (Planning),media,JUR/JUR149.svg
+JUR151,Beta Academic (Research),research,JUR/JUR151.svg
+JUR152,Beta Industrial (Analysis),statistics,JUR/JUR152.svg
+JUR153,Beta Academic (Practice),education,JUR/JUR153.svg
+JUR154,Beta Industrial (Content Creating),media,JUR/JUR154.svg
+JUR155,Beta Academic (Evaluation),media,JUR/JUR155.svg
+JUR156,Beta Industrial (Editing),media,JUR/JUR156.svg
+JUR157,Beta Academic (Report),writing,JUR/JUR157.svg
+JUR158,Beta Industrial (Publication),media,JUR/JUR158.svg
+JUR165,Beta Industrial (Monitoring),research,JUR/JUR165.svg
+JUR166,Beta Academic (Documentation),writing,JUR/JUR166.svg
+JUR171,Photojournalism,media,JUR/JUR171.svg
+JUR202,Data collecting and Investigative reporting,research,JUR/JUR202.svg
+JUR227,Mediadesign,media,JUR/JUR227.svg
+JUR250,Internship,media,JUR/JUR250.svg
+JUR360,Video journalism,media,JUR/JUR360.svg
+JUR362,Audio Journalism,media,JUR/JUR362.svg
+JUR401,Data journalism,media,JUR/JUR401.svg
+JUR403,Modern technologies in public relations,media,JUR/JUR403.svg
+JUR404,Media and Politics,community,JUR/JUR404.svg
+JUR418,Research methods,research,JUR/JUR418.svg
+JUR420,Media and Economics,finance,JUR/JUR420.svg
+JUR447,Content Marketing,business,JUR/JUR447.svg
+JUR455,Internship,media,JUR/JUR455.svg
+JUR471,Internship,media,JUR/JUR471.svg
+JUR472,Documentary filmmaking,media,JUR/JUR472.svg
+JUR485,Pre-research/Field internship,research,JUR/JUR485.svg
+JUR504,Media and Industry Studies,media,JUR/JUR504.svg
+JUR521,Research work for the Master's Degree including an internship and a Master's Thesis 3,research,JUR/JUR521.svg
+JUR607,"Media, Activism and Social Change",community,JUR/JUR607.svg
+JUR609,New technologies for journalism,media,JUR/JUR609.svg
+JUR610,Media analysis,media,JUR/JUR610.svg
+JUR613,Political communications,community,JUR/JUR613.svg
+KZL129,Introduction to Literature,writing,KZL/KZL129.svg
+KZL141,Introduction to literature,writing,KZL/KZL141.svg
+KZL205,Lexicology and phraseology of modern Kazakh language,language,KZL/KZL205.svg
+KZL239,Ancient literature,writing,KZL/KZL239.svg
+KZL302,Syntax of Modern Kazakh Language,language,KZL/KZL302.svg
+KZL327,Kazakh literature of the XIX century,writing,KZL/KZL327.svg
+KZL334,Theory of Literature,writing,KZL/KZL334.svg
+KZL339,Culture of speech and teacher's speaking skills,community,KZL/KZL339.svg
+KZL345,Foreign Literature,writing,KZL/KZL345.svg
+KZL371,Халықаралық мектептерде қазақ тілін оқыту әдістемесі,language,KZL/KZL371.svg
+KZL409,Theory of Literature,writing,KZL/KZL409.svg
+KZL423,Text linguistics and discourse,language,KZL/KZL423.svg
+KZL429,Criteria-based assessment technology,education,KZL/KZL429.svg
+KZL445,History of literary criticism,history,KZL/KZL445.svg
+KZL448,Text linguistics,language,KZL/KZL448.svg
+KZL450,Teacher Career Guidance and Inclusive Education,education,KZL/KZL450.svg
+KZL452,Stylistics of the modern Kazakh language,language,KZL/KZL452.svg
+KZL459,Inclusive Education,education,KZL/KZL459.svg
+KZL483,Teacher Career Guidance,education,KZL/KZL483.svg
+KZL530,Academic Writing,writing,KZL/KZL530.svg
+KZL551,Psychology of Management and Leadership,psychology,KZL/KZL551.svg
+KZL552,Tertiary Teaching,education,KZL/KZL552.svg
+KZL555,"Research work of a master student, including an internship and a master's thesis 1",research,KZL/KZL555.svg
+KZL568,New directions of linguistics,language,KZL/KZL568.svg
+KZL615,Methods of teaching Kazakh literature at the university,writing,KZL/KZL615.svg
+KZL625,"Research work of a master student, including an internship and a master's thesis 3",research,KZL/KZL625.svg
+KZL627,The theoretical foundations of periodization of the history of the formation of language,history,KZL/KZL627.svg
+KZL629,Analysis and interpretation of poetic texts,writing,KZL/KZL629.svg
+KZL631,Aesthetics of literary text and words,writing,KZL/KZL631.svg
+KZL900,Scientific research work of the doctoral student,research,KZL/KZL900.svg
+KZL905,"Research work of a doctoral student, including an internship and a doctoral dissertation 7 (Creating tasks by topic)",research,KZL/KZL905.svg
+KZL908,"Research work of a doctoral student, including an internship and a doctoral dissertation 8 (External Review and Editing)",research,KZL/KZL908.svg
+KZP244,Professional oriented foreign language,language,KZP/KZP244.svg
+KZP308,World literature,writing,KZP/KZP308.svg
+KZP328,Pragmastilistics of the modern Kazakh language,language,KZP/KZP328.svg
+KZP346,Literature of Independence Period,writing,KZP/KZP346.svg
+KZP437,Modern Kazakh literature,writing,KZP/KZP437.svg
+LAW121,Fundamentals of civil law,law,LAW/LAW121.svg
+LAW127,General theory of law,law,LAW/LAW127.svg
+LAW128,Legal thinking and methodology,research,LAW/LAW128.svg
+LAW131,Theory of public administration,history,LAW/LAW131.svg
+LAW139,Methods of scientific research,research,LAW/LAW139.svg
+LAW140,Innovative Trends,law,LAW/LAW140.svg
+LAW190,Legal thinking and methodology,law,LAW/LAW190.svg
+LAW200,Criminal Law of the Republic of Kazakhstan (general part)-I,security,LAW/LAW200.svg
+LAW203,Civil Law of the Republic of Kazakhstan (general part)-1,law,LAW/LAW203.svg
+LAW205,Criminal Law of the Republic of Kazakhstan (general part)-I,law,LAW/LAW205.svg
+LAW253,Criminal Law of the Republic of Kazakhstan,law,LAW/LAW253.svg
+LAW271,Law of Obligation 1,law,LAW/LAW271.svg
+LAW278,International Public Law I,geography,LAW/LAW278.svg
+LAW284,Sustainable development and land law,ecology,LAW/LAW284.svg
+LAW288,Legal writing,writing,LAW/LAW288.svg
+LAW301,International Public Law,law,LAW/LAW301.svg
+LAW311,Criminal Procedure Law,law,LAW/LAW311.svg
+LAW335,International human rights law,law,LAW/LAW335.svg
+LAW347,International private law,law,LAW/LAW347.svg
+LAW351,Criminology,law,LAW/LAW351.svg
+LAW356,Execution of judgment,law,LAW/LAW356.svg
+LAW359,Family Law,law,LAW/LAW359.svg
+LAW361,Еntrepreneurial and corporate law,law,LAW/LAW361.svg
+LAW381,Law of treaties,law,LAW/LAW381.svg
+LAW385,Civil procedural law of RK 1,law,LAW/LAW385.svg
+LAW386,Labour relations and labour disputes,law,LAW/LAW386.svg
+LAW387,Administrative offences and responsibility,law,LAW/LAW387.svg
+LAW393,Criminal Procedure Law of the RK,law,LAW/LAW393.svg
+LAW405,International arbitration (AIFC),law,LAW/LAW405.svg
+LAW411,Public service and ethics,philosophy,LAW/LAW411.svg
+LAW469,Administrative procedures and administrative court proceedings of the Republic of Kazakhstan,language,LAW/LAW469.svg
+LAW477,Professional ethics of a lawyer,philosophy,LAW/LAW477.svg
+LAW479,Selected cases from the practice of international law firms,law,LAW/LAW479.svg
+LAW500,Making criminal procedural documents,law,LAW/LAW500.svg
+LAW524,Research work for the Master's Degree including an internship and a Master's Thesis 1,research,LAW/LAW524.svg
+LAW531,Actual problems of corporate law,law,LAW/LAW531.svg
+LAW534,Research work for the Master's Degree including an internship and a Master's Thesis 3,research,LAW/LAW534.svg
+LAW536,Modern problems of banking law,finance,LAW/LAW536.svg
+LAW537,Actual problems of international commercial arbitration,law,LAW/LAW537.svg
+LAW538,Questions of civil law in the judicial practice,law,LAW/LAW538.svg
+LAW556,E-сommerce and IT Contracts,law,LAW/LAW556.svg
+LAW566,Regulation of Financial Markets (AIFC),finance,LAW/LAW566.svg
+LAW574,Legal Writing and Disign,law,LAW/LAW574.svg
+LAW576,English in the field of jurisprudence,law,LAW/LAW576.svg
+LAW650,Methods of Writing master's Thesis,writing,LAW/LAW650.svg
+LAW660,Actual problems of private international law,law,LAW/LAW660.svg
+LAW662,International tax law,law,LAW/LAW662.svg
+LAW804,"Scientific research work, including the completion of the doctoral dissertation 3",research,LAW/LAW804.svg
+LAW901,Research practice,research,LAW/LAW901.svg
+LAW902,"Research work of a doctoral candidate, including internships and doctoral thesis 5",research,LAW/LAW902.svg
+MAN101,Introduction to International Business,business,MAN/MAN101.svg
+MAN209,Management,business,MAN/MAN209.svg
+MAN320,Supply Chain Management,business,MAN/MAN320.svg
+MAN322,Entrepreneurship,business,MAN/MAN322.svg
+MAN329,Production Management,business,MAN/MAN329.svg
+MAN405,Logistics and Transportation Management,sport,MAN/MAN405.svg
+MAN413,Data Analysis in Business and Economics,statistics,MAN/MAN413.svg
+MAN423,Business Communication,business,MAN/MAN423.svg
+MAN425,"Introduction to Agile Development, Scrum and Kanban",algorithm,MAN/MAN425.svg
+MAN503,Strategic Management,business,MAN/MAN503.svg
+MAN512,Quality management in healthcare,health,MAN/MAN512.svg
+MAN514,Leadership and teamwork/communication,business,MAN/MAN514.svg
+MAN517,Basics of public health,health,MAN/MAN517.svg
+MAN519,Ethics and law in health care,law,MAN/MAN519.svg
+MAN522,Experimental-research work of a Master student-2,research,MAN/MAN522.svg
+MAN527,Quality management in healthcare,health,MAN/MAN527.svg
+MAN528,Ethics and law in health care,law,MAN/MAN528.svg
+MAN564,Experimental-research work of a Master student-1,research,MAN/MAN564.svg
+MAN569,Global Supply Chains,network,MAN/MAN569.svg
+MAN570,Finance in Project Management,finance,MAN/MAN570.svg
+MAN571,Project Risk Management,business,MAN/MAN571.svg
+MAN572,Project Design and Critical Thinking,art,MAN/MAN572.svg
+MAN578,Apprenticeship abroad (far abroad),business,MAN/MAN578.svg
+MAN599,Human Capital Management,business,MAN/MAN599.svg
+MAN600,Data analysis for Management,statistics,MAN/MAN600.svg
+MAN605,Organizational behavior,business,MAN/MAN605.svg
+MAN612,Human Capital Management,business,MAN/MAN612.svg
+MAN615,Experimental research Work of Master Student 1,research,MAN/MAN615.svg
+MAN618,Human capital management,business,MAN/MAN618.svg
+MAN700,SRWD 1 (Research progress report),research,MAN/MAN700.svg
+MAN701,Management of innovation and change,business,MAN/MAN701.svg
+MAN703,Financial and operational management,finance,MAN/MAN703.svg
+MAN705,Automation and digital transformation in management,engineering,MAN/MAN705.svg
+MAN815,Research Methods,research,MAN/MAN815.svg
+MAN817,Academic Writing,writing,MAN/MAN817.svg
+MAN907,SRWD 7 (Research progress report),research,MAN/MAN907.svg
+MAN909,SRWD 8 (Internship report and a certificate),writing,MAN/MAN909.svg
+MAN919,Business Communication and Negotiation,business,MAN/MAN919.svg
+MAR210,Fundamentals of digital marketing,business,MAR/MAR210.svg
+MAR307,Sales Management,business,MAR/MAR307.svg
+MAR312,Event Marketing,business,MAR/MAR312.svg
+MAR313,Brand Management,business,MAR/MAR313.svg
+MAR323,Social Media and Viral Marketing,community,MAR/MAR323.svg
+MAR325,Corporate social responsibility,community,MAR/MAR325.svg
+MAR401,Neuromarketing,business,MAR/MAR401.svg
+MAR402,Advanced Marketing Analytics,business,MAR/MAR402.svg
+MAR417,Customer Relationship Management,business,MAR/MAR417.svg
+MAT101,Mathematical analysis 1,math,MAT/MAT101.svg
+MAT106,Information and Communication Technologies,code,MAT/MAT106.svg
+MAT108,Algebra,math,MAT/MAT108.svg
+MAT119,Additional chapters of linear algebra,math,MAT/MAT119.svg
+MAT121,Analytic Geometry,math,MAT/MAT121.svg
+MAT123,Linear Algebra,math,MAT/MAT123.svg
+MAT124,Algorithms and programming 2,algorithm,MAT/MAT124.svg
+MAT125,Discrete mathematics,math,MAT/MAT125.svg
+MAT130,Mathematical Statistics & Theory of Probability 2,statistics,MAT/MAT130.svg
+MAT134,Real analysis,math,MAT/MAT134.svg
+MAT137,Mathematics for Information Systems 1,math,MAT/MAT137.svg
+MAT138,Mathematics for Information Systems 2,math,MAT/MAT138.svg
+MAT142,Real analysis,math,MAT/MAT142.svg
+MAT143,Mathematical Statistics & Theory of Probability 2,statistics,MAT/MAT143.svg
+MAT145,Mathematical Olympiad Problems 1,math,MAT/MAT145.svg
+MAT156,Discrete Mathematics,math,MAT/MAT156.svg
+MAT201,Discrete mathematics,math,MAT/MAT201.svg
+MAT203,Mathematical analysis 3,math,MAT/MAT203.svg
+MAT204,Mathematical analysis 4,math,MAT/MAT204.svg
+MAT205,Ordinary differential equations,math,MAT/MAT205.svg
+MAT221,Classical mechanics,physics,MAT/MAT221.svg
+MAT251,Probability and Mathematical Statictics,statistics,MAT/MAT251.svg
+MAT303,Internship 1,math,MAT/MAT303.svg
+MAT319,Numerical methods of mathematical physics,math,MAT/MAT319.svg
+MAT327,Internship 2,math,MAT/MAT327.svg
+MAT370,Methods of Scientific research,research,MAT/MAT370.svg
+MAT380,Algebraic Topology,math,MAT/MAT380.svg
+MAT382,Control Theory,math,MAT/MAT382.svg
+MAT399,Algebraic geometry,math,MAT/MAT399.svg
+MAT406,Theory of interest rates and random processes in life insurance,finance,MAT/MAT406.svg
+MAT433,Theory of interest rates and random processes in life insurance,finance,MAT/MAT433.svg
+MAT434,Actuarial principles and their applications,math,MAT/MAT434.svg
+MAT445,Game theory,math,MAT/MAT445.svg
+MAT448,Industrial project 1,math,MAT/MAT448.svg
+MAT449,Industrial project 2,math,MAT/MAT449.svg
+MAT450,Industrial project 3,math,MAT/MAT450.svg
+MAT451,Industrial project 4,math,MAT/MAT451.svg
+MAT461,Actuarial principles and their applications,math,MAT/MAT461.svg
+MAT464,Industrial practise 1,math,MAT/MAT464.svg
+MAT465,Theory of Groebner bases,math,MAT/MAT465.svg
+MAT467,Theory of distributions,math,MAT/MAT467.svg
+MAT469,Applied statistics,statistics,MAT/MAT469.svg
+MAT470,Enumerative combinatorics,math,MAT/MAT470.svg
+MAT472,Geometric and Functional inequalities,math,MAT/MAT472.svg
+MAT474,Numerical methods of mathematical physics,math,MAT/MAT474.svg
+MAT478,Representation Theory,math,MAT/MAT478.svg
+MAT483,Simulation and modeling of natural processes,math,MAT/MAT483.svg
+MAT484,Design Of Experiments,art,MAT/MAT484.svg
+MAT491,Industrial practice 1,education,MAT/MAT491.svg
+MAT517,Advanced probability and statistics,statistics,MAT/MAT517.svg
+MAT521,Algebraic structures,math,MAT/MAT521.svg
+MAT524,Neural networks,network,MAT/MAT524.svg
+MAT539,Data mining,ai,MAT/MAT539.svg
+MAT547,Selected topics of differential equations,math,MAT/MAT547.svg
+MAT599,Research Tools and Methods,research,MAT/MAT599.svg
+MAT621,Methods of mathematical modeling and computational technology,math,MAT/MAT621.svg
+MAT622,Research practice,research,MAT/MAT622.svg
+MAT653,Combinatorial enumeration,math,MAT/MAT653.svg
+MAT657,Operator equations,math,MAT/MAT657.svg
+MAT663,Fundamental solutions of equations of mathematical physics,math,MAT/MAT663.svg
+MAT665,Representation Theory,math,MAT/MAT665.svg
+MAT700,Research Methods,research,MAT/MAT700.svg
+MAT704,Academic writing,writing,MAT/MAT704.svg
+MAT709,Numerical Analysis and Scientific Computing,math,MAT/MAT709.svg
+MAT723,Topics in Algebra,math,MAT/MAT723.svg
+MAT750,Pedagogical practice in Higher Education,education,MAT/MAT750.svg
+MAT770,Scientific research work of the doctoral student 1 (Progress report),research,MAT/MAT770.svg
+MAT771,Scientific research work of the doctoral student 2 (Progress report),research,MAT/MAT771.svg
+MAT773,Riemannian Geometry,math,MAT/MAT773.svg
+MAT775,Cylindrical functional inequalities and applications,math,MAT/MAT775.svg
+MAT777,Advanced Functional Analysis,math,MAT/MAT777.svg
+MAT870,Scientific research work of the doctoral student 3 (Publications),research,MAT/MAT870.svg
+MAT871,Scientific research work of the doctoral student 5 (Publications),research,MAT/MAT871.svg
+MAT881,Scientific research work of the doctoral student 6 (Progress report),research,MAT/MAT881.svg
+MAT970,Scientific research work of the doctoral student 7 (Progress report),research,MAT/MAT970.svg
+MAT983,Scientific research work of the doctoral student 9,research,MAT/MAT983.svg
+MCM103,Calculus 1,math,MCM/MCM103.svg
+MCM203,Calculus 3,math,MCM/MCM203.svg
+MCM205,Algorithms and programming 2,algorithm,MCM/MCM205.svg
+MCM304,Internship 1,business,MCM/MCM304.svg
+MCM305,Internship 2,business,MCM/MCM305.svg
+MCM309,Mathematical Statistics in R,statistics,MCM/MCM309.svg
+MCM401,Internship 3,business,MCM/MCM401.svg
+MCM402,Internship 4,business,MCM/MCM402.svg
+MCM403,Industrial internship 1,business,MCM/MCM403.svg
+MCM408,Industrial internship 1,business,MCM/MCM408.svg
+MCM448,Industrial project 1,engineering,MCM/MCM448.svg
+MCM449,Industrial project 2,engineering,MCM/MCM449.svg
+MCM450,Industrial project 3,engineering,MCM/MCM450.svg
+MCM451,Industrial project 4,engineering,MCM/MCM451.svg
+MDE001,General English (A1 level),language,MDE/MDE001.svg
+MDE002,General English (A2 level),language,MDE/MDE002.svg
+MDE003,General English (B1 level),language,MDE/MDE003.svg
+MDE011,Kazakh Language 1 (A2 level),language,MDE/MDE011.svg
+MDE021,Russian Language 1 (А2 level),language,MDE/MDE021.svg
+MDE107,Foreign Language 1 (English language - A1 level),language,MDE/MDE107.svg
+MDE109,Foreign Language 1 (English language - A2 level),language,MDE/MDE109.svg
+MDE111,Kazakh Language 1 (А1 level/ for foreigners),language,MDE/MDE111.svg
+MDE113,Kazakh Language 1 (B1 level),language,MDE/MDE113.svg
+MDE115,Kazakh Language 1 (B2 level),language,MDE/MDE115.svg
+MDE117,Kazakh Language 1 (C1 level),language,MDE/MDE117.svg
+MDE121,Russian Language 1 (А1 level/ for foreigners),language,MDE/MDE121.svg
+MDE123,Russian Language 1 (B1 level),language,MDE/MDE123.svg
+MDE125,Russian Language 1 (B2 level),language,MDE/MDE125.svg
+MDE127,Russian Language 1 (C1 level),language,MDE/MDE127.svg
+MDE131,Turkish Language 1 (А1 level),language,MDE/MDE131.svg
+MDE133,Turkish Language 2 (А2 level),language,MDE/MDE133.svg
+MDE135,Turkish Language 1 (B1 level),language,MDE/MDE135.svg
+MDE151,Module of Social and Political Knowledge (Political Science),community,MDE/MDE151.svg
+MDE152,Module of Social and Political Knowledge (Sociology),community,MDE/MDE152.svg
+MDE153,Module of Social and Political Knowledge (Cultural Studies),community,MDE/MDE153.svg
+MDE154,Module of Social and Political Knowledge (Psychology),psychology,MDE/MDE154.svg
+MDE156,Foreign Language 1 (English for Academic Purposes - B1 level ),language,MDE/MDE156.svg
+MDE157,Foreign Language 1 (English for Academic Purposes - B2 level),language,MDE/MDE157.svg
+MDE160,Community engagement and value based Society 1,community,MDE/MDE160.svg
+MDE161,Еconomy,community,MDE/MDE161.svg
+MDE162,Law,law,MDE/MDE162.svg
+MDE166,Еntrepreneurship,community,MDE/MDE166.svg
+MDE171,History of Kazakhstan,history,MDE/MDE171.svg
+MDE172,Philosophy,philosophy,MDE/MDE172.svg
+MDE173,Information and Communication Technologies (AI Enhanced),code,MDE/MDE173.svg
+MDE187,Foreign Language 2 (English for Academic Purposes - B1+ level ),language,MDE/MDE187.svg
+MDE190,Foreign Language 1 (English for Academic Purposes - B1 level ),language,MDE/MDE190.svg
+MDE191,Foreign Language 2 (English for Academic Purposes - B1+ level ),language,MDE/MDE191.svg
+MDE192,Foreign Language 1 (English for Academic Purposes - B2 level),language,MDE/MDE192.svg
+MDE283,Turkish language 1 (А1 level),language,MDE/MDE283.svg
+MDE285,Turkish language 1 (B1 level),language,MDE/MDE285.svg
+MDE287,Community engagement and value based Society 1,community,MDE/MDE287.svg
+MDE289,Financial literacy,finance,MDE/MDE289.svg
+MDE291,Physical Education 1,physics,MDE/MDE291.svg
+MDE293,Physical Education 3,physics,MDE/MDE293.svg
+MDE516,Management,business,MDE/MDE516.svg
+MDE522,Psychology of Management,psychology,MDE/MDE522.svg
+MDE523,Psychology of Management,psychology,MDE/MDE523.svg
+MDE552,Modern Pedagogy and Teaching Technology,education,MDE/MDE552.svg
+MDE554,Foreign Language (professional),language,MDE/MDE554.svg
+MDE555,Foreign language (professional),language,MDE/MDE555.svg
+MMS101,Computer Programming 1,code,MMS/MMS101.svg
+MMS102,Introduction to Multimedia Computing,media,MMS/MMS102.svg
+MMS103,Fundamentals of design,art,MMS/MMS103.svg
+MMS108,Information and Communication Technologies (in English),language,MMS/MMS108.svg
+MMS117,Mathematics for Multimedia,math,MMS/MMS117.svg
+MMS202,3D modeling (basics for character modeling),engineering,MMS/MMS202.svg
+MMS203,Photography and Video production,media,MMS/MMS203.svg
+MMS204,Illustration,art,MMS/MMS204.svg
+MMS207,Creative projects management,business,MMS/MMS207.svg
+MMS301,Visual Effects Design,art,MMS/MMS301.svg
+MMS302,Multimedia Capstone Project and Research 1,media,MMS/MMS302.svg
+MMS303,Intro to Music Technology,art,MMS/MMS303.svg
+MMS304,Sound Design,art,MMS/MMS304.svg
+MMS305,Introduction to Unity,game,MMS/MMS305.svg
+MMS401,Extended reality,game,MMS/MMS401.svg
+MMS402,Research tools and methods,research,MMS/MMS402.svg
+MMS403,Game Development,game,MMS/MMS403.svg
+MMS404,Design for Manufacturing,art,MMS/MMS404.svg
+MMS405,Mathematical Computation (grasshopper),math,MMS/MMS405.svg
+MMS406,Architectural animation,art,MMS/MMS406.svg
+MMS407,Architectural visualization,art,MMS/MMS407.svg
+MMS408,Jewelry design,art,MMS/MMS408.svg
+MMS409,Building Information Modeling,code,MMS/MMS409.svg
+MMS421,Artpreneurship,art,MMS/MMS421.svg
+MMS430,Industrial Practice (Beta Career 1),education,MMS/MMS430.svg
+MMS431,Industrial Practice (Beta Career 2),education,MMS/MMS431.svg
+PDI101,21st century skills,education,PDI/PDI101.svg
+PDI102,Educational psychology,psychology,PDI/PDI102.svg
+PDI103,Pedagogy,education,PDI/PDI103.svg
+PDI107,Educational Leadership,education,PDI/PDI107.svg
+PDI116,Basics of psychology,psychology,PDI/PDI116.svg
+PDI117,Age psychology,psychology,PDI/PDI117.svg
+PDI118,The basics of psychological counselling,psychology,PDI/PDI118.svg
+PDI120,Introduction to mathematics,math,PDI/PDI120.svg
+PDI121,Methods of teaching mathematics,math,PDI/PDI121.svg
+PDI126,Methods and Techniques of teaching foreign language,language,PDI/PDI126.svg
+PDI127,Assessment in Foreign Language Teaching,language,PDI/PDI127.svg
+PDI129,Early and preschool education,education,PDI/PDI129.svg
+PDI132,Python Programming,code,PDI/PDI132.svg
+PDI133,Informatization of Education and Learning Problems,code,PDI/PDI133.svg
+PDI138,General Chemistry,chemistry,PDI/PDI138.svg
+PDI139,Organic Chemistry,chemistry,PDI/PDI139.svg
+PDI144,Branches of modern Kazakh language education,language,PDI/PDI144.svg
+PDI145,History and theory of Kazakh literature,history,PDI/PDI145.svg
+PDI150,Methods of teaching physics,physics,PDI/PDI150.svg
+PDI151,Mechanics,physics,PDI/PDI151.svg
+PDI156,Biology,biology,PDI/PDI156.svg
+PDI157,Methods of teaching biology,biology,PDI/PDI157.svg
+PDI162,History of Kazakhstan,history,PDI/PDI162.svg
+PDI163,History of European and American countries,history,PDI/PDI163.svg
+PED104,Elementary mathematics,math,PED/PED104.svg
+PED105,English for Special Purposes 1,language,PED/PED105.svg
+PED111,Linear Algebra,math,PED/PED111.svg
+PED129,Mathematical Analysis 1,math,PED/PED129.svg
+PED131,Mathematical analysis 3,math,PED/PED131.svg
+PED134,Botany,biology,PED/PED134.svg
+PED136,Basis of General chemistry and terminology,chemistry,PED/PED136.svg
+PED137,Mathematics,math,PED/PED137.svg
+PED138,Elementary mathematics + educational (introductory) practice,math,PED/PED138.svg
+PED141,Mathematics 1,math,PED/PED141.svg
+PED142,Mathematics 2,math,PED/PED142.svg
+PED143,Basics of Programming Language,language,PED/PED143.svg
+PED184,Psychological and Pedagogical Practice,psychology,PED/PED184.svg
+PED187,Psychological and Pedagogical Practice,psychology,PED/PED187.svg
+PED191,Elementary mathematics,math,PED/PED191.svg
+PED202,Cytology and Histology,education,PED/PED202.svg
+PED210,Ethnopedagogi,education,PED/PED210.svg
+PED223,Pedagogy,education,PED/PED223.svg
+PED224,General chemistry,chemistry,PED/PED224.svg
+PED227,General physics,physics,PED/PED227.svg
+PED237,General physics,physics,PED/PED237.svg
+PED242,User Interface Design,interface,PED/PED242.svg
+PED244,Analytic Geometry,math,PED/PED244.svg
+PED252,Ecology and Sustainable Development,ecology,PED/PED252.svg
+PED256,Programming for mathematics,math,PED/PED256.svg
+PED257,Number theory and solving Olympiad problems 1,education,PED/PED257.svg
+PED263,Artificial Intelligence and Multimedia Technologies in Education,ai,PED/PED263.svg
+PED265,Ecology and Life Security Precautions,security,PED/PED265.svg
+PED267,Database systems,database,PED/PED267.svg
+PED268,Object Oriented Programming,code,PED/PED268.svg
+PED269,Data Structures and Algorithms,algorithm,PED/PED269.svg
+PED277,Introduction to Programming,code,PED/PED277.svg
+PED298,Educational and introductory practice,education,PED/PED298.svg
+PED300,Mathematics Teaching Skills,math,PED/PED300.svg
+PED303,Analytical Chemistry(qualitative analysis),chemistry,PED/PED303.svg
+PED314,Optics,physics,PED/PED314.svg
+PED316,Computer Networks,network,PED/PED316.svg
+PED318,Ordinary Differential Equations,math,PED/PED318.svg
+PED327,Mathematical statistics,statistics,PED/PED327.svg
+PED335,Professional Oriented Foreign Language(CLIL),language,PED/PED335.svg
+PED338,Human Anatomy and Physiology,biology,PED/PED338.svg
+PED352,Biochemistry (Bioorganic chemistry),chemistry,PED/PED352.svg
+PED360,Pedagogy,education,PED/PED360.svg
+PED365,Mathematics 1,math,PED/PED365.svg
+PED371,Organic Chemistry I,chemistry,PED/PED371.svg
+PED373,Machine Learning,ai,PED/PED373.svg
+PED378,Probability and Mathematical Statictics,statistics,PED/PED378.svg
+PED379,Web programming,code,PED/PED379.svg
+PED380,Methods of teaching mathematics and STEM,math,PED/PED380.svg
+PED381,Basics of Statistics,statistics,PED/PED381.svg
+PED382,Computer networks (CISCO Netacad CCNA),network,PED/PED382.svg
+PED383,Theory of Computation,education,PED/PED383.svg
+PED384,Graphic design and 3D modelling,art,PED/PED384.svg
+PED393,Gene engineering,engineering,PED/PED393.svg
+PED407,Genetics,biology,PED/PED407.svg
+PED410,Research methods in science education,research,PED/PED410.svg
+PED433,Multimedia Technologies in Education,media,PED/PED433.svg
+PED436,Management in education,education,PED/PED436.svg
+PED437,Criteria-based assessment technology,education,PED/PED437.svg
+PED441,Methodology of teaching Informatics,code,PED/PED441.svg
+PED450,Teaching students to solve Olympiad problems,education,PED/PED450.svg
+PED465,Inclusive education,education,PED/PED465.svg
+PED474,Methods of teaching chemistry and STEM,chemistry,PED/PED474.svg
+PED475,Methodology of teaching Physics and STEM,physics,PED/PED475.svg
+PED478,Methods of teaching biologyand and STEM,biology,PED/PED478.svg
+PED479,Research Methods in Education 1,research,PED/PED479.svg
+PED480,Inclusive Education,education,PED/PED480.svg
+PED482,Solving olympiad problems in chemistry,chemistry,PED/PED482.svg
+PED488,Inclusive Education,education,PED/PED488.svg
+PED509,Assessment methods in Education,education,PED/PED509.svg
+PED510,Pedagogical Practice,education,PED/PED510.svg
+PED515,Research practice,research,PED/PED515.svg
+PED550,Modern programming languages,language,PED/PED550.svg
+PED569,Research work for the Master's Degree including an internship and a Master's Thesis 2,research,PED/PED569.svg
+PED581,Research work for the Master's Degree including an internship and a Master's Thesis 3,research,PED/PED581.svg
+PED584,Methods of conducting a physical experiment in higher education institutions,physics,PED/PED584.svg
+PED587,"Research work of a master student, including an internship and a master's thesis 1",research,PED/PED587.svg
+PED589,Scientific Research Methods and data analysis,statistics,PED/PED589.svg
+PED591,Current methods,education,PED/PED591.svg
+PED607,Data analysis in research,statistics,PED/PED607.svg
+PED619,"Research work of a master student, including an internship and a master's thesis 3",research,PED/PED619.svg
+PED632,Academic writing,writing,PED/PED632.svg
+PED655,The use of computer technology in laboratory work,education,PED/PED655.svg
+PED658,Bioinformatics,code,PED/PED658.svg
+PED660,Special pedagogical technologies in inclusive education,education,PED/PED660.svg
+PED661,"Research work of a master student, including an internship and a master's thesis 2",research,PED/PED661.svg
+PED674,STEAM education,education,PED/PED674.svg
+PED680,Methods of solving complex physics problems,physics,PED/PED680.svg
+PED700,Scientific Research Methods,research,PED/PED700.svg
+PED701,"Scientific research work of the doctoral student, including an internship and thesis work 1",research,PED/PED701.svg
+PED707,Academic Writing,writing,PED/PED707.svg
+PED711,Administrative service in the education system,education,PED/PED711.svg
+PED720,Quantitative data analysis,statistics,PED/PED720.svg
+PED724,Research capacity to improve the quality of the education system,research,PED/PED724.svg
+PED726,Managment Ethics and Leadership,philosophy,PED/PED726.svg
+PED729,Business Communication and Professional Networking,network,PED/PED729.svg
+PED741,Software Development Practice,code,PED/PED741.svg
+PED749,Methodology of Teaching Mathematical Analysis,math,PED/PED749.svg
+PED750,Artificial Intelligence Technologies in Teaching Mathematics,ai,PED/PED750.svg
+PED753,Fandraising in education,education,PED/PED753.svg
+PED754,Qualitative data analysis,statistics,PED/PED754.svg
+PED756,Theory and Methodology of Educational Management,research,PED/PED756.svg
+PED801,Scientific & Research Practice,research,PED/PED801.svg
+PED802,"Scientific research work of the doctoral student, including an internship and thesis work 3",research,PED/PED802.svg
+PED803,"Scientific research work of the doctoral student, including an internship and thesis work 4",research,PED/PED803.svg
+PED901,"Scientific research work of the doctoral student, including an internship and thesis work 7",research,PED/PED901.svg
+PED902,"Scientific research work of the doctoral student, including an internship and thesis work 8",research,PED/PED902.svg
+PHT123,Introduction to linguistics,language,PHT/PHT123.svg
+PHT125,Innovative trends,philosophy,PHT/PHT125.svg
+PHT204,Modern Kazakh language: word formation and morphology,language,PHT/PHT204.svg
+PHT215,Ancient literature,writing,PHT/PHT215.svg
+PHT223,Ancient literature,writing,PHT/PHT223.svg
+PHT227,Academic English 1,language,PHT/PHT227.svg
+PHT335,Media text: theory and practice,media,PHT/PHT335.svg
+PHT337,History of Kazakh literature of the XX century,history,PHT/PHT337.svg
+PHT347,Abay Studies,writing,PHT/PHT347.svg
+PHT356,Abay studies,writing,PHT/PHT356.svg
+PHT357,History and aesthetics of fine art,history,PHT/PHT357.svg
+PHT410,Public relations and networking,network,PHT/PHT410.svg
+PHY111,Mechanics 1,physics,PHY/PHY111.svg
+PHY114,Elementary mathematics,math,PHY/PHY114.svg
+PHY233,Elementary mathematics,math,PHY/PHY233.svg
+PHY234,Molecular Physics,physics,PHY/PHY234.svg
+PHY355,Research methods,research,PHY/PHY355.svg
+PHY356,User Interface Design,interface,PHY/PHY356.svg
+PRE214,"Art education (fine arts, needlework)",art,PRE/PRE214.svg
+PRE217,Child psychology,psychology,PRE/PRE217.svg
+PRE219,Pedagogical aspects,education,PRE/PRE219.svg
+PRE229,STEAM Education and Robotics,education,PRE/PRE229.svg
+PRE307,Methods of forming elementary mathematical representations of preschool children,math,PRE/PRE307.svg
+PRI101,Basics of the initial course of mathematics,math,PRI/PRI101.svg
+PRI117,Pedagogy,education,PRI/PRI117.svg
+PRI203,Age psychology,psychology,PRI/PRI203.svg
+PRI219,Methods of teaching Natural Science and Worldview the in Primary Schools,education,PRI/PRI219.svg
+PRI225,Professionally oriented foreign language A1,language,PRI/PRI225.svg
+PRI316,Pedagogical skills,education,PRI/PRI316.svg
+PRI324,Inclusive Education,education,PRI/PRI324.svg
+PRI333,Educational work with primary school parents,education,PRI/PRI333.svg
+PRI340,Methods of teaching literature in primary school,writing,PRI/PRI340.svg
+PRI344,Pedagogical practice,education,PRI/PRI344.svg
+PRI415,STEM education and Robotics (in English),language,PRI/PRI415.svg
+PRI418,Methods of Research in Primary School,research,PRI/PRI418.svg
+PRI421,Physiological development of students and school hygiene,biology,PRI/PRI421.svg
+PRI427,Academic writing and research methods in education,writing,PRI/PRI427.svg
+PRI428,Professional orientation of the teacher,education,PRI/PRI428.svg
+PRI439,Development of children's fine arts,art,PRI/PRI439.svg
+PSY109,Pedagogy,education,PSY/PSY109.svg
+PSY216,Scientific research methods,research,PSY/PSY216.svg
+PSY218,Academic Writing,writing,PSY/PSY218.svg
+PSY219,Academic Writing,writing,PSY/PSY219.svg
+PSY220,Professional oriented foreign language 1,language,PSY/PSY220.svg
+PSY221,Social pedagogical design,community,PSY/PSY221.svg
+PSY225,Psychological and pedagogical practice,psychology,PSY/PSY225.svg
+PSY226,Inclusive education,education,PSY/PSY226.svg
+PSY230,Child psychology,psychology,PSY/PSY230.svg
+PSY235,Art - therapy,art,PSY/PSY235.svg
+PSY237,Psychological and pedagogical practice,psychology,PSY/PSY237.svg
+PSY301,Cognitive psychology,psychology,PSY/PSY301.svg
+PSY319,Pedagogical management,education,PSY/PSY319.svg
+PSY326,Family psychology,psychology,PSY/PSY326.svg
+PSY328,Development psychology,psychology,PSY/PSY328.svg
+PSY344,Teaching methods of pedagogical and psychological subjects,psychology,PSY/PSY344.svg
+PSY347,Pedagogical practice,education,PSY/PSY347.svg
+PSY349,Psychological and pedagogical training,psychology,PSY/PSY349.svg
+PSY423,Deviantology,psychology,PSY/PSY423.svg
+PSY425,Professional ethics of a teacher,philosophy,PSY/PSY425.svg
+PSY431,Behavioral psychology,psychology,PSY/PSY431.svg
+PSY434,Experimental psychology,psychology,PSY/PSY434.svg
+PSY436,Technologies of work of a teacher- psychologist in educational organizations,psychology,PSY/PSY436.svg
+PSYC101,History of Psychology in Kazakhstan,psychology,PSYC/PSYC101.svg
+PSYC102,Introduction to Psychology,psychology,PSYC/PSYC102.svg
+PSYC103,Academic writing and Research Skills,writing,PSYC/PSYC103.svg
+PSYC203,Research Methods in Psychology I,psychology,PSYC/PSYC203.svg
+PSYC204,Developmental Psychology II,psychology,PSYC/PSYC204.svg
+PSYC224,Introduction to Counseling Psychology,psychology,PSYC/PSYC224.svg
+PSYC225,Personality and Affective Science ІІ,psychology,PSYC/PSYC225.svg
+PSYC301,Social Psychology II,psychology,PSYC/PSYC301.svg
+PSYC302,Cultural Psychology II,psychology,PSYC/PSYC302.svg
+PSYC305,Neuropsychology I,psychology,PSYC/PSYC305.svg
+PSYC313,Media psychology,psychology,PSYC/PSYC313.svg
+RLL104,Fundamentals of Literary Studies,writing,RLL/RLL104.svg
+RLL111,Phonetic system of the Russian language,language,RLL/RLL111.svg
+RLL117,Introduction to Linguistics,language,RLL/RLL117.svg
+RLL119,Russian Folklore,language,RLL/RLL119.svg
+RLL201,Mythology and world literature (Ancient Literature -Early XXI-st Century),writing,RLL/RLL201.svg
+RLL215,Morphological system of the,philosophy,RLL/RLL215.svg
+RLL217,Speech Culture and Style,community,RLL/RLL217.svg
+SDS101,Calculus 1,math,SDS/SDS101.svg
+SDS103,Linear algebra,math,SDS/SDS103.svg
+SDS105,Algorithms and programming 1,algorithm,SDS/SDS105.svg
+SDS109,Ethics in Data Science,philosophy,SDS/SDS109.svg
+SDS119,Additional chapters of linear algebra,math,SDS/SDS119.svg
+SDS204,Statistics and its Applications 1,statistics,SDS/SDS204.svg
+SDS207,Bayesian Statistics,statistics,SDS/SDS207.svg
+SDS210,Calculus 3,math,SDS/SDS210.svg
+SDS305,Applied Statistics,statistics,SDS/SDS305.svg
+SDS307,Modern Regression Analysis,statistics,SDS/SDS307.svg
+SDS311,"Data Wrangling, Analysis and Visualisation",art,SDS/SDS311.svg
+SDS401,Industrial internship 1,statistics,SDS/SDS401.svg
+SDS406,Industrial internship 1,statistics,SDS/SDS406.svg
+SDS407,Special Topics of Data Science,statistics,SDS/SDS407.svg
+SDS408,Econometrics,statistics,SDS/SDS408.svg
+SDS448,Industrial project 1,statistics,SDS/SDS448.svg
+SDS449,Industrial Practice 2,education,SDS/SDS449.svg
+SDS450,Industrial project 3,statistics,SDS/SDS450.svg
+SDS451,Industrial project 4,statistics,SDS/SDS451.svg
+SOE102,Introduction to Software Engineering & Agile,code,SOE/SOE102.svg
+SOE202,Introduction to Software engineering and process,code,SOE/SOE202.svg
+SOE205,Capstone project,engineering,SOE/SOE205.svg
+SPS204,Methods of socio-pedagogical counseling,psychology,SPS/SPS204.svg
+SPS221,Pscycological and Educational Practice,philosophy,SPS/SPS221.svg
+SPS309,Family pedagogy,education,SPS/SPS309.svg
+SPS331,Protection of the rights of the child and family,community,SPS/SPS331.svg
+SPS335,Victimology,community,SPS/SPS335.svg
+SPS339,Inclusive education,education,SPS/SPS339.svg
+SPS433,Special Educational Needs coordination and tutoring,education,SPS/SPS433.svg
+SPS435,Art Therapy,art,SPS/SPS435.svg
+SPS437,Working with Adoptive Families,community,SPS/SPS437.svg
+TFL109,Academic Listening and Note-Taking,language,TFL/TFL109.svg
+TFL129,Academic reading and writing 1,writing,TFL/TFL129.svg
+TFL131,Reading and writing (in a Basic Foreign Language) 1,writing,TFL/TFL131.svg
+TFL144,Foreıgn Language (second) -1 (A1): Chinese,language,TFL/TFL144.svg
+TFL146,Foreıgn Language (second) -1 (A1): Turkish,language,TFL/TFL146.svg
+TFL150,Foreıgn Language (second) -1 (A1): French,language,TFL/TFL150.svg
+TFL152,Foreıgn Language (second) -1 (A1): Korean,language,TFL/TFL152.svg
+TFL154,Foreıgn Language (second) -1 (A1): German,language,TFL/TFL154.svg
+TFL169,Second Foreign Language (A1) 1,language,TFL/TFL169.svg
+TFL171,Basic foreign language (A1-A2) 1,language,TFL/TFL171.svg
+TFL173,Academic reading and writing 1,writing,TFL/TFL173.svg
+TFL200,Academic English C1 (Reading and writing/ Listening and speaking),writing,TFL/TFL200.svg
+TFL204,Second FL(3)- French (A2),language,TFL/TFL204.svg
+TFL206,Second FL(3)- Chinese (A2),language,TFL/TFL206.svg
+TFL207,Academic Writing (C1) / Academic Writing (C1) (Alina Fazilova)),writing,TFL/TFL207.svg
+TFL208,Second FL(3)- Turkish (A2),language,TFL/TFL208.svg
+TFL211,Educational Practicum (orientation),education,TFL/TFL211.svg
+TFL214,Second FL(3)-Korean (A2),language,TFL/TFL214.svg
+TFL215,Developmental Psychology,psychology,TFL/TFL215.svg
+TFL244,Methods of Foreign Language Teaching,language,TFL/TFL244.svg
+TFL262,Second FL(3)- German (A2),language,TFL/TFL262.svg
+TFL274,Educational practicum (orientation),education,TFL/TFL274.svg
+TFL312,Teaching English to Young Learners,language,TFL/TFL312.svg
+TFL359,Public Speaking (English;C1-C2),language,TFL/TFL359.svg
+TFL366,Research Methods,research,TFL/TFL366.svg
+TFL370,Classroom management,business,TFL/TFL370.svg
+TFL371,Second FL(5)-Chinese (B1),language,TFL/TFL371.svg
+TFL373,Second Fl(5)-French (B1),language,TFL/TFL373.svg
+TFL375,Second FL(5)-Turkish (B1-B2),language,TFL/TFL375.svg
+TFL377,Second FL(5)-Korean (B1),language,TFL/TFL377.svg
+TFL379,Second FL(5)-German (B1),language,TFL/TFL379.svg
+TFL383,English Lexicology and Stylistics,language,TFL/TFL383.svg
+TFL387,Pedagogical Practicum,education,TFL/TFL387.svg
+TFL438,Assessment in Foreign Language Teaching,language,TFL/TFL438.svg
+TFL439,Practice of English Language Teaching: Peer Teaching,language,TFL/TFL439.svg
+TFL451,Instructional Technologies and Materials Development,education,TFL/TFL451.svg
+TFL458,Thesis / Project Writing,writing,TFL/TFL458.svg
+TFL462,Practice of English Language Teaching: Peer Teaching,language,TFL/TFL462.svg
+TFL468,Major Field Exam Preparation,education,TFL/TFL468.svg
+TFL503,"Discourse, Culture and Communication in Foreign Language Teaching",community,TFL/TFL503.svg
+TFL539,History and Philosophy of Science (Teaching Applied Linguistics and EFL),history,TFL/TFL539.svg
+TFL541,Psychology of Management,psychology,TFL/TFL541.svg
+TFL543,Master's student research work including internship and thesis completion (Research Design & Prposal),art,TFL/TFL543.svg
+TFL544,Modern Pedagogy and Teaching Technology,education,TFL/TFL544.svg
+TFL548,Theory and Practice of Inclusive Education,education,TFL/TFL548.svg
+TFL549,Foreign Language (for specific purposes) (Advanced Grammar of English (C1-C2)),language,TFL/TFL549.svg
+TFL554,Foreign Language (for specific purposes),language,TFL/TFL554.svg
+TFL638,Trending approaches in English Language Teaching: CLIL and PBL,language,TFL/TFL638.svg
+TFL640,Management and Entrepreneurship in Education,education,TFL/TFL640.svg
+TFL644,Second Foreign Language (Turkish A1),language,TFL/TFL644.svg
+TFL649,Master's student research work including internship. and thesis completion 3 (Data Collection & Analysis),research,TFL/TFL649.svg
+TFL651,Quantitative Methods in Educational Research,research,TFL/TFL651.svg
+TFL652,Professional Development of Academicians in TEFL,language,TFL/TFL652.svg
+TFL715,Intercultural Communication Research in TESOL,research,TFL/TFL715.svg
+TFL731,Scientific Research Methods,research,TFL/TFL731.svg
+TFL733,SRWD 1 (Research Proposal Presentation),research,TFL/TFL733.svg
+TFL739,Academic Writing,writing,TFL/TFL739.svg
+TFL740,CLIL Approach and Project-Based Learning in Higher Education,education,TFL/TFL740.svg
+TFL807,"SRWD 6 (Research practice: Doctoral research practicum, Data collection Instrumentation)",research,TFL/TFL807.svg
+TFL809,Doctoral student's research work including internship and thesis completion 4,research,TFL/TFL809.svg
+TFL813,Doctoral student's research work including internship and thesis completion 5,research,TFL/TFL813.svg
+TFL817,Scientific Research Practicum,research,TFL/TFL817.svg
+TFL901,SRWD 12 (Research Article Presentation),research,TFL/TFL901.svg
+TFL917,SRWD 10 (Doctoral Dissertation: Data Analysis),statistics,TFL/TFL917.svg
+TFL919,SRWD11 (Doctoral dissertation: Proofreading the Language),writing,TFL/TFL919.svg
+TRA103,Foreign language (В2) ENGLISH - 1,language,TRA/TRA103.svg
+TRA217,Major Foreign Language (B2): English in Intercultural Communication Contexts -1,language,TRA/TRA217.svg
+TRA221,Written Translation of Modern Texts,language,TRA/TRA221.svg
+TRA250,Introduction to Translation,language,TRA/TRA250.svg
+TRA260,Kazakh Language 1,language,TRA/TRA260.svg
+TRA262,Russian language 1,language,TRA/TRA262.svg
+TRA301,Practice of Literary Translation (Kazakh/ Russian/ English),language,TRA/TRA301.svg
+TRA323,Consecutive interpreting 1,language,TRA/TRA323.svg
+TRA452,Simultaneous Interpreting 2,language,TRA/TRA452.svg
+TRA460,Introduction to Translation,language,TRA/TRA460.svg
+TRA461,Research Methods 2,research,TRA/TRA461.svg
+TRA497,Thesis/Project/Article Writing,writing,TRA/TRA497.svg
+TRA498,Exam Preparation,education,TRA/TRA498.svg

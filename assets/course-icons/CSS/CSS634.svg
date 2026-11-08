@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 76" width="152" height="152" role="img">
+  <title>CSS634 Deep Learning</title>
+  <rect x="2" y="2" width="72" height="72" rx="18" fill="#e4f5ee" stroke="#c9e9da"/>
+  <path d="M15 54h46" stroke="#c9e9da"/>
+  <g transform="translate(20 10) scale(1.125)" fill="none" stroke="#2a805e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="18" height="18" rx="4"/><path d="M12 2v5m8-5v5M12 25v5m8-5v5M2 12h5m-5 8h5m18-8h5m-5 8h5"/><path d="m11 20 4-8 4 8m-6-2h4m5-6v8"/></g>
+  <text x="38" y="67" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#2a805e">CSS634</text>
+</svg>

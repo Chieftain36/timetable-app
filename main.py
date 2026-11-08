@@ -1,4 +1,5 @@
 import os
+import re
 import planning
 from datetime import datetime, timezone
 from collections.abc import AsyncIterator, Iterable
@@ -254,6 +255,18 @@ async def _ensure_instructor_user(connection: asyncpg.Connection, user_id: UUID)
 @app.get("/", include_in_schema=False)
 async def serve_frontend() -> FileResponse:
     return FileResponse(Path(__file__).with_name("index.html"))
+
+
+@app.get("/course-icons/{code}.svg", include_in_schema=False)
+async def serve_course_icon(code: str) -> FileResponse:
+    match = re.fullmatch(r"([A-Z]+)[A-Z0-9]{1,20}", code)
+    if not match:
+        raise HTTPException(404, "Course icon not found")
+    path = Path(__file__).with_name("assets") / "course-icons" / match[1] / f"{code}.svg"
+    if not path.is_file():
+        raise HTTPException(404, "Course icon not found")
+    return FileResponse(path, media_type="image/svg+xml")
+
 
 
 @app.post("/api/v1/auth/login", response_model=TokenResponse)

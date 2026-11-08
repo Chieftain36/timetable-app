@@ -4,6 +4,7 @@ Schema is installed explicitly (schema.sql for new DBs, migrations/004_planning.
 for upgrades). Importing or starting the app never performs migrations.
 """
 import json
+import os
 from datetime import date, timedelta, time
 from typing import Annotated, Literal
 from uuid import UUID
@@ -249,6 +250,11 @@ async def get_status(user: User, connection: DbConnection):
               'published_at': published['created_at'] if published else None,
               'valid_from': published['valid_from'] if published else None,
               'valid_until': published['valid_until'] if published else None}
+    if os.getenv('TIMETABLE_DEMO') == '1':
+        result['demo_assessments'] = True
+    result['time_windows'] = [dict(row) for row in await connection.fetch(
+        'SELECT DISTINCT start_time, end_time FROM time_slots WHERE is_active ORDER BY start_time, end_time'
+    )]
     if user.role == UserRole.STUDENT:
         result['group_name'] = await connection.fetchval('SELECT g.name FROM student_groups g JOIN student_group_links l ON l.group_id=g.id WHERE l.user_id=$1', user.id)
     if user.role == UserRole.ADMIN:

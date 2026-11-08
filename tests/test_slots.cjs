@@ -35,11 +35,32 @@ const assert = require('assert');
       document.getElementById('login-view').classList.add('hidden');document.getElementById('app-view').classList.remove('hidden');
       stage2aIdentity();renderNavigation();renderEntityView('slots');
     },slots);
+    assert.equal(await page.locator('[data-slot-day]').count(),6);
+    assert.equal(await page.locator('.slot-group-day').count(),1);
+    assert.equal(await page.locator('.slot-group-day').getAttribute('rowspan'),'2');
+    await page.locator('[data-slot-day="6"]').focus();await page.keyboard.press('Enter');
+    await page.getByText('No slots for Saturday yet.').waitFor();
+    assert(await page.locator('[data-slot-day="6"]').evaluate(el=>el===document.activeElement));
+    assert.equal(writes.length,0);
+    await page.locator('[data-slot-day="1"]').click();
+    for(const width of [1440,768,390]){await page.setViewportSize({width,height:1000});for(const theme of ['light','dark']){
+      await page.evaluate(t=>stage2aApplyTheme(t),theme);await page.waitForTimeout(300);
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      const colors=await page.evaluate(()=>{
+       const probe=document.createElement('span');probe.style.background='var(--surface)';document.body.append(probe);const surface=getComputedStyle(probe).backgroundColor;probe.remove();
+       return{surface,actual:['.slot-library','.slot-stats>div','#bulk-slots','.slot-table td'].map(selector=>getComputedStyle(document.querySelector(selector)).backgroundColor)};
+      });assert(colors.actual.every(color=>color===colors.surface),JSON.stringify(colors));
+      if(theme==='dark'){for(const selector of ['#bulk-slots fieldset label','#bulk-slots input[name=start]','.slot-plan-preview','.slot-plan-times span']){const rgb=await page.locator(selector).first().evaluate(el=>getComputedStyle(el).backgroundColor.match(/\d+/g).slice(0,3).map(Number));assert(rgb.every(n=>n<100),selector+': '+rgb);}}
+      if(process.env.UX_SCREENSHOTS){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:`test-results/slots-page-${width}-${theme}.png`,fullPage:true});await page.locator('.slot-library').screenshot({path:`test-results/slots-library-${width}-${theme}.png`});}
+    }}
+    await page.setViewportSize({width:1440,height:1000});
     if(process.env.SCREENSHOT_PATH)await page.screenshot({path:process.env.SCREENSHOT_PATH,fullPage:true});
     await page.locator('[data-slot-day="2"]').click();assert.equal(await page.locator('[data-edit-slot]').count(),1);
-    await page.locator('[data-slot-day="0"]').click();
+    await page.locator('[data-slot-day="1"]').click();
     await page.locator('[data-edit-slot="s1"]').click();
     assert.equal(await page.locator('#slot-dialog [name=start_time]').inputValue(),'08:30');
+    assert.notEqual(await page.locator('#slot-dialog').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
+    if(process.env.UX_SCREENSHOTS)await page.locator('#slot-dialog').screenshot({path:'test-results/slots-dialog-dark.png'});
     await page.locator('#slot-dialog [name=end_time]').fill('10:00');
     await page.getByRole('button',{name:'Save changes',exact:true}).click();
     await page.locator('[data-slot-error]').filter({hasText:'overlap'}).waitFor();assert.equal(writes.length,0);

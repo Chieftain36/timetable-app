@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 76" width="152" height="152" role="img">
+  <title>PED327 Mathematical statistics</title>
+  <rect x="2" y="2" width="72" height="72" rx="18" fill="#eee8ff" stroke="#ded0fb"/>
+  <path d="M15 54h46" stroke="#ded0fb"/>
+  <g transform="translate(20 10) scale(1.125)" fill="none" stroke="#6840d8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v24h25"/><rect x="8" y="17" width="4" height="8" rx="1"/><rect x="15" y="12" width="4" height="13" rx="1"/><rect x="22" y="6" width="4" height="19" rx="1"/></g>
+  <text x="38" y="67" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#6840d8">PED327</text>
+</svg>

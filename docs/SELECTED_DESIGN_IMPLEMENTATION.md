@@ -1,0 +1,13 @@
+# Selected home B + generator A — 6 November 2026
+
+The user selected the attached generator screenshot with vertical steps and the Calendar Studio home screenshot. Implemented in the existing vanilla UI, preserving APIs, roles, payloads, confirmations and saved data.
+
+Home: a wide calendar and a single lavender day widget. The widget shows the current day (or a date in the selected week), next ongoing/upcoming class in the loaded week, and progress based on scheduled end times. This is a schedule-time calculation, not attendance or confirmation that teaching actually occurred. Counts remain server-scoped and unfiltered. Publication details are a disclosure. Class colors are deterministic by course, not conflict or availability states. Existing administrator controls remain in Manage timetable. The widget is a refresh-time snapshot; it does not poll every minute.
+
+Generator: three navigable steps for teaching requirements, period/room rules, and preferences; persistent draft summary and generation button at the right on desktop. Narrow layouts stack the panels. Existing forms and listeners are moved rather than reimplemented. Switching steps does not save. Period changes use the existing explicit Save teaching period button; the saved-period summary updates after success. Generation retains the existing confirmation and replacement semantics. Hidden invalid preference fields reveal their step and details before browser focus. Version history is collapsed. Callback guards prevent old summary listeners from accessing the page after navigation.
+
+Validation includes fixture browser checks for both themes at 1440/768/390, all three roles, real metric calculations, details/focus, navigation without writes, hidden validation without writes, generation cancellation/error/retry, and return to calendar. Tests use synthetic API responses and fixed fixture time. The live browser→FastAPI→PostgreSQL acceptance test passed (1 passed in 17.46s) in a disposable database after correcting a stale summary event handler. That live run preceded final layout-only control placement and saved-period label updates; browser fixture checks cover the final layout. The first live run caught that handler error and was not a pass.
+
+No migrations, real generation/publication or user-data edits. No remote push or merge. Time-slot date semantics remain awaiting the user's answer: dated browsing of recurring slots versus independent per-date changes. This implementation addresses the two selected design screenshots only.
+
+Rollback: remove campus-selected-design styles and campusGenerationLayout plus its call, restore prior campusHomeMetrics/campusHomeLayout widget markup and course card color attribute. Backend and database need no rollback.

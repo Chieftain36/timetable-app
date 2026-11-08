@@ -2,7 +2,7 @@
 const {chromium}=require('./browser.cjs');const assert=require('assert');
 (async()=>{const browser=await chromium.launch({headless:true});try{
  const base=process.env.PLANNING_TEST_BASE,headers=JSON.parse(process.env.PLANNING_TEST_HEADERS);
- async function open(role){const context=await browser.newContext({viewport:{width:1440,height:1000}});const page=await context.newPage();page.setDefaultTimeout(15000);const faults=[];page.on('pageerror',e=>faults.push(e.message));await page.goto(base);await page.locator('#login-email').fill(role+'@example.com');await page.locator('#login-password').fill(process.env.PLANNING_TEST_PASSWORD);await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.locator('#plan-list').waitFor();return {context,page,faults};}
+ async function open(role){const context=await browser.newContext({viewport:{width:1440,height:1000}});const page=await context.newPage();page.setDefaultTimeout(15000);const faults=[];page.on('pageerror',e=>faults.push(e.message));await page.goto(base);await page.locator('#login-email').fill(role+'@example.com');await page.locator('#login-password').fill(process.env.PLANNING_TEST_PASSWORD);await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.locator('.campus-overview').waitFor();await page.locator('#navigation [data-view=timetable]').click();await page.locator('#plan-list').waitFor({state:'attached'});await page.locator('#home-classes>summary').click();if(role==='admin')await page.locator('#home-manage>summary').click();return {context,page,faults};}
  const admin=await open('admin');const page=admin.page;
  // Exercise real catalog writes through the UI before generation.
  await page.locator('#navigation [data-view=courses]').click();

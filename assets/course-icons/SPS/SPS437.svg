@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 76" width="152" height="152" role="img">
+  <title>SPS437 Working with Adoptive Families</title>
+  <rect x="2" y="2" width="72" height="72" rx="18" fill="#eee8ff" stroke="#ded0fb"/>
+  <path d="M15 54h46" stroke="#ded0fb"/>
+  <g transform="translate(20 10) scale(1.125)" fill="none" stroke="#6840d8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="9" r="4"/><circle cx="5" cy="14" r="3"/><circle cx="27" cy="14" r="3"/><path d="M9 27v-4a7 7 0 0 1 14 0v4M2 26v-3a5 5 0 0 1 5-5m23 8v-3a5 5 0 0 0-5-5"/></g>
+  <text x="38" y="67" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#6840d8">SPS437</text>
+</svg>

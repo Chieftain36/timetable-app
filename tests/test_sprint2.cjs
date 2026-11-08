@@ -90,6 +90,8 @@ const assert = require('assert');
       },payload=>api(SPRINT2_API.availability,{method:'PUT',body:JSON.stringify(payload)}));
     });
     await page.locator('[data-slot-id="1"]').click();
+    assert.equal(await page.locator('[data-slot-id="1"]').getAttribute('data-availability-state'),'unavailable');
+    assert((await page.locator('.availability-save-bar').innerText()).includes('Unsaved changes'));
     assert.equal(await page.locator('[data-slot-id="1"]').textContent(),'Unavailable');
     await page.locator('[data-slot-id="2"]').click();
     assert.equal(await page.locator('[data-slot-id="2"]').textContent(),'Available');
@@ -103,6 +105,9 @@ const assert = require('assert');
     await page.locator('[data-save]').click();
     await page.getByText('Availability saved.',{exact:true}).waitFor();
     assert(!await page.evaluate(()=>window.matrix.hasChanges()));
+    assert((await page.locator('.availability-save-bar').innerText()).includes('No unsaved changes'));
+    assert.equal(await page.locator('.availability-legend>span').count(),3);
+    for(const width of [1440,768,390]){await page.setViewportSize({width,height:1000});for(const theme of ['light','dark']){await page.evaluate(t=>stage2aApplyTheme(t),theme);await page.waitForTimeout(260);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));if(process.env.UX_SCREENSHOTS)await page.screenshot({path:`test-results/stage-five-availability-${width}-${theme}.png`,fullPage:true});}}
     assert.equal(saved.entries[0].status,'preferred');
     assert.deepEqual(faults,[]);
     console.log('PASS: Chromium UI: confirmation/cancel/retry, bulk creation, overlap/Sunday/year/activity guards, matrix cycle/minimum hours, failed save retention, successful save.');

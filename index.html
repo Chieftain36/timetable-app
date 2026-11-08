@@ -321,9 +321,448 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
 #app-view progress{width:100%;accent-color:var(--violet)}
 </style><style>
 @media(max-width:760px){#plan-calendar.planning-week .cal-area{overflow-x:auto}#plan-calendar.planning-week .cal-head,#plan-calendar.planning-week .cal-real-rows{min-width:700px}.planning-table{min-width:600px}}
-</style></head>
+</style>
+<style id="campus-workspace-design">
+/* Campus Workspace: presentation only; existing IDs and interactions are preserved. */
+:root{--bg:#F7F7FB;--border:#E2E3ED;--ink:#202235;--muted:#5B6175;--dim:#6B7183;--radius:16px;--shadow:0 4px 24px #25204405,0 1px 3px #25204404}
+html[data-theme="dark"]{--bg:#13141E;--nav:#191B28;--surface:#1E2030;--surface2:#242637;--surface3:#292C3E;--ink:#F4F4FC;--muted:#C1C4D8;--dim:#B0B5CD;--border:#383C53}
+#login-view{position:relative;isolation:isolate;grid-template-columns:minmax(0,1.1fr) minmax(360px,.9fr);gap:clamp(32px,6vw,100px);padding:clamp(28px,6vw,88px);background:radial-gradient(ellipse at 12% 18%,#E9E2FF 0,transparent 48%),#F7F7FB;overflow:hidden;color:#202235}
+.campus-welcome{max-width:600px;margin:auto;width:100%}.campus-wordmark{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:750;letter-spacing:.02em}.campus-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#6D3BF5;color:white;font-size:24px;box-shadow:0 6px 18px #6D3BF526}.campus-kicker{margin:72px 0 18px;color:#6031D7;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:750}.campus-welcome h2{font-size:clamp(40px,4.8vw,68px);font-weight:650;line-height:1.07;letter-spacing:-.055em;margin:0 0 24px;text-wrap:balance}.campus-welcome h2 span{color:#6836DD}.campus-description{font-size:17px;line-height:1.8;color:#5B6175;max-width:390px}
+.campus-art{position:relative;margin-top:40px;padding:23px;border:1px solid #FFFFFF;border-radius:22px;background:#FFFFFF9C;box-shadow:0 20px 60px #4530780B;transform:rotate(-2deg);max-width:435px;pointer-events:none}.campus-art-head{display:flex;justify-content:space-between;margin-bottom:20px}.campus-art-head i{height:8px;border-radius:4px;background:#DDD7EE;width:90px}.campus-art-head i:last-child{width:40px;background:#C3B0F5}.campus-art-grid{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,30px);gap:9px}.campus-art-grid i{border-radius:7px;background:#EEEBF6}.campus-art-grid i:nth-child(3n){background:#D2C2FF}.campus-art-grid i:nth-child(7n){background:#BDE4D4}.campus-art-grid i:nth-child(4){grid-row:span 2;background:#7953DE}.campus-art-caption{margin:16px 0 0;font-size:11px;color:#62677C;letter-spacing:.04em}
+#login-view .auth-card{max-width:448px;margin:auto;padding:44px;border:1px solid #E2E3ED;border-radius:24px;background:#FFF;box-shadow:0 24px 70px #3025540A;position:relative}#login-view .auth-card>p:first-child{font-size:11px;letter-spacing:.15em;color:#6031D7}#login-view h1{font-size:30px;letter-spacing:-1px;margin-top:12px}#login-view .auth-card>p.mt-2{font-size:14px;color:#5B6175}#login-view label{font-size:13px;color:#34394F}#login-view .auth-field input{height:52px;font-size:14px;background:#FCFCFE;border-color:#DDDDEA;border-radius:11px;color:#202235}#login-view .auth-field input::placeholder{color:#70768A}#login-view .auth-icon{top:16px}#login-view .auth-toggle{top:6px}#login-view .auth-submit{height:50px;border-radius:11px;font-size:14px;background:#6D3BF5;box-shadow:0 5px 14px #6D3BF525;transition:background 180ms,transform 180ms,box-shadow 180ms}#login-view .auth-submit:hover:not(:disabled){background:#5927DA;box-shadow:0 7px 20px #6D3BF538;transform:translateY(-1px)}.campus-login-note{font-size:12px!important;line-height:1.7;color:#62677C;margin-top:24px;padding-top:20px;border-top:1px solid #EBEBF2}
+#app-view .topbar{background:var(--nav);min-height:70px}#app-view .sidebar{background:var(--nav)}#app-view #navigation .nav-item{position:relative;border-radius:10px;transition:background 180ms,color 180ms,transform 180ms}#app-view #navigation .nav-item.active{background:var(--violet-soft)!important;color:var(--violet)!important;box-shadow:none}#app-view #navigation .nav-item.active:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:4px;background:var(--violet)}#app-view .brand-tagline{font-size:10px;letter-spacing:1.1px}#app-view .offline-note{background:var(--surface2);font-size:11px;line-height:1.6}#app-view .page-title{letter-spacing:-1px;font-size:clamp(26px,2.5vw,34px)}#app-view .eyebrow{font-size:10px;letter-spacing:1.4px;color:var(--muted)}#app-view .head-row{margin-bottom:26px}
+#app-view .planning-banner{padding:22px 26px;border-radius:18px;background:linear-gradient(115deg,var(--violet-soft),var(--surface) 75%);gap:20px;margin-bottom:18px}#app-view .planning-banner h2{font-size:25px;line-height:1.25;letter-spacing:-.7px;margin:10px 0}#app-view .planning-banner p{font-size:13px;line-height:1.75;margin-bottom:14px;max-width:620px}#app-view .planning-banner-icon{width:72px;height:72px;border-radius:21px;background:var(--surface);border:1px solid var(--border);transform:rotate(-6deg)}#app-view .planning-banner-icon svg{width:34px;height:34px}#app-view .planning-badge{font-size:11px;padding:4px 9px;border-radius:6px;background:var(--surface)}#app-view .planning-card{border-radius:16px;padding:22px;box-shadow:var(--shadow)}#app-view .planning-filters{gap:12px}#app-view .planning-filters label{font-size:12px;color:var(--muted)}#app-view .planning-filters input,#app-view .planning-filters select{border-radius:9px;background:var(--surface2);font-size:13px}#app-view .planning-helper{font-size:12px}#app-view .calendar-card{border-radius:16px;box-shadow:var(--shadow);overflow:hidden}#app-view .calendar-top{padding:18px 20px}#app-view .cal-day-head{padding:15px 8px}#app-view .cal-day-head.today{background:var(--violet-soft)}#app-view .live-session{border-radius:8px;border:1px solid color-mix(in srgb,var(--violet) 20%,var(--surface));border-left:3px solid var(--violet);padding:10px;box-shadow:0 2px 5px #25204404;transition:box-shadow 180ms,border-color 180ms}#app-view .live-session:hover{border-color:var(--violet);box-shadow:0 4px 10px #5932AD12}#app-view .planning-table tbody tr{transition:background 150ms}#app-view .planning-table tbody tr:hover{background:var(--surface2)}#app-view .btn.primary{background:#6D3BF5;border-color:#6D3BF5;color:#FFF;box-shadow:0 3px 9px #6D3BF51A}#app-view .btn.primary:hover:not(:disabled){background:#5927DA}#app-view .btn:disabled{transform:none;box-shadow:none}.planning-filters :is(input,select):focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@keyframes campus-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){.campus-welcome,.auth-card{animation:campus-enter 480ms var(--ease) both}.auth-card{animation-delay:80ms}#content>.planning-banner,#content>.planning-card,#plan-calendar{animation:campus-enter 240ms var(--ease) both}dialog[open]{animation:campus-enter 200ms var(--ease) both}.utt-account-menu:not([hidden]){animation:campus-enter 160ms var(--ease) both}}
+@media(max-width:1000px){#login-view{gap:32px;padding:40px}.campus-kicker{margin-top:44px}.campus-art{margin-top:28px}.campus-welcome h2{font-size:44px}}
+@media(max-width:1100px){#plan-calendar.planning-week .cal-area{overflow-x:auto;overscroll-behavior-x:contain}#plan-calendar.planning-week .cal-head,#plan-calendar.planning-week .cal-real-rows{min-width:820px}#app-view .planning-table{min-width:640px}}
+@media(max-width:760px){#login-view{grid-template-columns:1fr;gap:30px;padding:32px 20px}.campus-welcome{max-width:448px}.campus-kicker{margin:28px 0 12px}.campus-welcome h2{font-size:36px;max-width:400px;margin-bottom:12px}.campus-description{font-size:14px;margin:0}.campus-art{display:none}#login-view .auth-card{padding:30px;width:100%}#app-view .planning-banner{padding:20px}#app-view .planning-banner h2{font-size:23px}#app-view .planning-card{padding:16px}#app-view .calendar-top{padding:16px}#app-view .planning-toolbar .btn{min-height:42px}#app-view .head-row{margin-bottom:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<style id="campus-workspace-stage-two">
+/* Shared management and generation surfaces; no changes to data contracts. */
+#app-view #content .planning-card form:not(.planning-link-form){border:0;box-shadow:none;padding:0;border-radius:0;background:transparent}
+.campus-register caption{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+#app-view #entity-form{padding:26px;gap:20px;border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);align-items:start}
+.campus-form-heading{grid-column:1/-1;padding-bottom:18px;border-bottom:1px solid var(--border)}
+#app-view .campus-form-heading h3{font-size:20px;letter-spacing:-.5px;margin:4px 0 5px;color:var(--ink)}
+.campus-form-heading p{font-size:13px;line-height:1.7;color:var(--muted);margin:0}
+#app-view #entity-form label{color:var(--ink);font-size:13px;font-weight:600;min-width:0;line-height:1.6}
+#app-view #entity-form label:has(input[type=checkbox]){align-self:end;min-height:44px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);padding:10px 12px;gap:10px}
+#app-view #entity-form :is(input:not([type=checkbox]),select){height:44px;min-width:0;width:100%;border:1px solid var(--border);border-radius:10px;background:var(--surface2);color:var(--ink);padding:9px 12px;font-size:14px;box-shadow:none;transition:border-color 160ms,box-shadow 160ms}
+#app-view #entity-form :is(input,select):focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-color:var(--violet)}
+#app-view #entity-form input[type=checkbox]{width:18px;height:18px;accent-color:var(--violet);flex:0 0 18px}
+#app-view #entity-form>div:last-child{align-self:end}
+#app-view #entity-form button{height:44px;border:1px solid #6D3BF5;border-radius:10px;background:#6D3BF5;color:#FFF;font-size:13px;transition:background 160ms,transform 160ms}
+#app-view #entity-form button:hover:not(:disabled){background:#5927DA;transform:translateY(-1px)}
+.campus-register{overflow:hidden;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}
+.campus-register-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;border-bottom:1px solid var(--border)}
+.campus-register-heading h3{font-size:17px;font-weight:650;letter-spacing:-.3px;margin:0}.campus-register-heading>span{font-size:12px;color:var(--muted);padding:4px 9px;border:1px solid var(--border);border-radius:7px;background:var(--surface2)}
+#app-view .campus-register>.overflow-x-auto{border-radius:0;box-shadow:none;overscroll-behavior-x:contain}
+#app-view .campus-register table{min-width:620px}#app-view .campus-register table th{font-size:11px;letter-spacing:.06em;padding:14px 20px}#app-view .campus-register table td{padding:17px 20px;font-size:13px;line-height:1.7;vertical-align:middle}#app-view .campus-register tbody tr{transition:background 160ms}#app-view .campus-register tbody tr:hover{background:var(--surface2)}
+#app-view :is(.edit-action,.delete-action){min-height:36px;padding:7px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:650;transition:background 160ms,border-color 160ms;color:var(--ink)}
+#app-view .edit-action:hover{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}#app-view .delete-action{color:var(--red)}#app-view .delete-action:hover{background:var(--red-soft);border-color:var(--red)}
+body :is(.slot-dialog,.planning-dialog){padding:28px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--ink);box-shadow:0 24px 100px #14102633}
+body :is(.slot-dialog,.planning-dialog) :is(h2,h3){color:var(--ink);letter-spacing:-.6px}body :is(.slot-dialog,.planning-dialog) :is(.dialog-description,label){color:var(--muted);font-size:14px;line-height:1.75}
+body .slot-dialog :is(input:not([type=checkbox]),select){min-height:44px;border:1px solid var(--border);border-radius:10px;color:var(--ink);background:var(--surface2);padding:9px 12px;max-width:100%}body .slot-dialog .secondary-action{background:var(--surface);border-color:var(--border);color:var(--ink)}body .slot-dialog .slot-dialog-error{background:var(--red-soft);color:var(--red)}
+#app-view .planning-grid{align-items:start;gap:20px}#app-view .planning-grid>.planning-card:first-child{border-top:3px solid var(--violet)}
+#app-view .planning-card h3{font-size:19px;font-weight:650;letter-spacing:-.4px;line-height:1.4;margin:8px 0 20px}
+#app-view .planning-card .eyebrow{display:inline-block;padding:5px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--muted);letter-spacing:1px;font-size:10px}
+#app-view .planning-field{font-size:13px;gap:8px;line-height:1.6}#app-view .planning-field>span{font-size:12px;color:var(--muted);font-weight:400}
+#app-view .planning-card :is(input:not([type=checkbox]),select){background:var(--surface2);border-color:var(--border);border-radius:10px;font-size:14px;min-width:0}
+#app-view #plan-preferences .planning-check{padding:12px!important;margin:10px 0!important;border:1px solid var(--border)!important;border-radius:10px;background:var(--surface2)!important;font-size:13px;line-height:1.6;cursor:pointer}
+#app-view #plan-preferences .planning-check:has(input:checked){border-color:color-mix(in srgb,var(--violet) 40%,var(--border))!important;background:color-mix(in srgb,var(--violet-soft) 50%,var(--surface))!important}
+#app-view .planning-card details{margin:20px 0;border:1px solid var(--border);border-radius:10px;background:var(--surface2);padding:14px 16px}#app-view .planning-card summary{cursor:pointer;font-size:13px;font-weight:650;color:var(--ink)}#app-view .planning-card details[open] summary{margin-bottom:12px}
+#app-view .planning-rule-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}#app-view .planning-rule-grid>.planning-field{margin:0;padding:16px;background:var(--surface2);border:1px solid var(--border);border-radius:12px}
+#app-view #plan-run,#app-view #plan-review{margin-top:8px;min-height:44px}#app-view #plan-run{margin-right:8px}#app-view #plan-progress:not(:empty){padding:12px;margin-top:16px;color:var(--muted);font-size:13px;line-height:1.7}#app-view #plan-progress-bar{height:7px;margin:12px 0;border-radius:10px;overflow:hidden}
+#app-view #plan-term{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}#app-view #plan-term>.planning-field{margin:0}#app-view #plan-term>p{grid-column:1/-1;font-size:13px;color:var(--muted);line-height:1.7;margin:0}#app-view #plan-term>button{justify-self:start}
+#app-view .planning-link-form{padding:16px;margin:12px 0;border:1px solid var(--border);background:var(--surface2);border-radius:12px}#app-view .planning-assignment{background:var(--surface2);gap:16px;padding:18px}
+#app-view #notice:not(.hidden),#app-view .planning-notice{border-radius:12px;font-size:13px;line-height:1.8;padding:14px 18px}
+@media(prefers-reduced-motion:no-preference){.campus-register,#entity-form{animation:campus-enter 240ms var(--ease) both}.campus-register{animation-delay:40ms}.planning-assignment{animation:campus-enter 200ms var(--ease) both}}
+@media(max-width:1000px){#app-view #entity-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#app-view #entity-form{grid-template-columns:1fr;padding:20px;gap:16px}.campus-register-heading{padding:18px 20px}#app-view #plan-term{grid-template-columns:1fr}#app-view .planning-link-form{padding:12px}body :is(.slot-dialog,.planning-dialog){padding:24px 20px}#app-view #plan-run,#app-view #plan-review{width:100%;margin-right:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style id="campus-workspace-stage-three">
+.campus-agenda{display:none}
+.campus-agenda-day{padding:18px 20px;border-bottom:1px solid var(--border)}
+.campus-agenda-day:last-child{border-bottom:0}.campus-agenda-day h3{font-size:13px;font-weight:750;margin:0 0 12px;color:var(--ink);display:flex;align-items:center;justify-content:space-between}.campus-agenda-day h3 span{font-size:11px;font-weight:500;color:var(--muted)}
+.campus-agenda-class{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--border)}.campus-agenda-class:first-of-type{border-top:0;padding-top:0}.campus-agenda-time{font-size:12px;color:var(--violet);font-weight:750;font-variant-numeric:tabular-nums}.campus-agenda-time small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:4px}.campus-agenda-detail{background:var(--violet-soft);border-left:3px solid var(--violet);border-radius:8px;padding:12px;min-width:0;overflow-wrap:anywhere}.campus-agenda-detail strong{font-size:14px;color:var(--ink)}.campus-agenda-detail p{margin:5px 0 0;font-size:12px;color:var(--muted);line-height:1.7}.campus-agenda-label{display:inline-flex;margin-top:8px;font-size:10px;border:1px solid var(--border);background:var(--surface);padding:2px 6px;border-radius:5px;color:var(--muted)}
+#app-view #app-sidebar:focus-within{scroll-margin-top:0}
+@media(max-width:600px){#plan-calendar .campus-agenda{display:block}#plan-calendar .cal-area:has(.campus-agenda){overflow-x:hidden}#plan-calendar .cal-area:has(.campus-agenda)>.cal-head,#plan-calendar .cal-area:has(.campus-agenda)>.cal-real-rows{display:none}#app-view #plan-list .planning-table{min-width:620px}#app-view .planning-filters{gap:12px}#app-view #plan-calendar .calendar-footer{font-size:11px;line-height:1.7}}
+@media(prefers-reduced-motion:no-preference){.campus-agenda-detail{animation:campus-enter 200ms var(--ease) both}}
+@media(prefers-reduced-motion:reduce){.campus-agenda-detail{animation:none}}
+</style>
+<style id="campus-workspace-stage-four">
+#app-view #plan-calendar button.live-session{cursor:pointer;display:block;text-align:left;width:100%;font:inherit;line-height:1.6;transition:border-color 160ms,box-shadow 160ms,transform 160ms}
+#app-view #plan-calendar .live-session strong{font-size:13px;letter-spacing:-.15px;line-height:1.5}#app-view #plan-calendar .live-session small{font-size:11px;line-height:1.6;margin-top:5px}
+#app-view #plan-calendar button.live-session:hover{box-shadow:0 5px 14px #6335E01C;transform:translateY(-1px)}
+#app-view #plan-calendar .cal-day-head.today{box-shadow:inset 0 3px var(--violet)}#app-view #plan-calendar .cal-day-head.today b:after{content:' · TODAY';font-size:9px;letter-spacing:.04em;white-space:nowrap}
+.campus-session-title{display:block;font-size:12px;color:var(--ink);margin:5px 0;line-height:1.6}.campus-session-time{font-size:10px;font-weight:650;color:var(--muted);display:block;margin-bottom:5px}.campus-session-status{display:inline-block;font-size:10px;color:var(--muted);border:1px solid var(--border);border-radius:5px;background:var(--surface);padding:1px 5px;margin-top:7px}
+.campus-active-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.campus-active-filters:empty{display:none}.campus-active-filters>span{font-size:12px;color:var(--muted);margin-right:4px}.campus-active-filters button{display:flex;align-items:center;gap:9px;max-width:100%;text-align:left;overflow-wrap:anywhere;border:1px solid var(--border);border-radius:20px;background:var(--violet-soft);color:var(--ink);padding:7px 12px;font-size:12px;line-height:1.6}.campus-active-filters button:hover{border-color:var(--violet)}
+.campus-session-dialog{width:min(540px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:28px;border:1px solid var(--border);border-radius:20px;background:var(--surface);color:var(--ink);box-shadow:0 24px 100px #14102633}.campus-session-dialog::backdrop{background:#14102688;backdrop-filter:blur(4px)}.campus-session-dialog h2{font-size:26px;letter-spacing:-.7px;line-height:1.3;margin:10px 0}.campus-session-dialog>p{color:var(--muted);font-size:14px;line-height:1.7;overflow-wrap:anywhere}.campus-session-facts{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin:24px 0}.campus-session-facts>div{padding:14px 0;border-top:1px solid var(--border);min-width:0}.campus-session-facts dt{font-size:11px;color:var(--muted);margin-bottom:6px}.campus-session-facts dd{margin:0;font-size:14px;line-height:1.7;overflow-wrap:anywhere}.campus-session-dialog .planning-actions{justify-content:flex-end}.campus-agenda-detail .campus-details-button{margin-top:10px;min-height:36px}
+@media(min-width:1101px){#app-view #plan-calendar .cal-row{min-height:112px}#app-view #plan-calendar .cal-row .slot-cell{padding:7px}#app-view #plan-calendar .cal-day-head{padding:17px 8px}#app-view #plan-calendar .cal-time-head{padding-top:18px}}
+@media(max-width:480px){.campus-session-dialog{padding:24px 20px}.campus-session-facts{grid-template-columns:1fr}.campus-session-dialog h2{font-size:23px}}
+@media(prefers-reduced-motion:no-preference){.campus-session-dialog[open]{animation:campus-enter 200ms var(--ease) both}}
+@media(prefers-reduced-motion:reduce){#app-view #plan-calendar button.live-session{transition:none}.campus-session-dialog[open]{animation:none}}
+</style>
+<style id="campus-workspace-stage-five">
+.campus-availability .availability-legend{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}.availability-legend>span{font-size:12px;padding:8px 12px;border:1px solid var(--border);border-radius:9px;background:var(--surface2);color:var(--ink)}.availability-legend b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--green)}.availability-legend .legend-blocked b{background:var(--red)}.availability-legend .legend-preferred b{background:var(--violet)}
+#app-view .campus-availability [data-count]{padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);font-size:13px;color:var(--muted);line-height:1.8}
+#app-view .campus-availability>.overflow-auto{border:1px solid var(--border);border-radius:16px;background:var(--surface)}#app-view .campus-availability table{min-width:780px}#app-view .campus-availability table th{font-size:12px;padding:16px;background:var(--surface2)}#app-view .campus-availability table td{padding:8px;border-color:var(--border)}#app-view .campus-availability [data-slot-id]{min-height:48px;border-radius:9px;font-size:12px;font-weight:650;border:1px solid var(--border);transition:background 160ms,border-color 160ms}
+#app-view .campus-availability [data-availability-state=available]{background:var(--green-soft);color:var(--green)}#app-view .campus-availability [data-availability-state=unavailable]{background:var(--red-soft);color:var(--red)}#app-view .campus-availability [data-availability-state=preferred]{background:var(--violet-soft);color:var(--violet);border-color:var(--violet)}.availability-save-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 0}.availability-save-bar p{font-size:13px;color:var(--muted);margin:0}.availability-feedback{padding:12px 16px;border-radius:10px;font-size:13px;line-height:1.7;background:var(--violet-soft);color:var(--ink);margin:12px 0}.availability-feedback:empty{display:none}.availability-feedback.error{background:var(--red-soft);color:var(--red)}
+.campus-conflict-list{display:grid;gap:16px}.campus-conflict{border:1px solid var(--border);border-left:3px solid var(--red);background:var(--surface);border-radius:14px;padding:22px;min-width:0}.campus-conflict h3{font-size:17px;color:var(--ink);margin:0 0 10px;letter-spacing:-.3px}.campus-conflict p{font-size:13px;line-height:1.8;overflow-wrap:anywhere;color:var(--muted);margin:10px 0}.campus-conflict ul{list-style:none;padding:0;display:grid;gap:8px;margin:16px 0}.campus-conflict li{font-size:13px;line-height:1.7;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:10px 12px;overflow-wrap:anywhere}.campus-conflict .campus-next-step{border-top:1px solid var(--border);padding-top:14px}.campus-conflict-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0}.campus-conflict-summary p{color:var(--muted);font-size:13px;margin:0}.campus-conflict-empty{padding:32px;text-align:center;border:1px solid var(--border);border-radius:16px;background:var(--surface)}.campus-conflict-empty h3{color:var(--green);font-size:20px;margin:0 0 12px}.campus-conflict-empty p{color:var(--muted);line-height:1.8;font-size:13px;margin:0 auto;max-width:560px}
+@media(max-width:600px){.campus-conflict{padding:18px}.campus-conflict-empty{padding:24px 18px}.availability-legend{gap:8px!important}.availability-legend>span{font-size:11px}.availability-save-bar{align-items:stretch;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){#app-view .campus-availability [data-slot-id]{transition:none}}
+</style>
+<style id="campus-workspace-stage-six">
+:root{--campus-motion-fast:160ms;--campus-motion-panel:240ms}
+.campus-loading{padding:28px;border:1px solid var(--border);border-radius:16px;background:var(--surface);min-height:250px;margin:20px 0;overflow:hidden}.campus-loading-heading{display:flex;align-items:center;gap:12px;margin-bottom:28px}.campus-loading-heading p{font-size:14px;color:var(--muted);margin:0}.campus-loading-dot{width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:var(--violet)}.campus-loading-lines{display:grid;gap:14px}.campus-loading-lines i{display:block;height:16px;border-radius:7px;background:var(--surface3);width:100%}.campus-loading-lines i:nth-child(2){width:72%}.campus-loading-lines i:nth-child(3){height:70px}.campus-loading-lines i:nth-child(4){width:44%}
+.campus-catalog-empty{padding:34px 20px!important;text-align:center!important}.campus-catalog-empty strong{display:block;font-size:15px;font-weight:650;color:var(--ink)}.campus-catalog-empty p{font-size:13px;margin:8px auto 0;color:var(--muted);max-width:400px;line-height:1.8}
+#toast-region>div{border-radius:14px;font-size:13px;line-height:1.7;box-shadow:0 12px 32px #15122B18}#toast-region>[role=alert]{background:var(--red-soft);color:var(--red);border-color:color-mix(in srgb,var(--red) 30%,var(--border))}#toast-region>[role=status]{background:var(--green-soft);color:var(--green);border-color:color-mix(in srgb,var(--green) 30%,var(--border))}#toast-region button{min-width:32px;min-height:32px;flex-shrink:0}#app-view :is(.btn,.top-btn,.edit-action,.delete-action){transition:background var(--campus-motion-fast),border-color var(--campus-motion-fast),box-shadow var(--campus-motion-fast),transform var(--campus-motion-fast)}
+#app-view :is(.btn,.top-btn,.edit-action,.delete-action):active:not(:disabled){transform:translateY(1px)}#app-view :is(.btn,.edit-action,.delete-action):disabled{transform:none;box-shadow:none}
+@keyframes campus-skeleton{from{opacity:.45}to{opacity:1}}
+@keyframes campus-art-reveal{from{opacity:0;transform:translateY(18px) rotate(-5deg)}to{opacity:1;transform:translateY(0) rotate(-2deg)}}
+@media(prefers-reduced-motion:no-preference){.campus-loading{animation:campus-enter var(--campus-motion-panel) var(--ease) both}.campus-loading-lines i{animation:campus-skeleton 850ms ease-in-out 6 alternate}.campus-loading-lines i:nth-child(2){animation-delay:70ms}.campus-loading-lines i:nth-child(3){animation-delay:140ms}.campus-art{animation:campus-art-reveal 700ms var(--ease) 120ms both}#toast-region>div{animation:campus-enter 200ms var(--ease) both}#content>.campus-conflict-list,#content>.campus-conflict-empty,#content>.campus-availability{animation:campus-enter var(--campus-motion-panel) var(--ease) both}}
+@media(max-width:600px){.campus-loading{padding:22px;min-height:220px}.campus-loading-heading{align-items:flex-start}.campus-loading-dot{margin-top:5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<style id="campus-admin-workflow">
+.campus-workflow{border:1px solid var(--border);background:var(--surface);border-radius:16px;margin-bottom:20px;padding:22px 24px;box-shadow:var(--shadow)}.campus-workflow-head{display:flex;justify-content:space-between;align-items:start;gap:20px}.campus-workflow h2{font-size:22px;line-height:1.4;letter-spacing:-.5px;margin:0 0 7px}.campus-workflow p{font-size:13px;color:var(--muted);line-height:1.8;margin:0;max-width:720px}.campus-workflow-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px 0 0;padding:0;list-style:none}.campus-workflow-steps button{display:flex;align-items:center;gap:10px;padding:12px;width:100%;text-align:left;border:1px solid var(--border);background:var(--surface2);border-radius:10px;color:var(--ink);font-size:12px;line-height:1.5;min-height:58px}.campus-workflow-steps button:hover{border-color:var(--violet)}.campus-workflow-steps b{display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;border-radius:8px;background:var(--surface);border:1px solid var(--border);color:var(--violet)}.campus-workflow-steps small{display:block;font-size:11px;color:var(--muted);margin-top:2px}.campus-workflow details{border-top:1px solid var(--border);margin-top:18px;padding-top:16px}.campus-workflow summary{font-size:13px;font-weight:650;cursor:pointer;color:var(--ink)}.campus-setup-list{display:flex;gap:8px;flex-wrap:wrap;list-style:none;margin:14px 0;padding:0}.campus-setup-list button{border:1px solid var(--border);border-radius:8px;background:var(--surface2);padding:8px 12px;font-size:12px;color:var(--ink)}.campus-setup-list [data-missing=true]{border-color:var(--yellow);background:var(--yellow-soft);color:var(--yellow)}
+@media(max-width:700px){.campus-workflow{padding:18px}.campus-workflow-head{display:block}.campus-workflow-head>.btn{margin-top:14px;width:100%}.campus-workflow-steps{grid-template-columns:1fr 1fr}.campus-workflow-steps button{padding:10px;font-size:12px}.campus-workflow h2{font-size:20px}}
+</style>
+<style id="campus-calendar-home">
+#app-view .page-wrap:has(.campus-home-grid) .head-row{margin-bottom:18px}
+#app-view .page-wrap:has(.campus-home-grid) .head-row .eyebrow{display:none}
+#app-view .page-wrap:has(.campus-home-grid) .page-title{font-size:30px;letter-spacing:-1px}
+.campus-home-grid{font-family:Arial,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 254px;gap:20px;align-items:start}
+.campus-home-main,.campus-home-side{min-width:0}.campus-home-side{display:grid;gap:16px}
+.campus-widget{border:1px solid var(--border);border-radius:18px;padding:22px;background:var(--surface);box-shadow:var(--shadow)}
+.campus-widget h2{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:0 0 18px}
+.campus-widget h3{font-weight:700;font-size:19px;line-height:1.35;margin:8px 0;color:var(--ink);overflow-wrap:anywhere}
+.campus-widget p{font-size:13px;color:var(--muted);line-height:1.65;margin:8px 0;overflow-wrap:anywhere}
+.campus-widget .campus-widget-number{display:block;font-size:38px;font-weight:750;letter-spacing:-1.5px;color:var(--ink);line-height:1.2}
+.campus-widget-next{background:linear-gradient(140deg,var(--violet-soft),var(--surface) 90%);border-top:3px solid var(--violet)}
+.campus-widget-time{font-size:21px;font-weight:700;color:var(--violet)}
+.campus-widget .btn{margin-top:12px;width:100%}
+.campus-home-disclosure{border:1px solid var(--border);border-radius:12px;background:var(--surface);margin:12px 0;min-width:0}
+.campus-home-disclosure>summary{cursor:pointer;padding:13px 16px;font-weight:650;font-size:13px;color:var(--ink)}
+.campus-home-disclosure>summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:10px}
+.campus-home-disclosure[open]>summary{border-bottom:1px solid var(--border)}
+#app-view .campus-home-disclosure .planning-card{border:0;box-shadow:none;margin:0}
+.campus-home-disclosure .campus-workflow{margin:0;border:0;box-shadow:none}
+.campus-home-management-actions{display:flex;gap:10px;flex-wrap:wrap;padding:16px}
+#app-view .campus-home-main .planning-toolbar{margin:0 0 12px;gap:10px}
+#app-view .campus-home-main .planning-count{font-size:12px}
+#app-view .campus-home-main .calendar-top{flex-wrap:wrap;gap:14px;padding:18px}
+#app-view .campus-home-main .calendar-tools{flex-wrap:wrap;gap:8px}
+#app-view .campus-home-main .calendar-footer{display:none}
+#app-view .campus-home-main .live-session{padding:10px 8px;min-width:0;text-align:left}
+#app-view .campus-home-main .live-session strong{font-size:14px}
+#app-view .campus-home-main .live-session small{display:none}
+#app-view .campus-home-main .campus-session-title{font-size:12px;line-height:1.5}
+#app-view .campus-home-main .slot-outline{opacity:.35}
+#app-view .campus-home-main .cal-day-head b{font-size:11px;letter-spacing:.8px}
+#app-view .campus-home-main .cal-day-head span{font-size:14px;font-weight:650}
+@media(min-width:1200px){#app-view .campus-home-main .cal-row,#app-view .campus-home-main .cal-head{min-width:640px}}
+@media(max-width:1199px){.campus-home-grid{grid-template-columns:minmax(0,1fr)}.campus-home-side{grid-template-columns:repeat(3,minmax(0,1fr))}.campus-widget{padding:18px}}
+@media(max-width:600px){.campus-home-side{grid-template-columns:1fr}.campus-home-grid{gap:16px}.campus-widget{padding:20px}#app-view .campus-home-main .planning-count{display:none}}
+</style>
+
+<style id="campus-slots-repair">
+#app-view .slot-library,#app-view .slot-stats>div{background:var(--surface);border-color:var(--border);color:var(--ink)}
+#app-view #bulk-slots{background:var(--surface);border-color:var(--border);color:var(--ink)}
+#app-view #bulk-slots :is(label,legend,p),#app-view .slot-stats small,#app-view .library-caption,#app-view .library-footer{color:var(--muted)}
+#app-view #bulk-slots :is(input:not([type=checkbox]),select){background:var(--surface2);color:var(--ink);border-color:var(--border);color-scheme:inherit}
+#app-view #bulk-slots :is(input,select):focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#app-view #bulk-slots fieldset label{background:var(--surface2);border-color:var(--border);color:var(--ink)}
+#app-view #bulk-slots fieldset label:has(input:checked){background:var(--violet-soft);border-color:var(--violet);color:var(--ink)}
+#app-view .slot-plan-preview{background:var(--surface2);border-color:var(--border);color:var(--ink)}
+#app-view .slot-plan-times span{background:var(--surface);color:var(--ink);border-color:var(--border)}
+#app-view #bulk-slots .slot-plan-conflict,#app-view #bulk-slots [data-slot-error]{color:var(--red)}
+#app-view .slot-stats .stat-icon{background:var(--violet-soft);color:var(--violet)}
+#app-view .slot-stats .stat-icon.mint{background:var(--green-soft);color:var(--green)}
+#app-view .slot-stats .stat-icon.peach{background:var(--yellow-soft);color:var(--yellow)}
+#app-view .slot-library .count-badge{background:var(--violet-soft);color:var(--violet)}
+#app-view .slot-library .slot-table th{background:var(--surface2);color:var(--muted);font-size:12px;letter-spacing:.5px;padding:14px 12px}
+#app-view .slot-library .slot-table td{background:var(--surface);color:var(--ink);border-color:var(--border);font-size:14px;padding:16px 12px}
+#app-view .slot-library .slot-table tr:hover td{background:var(--surface2)}
+#app-view .slot-library .duration-pill{background:var(--surface2);color:var(--muted);border-color:var(--border);font-size:12px}
+#app-view .slot-library .status-pill{color:var(--green);font-size:13px}
+#app-view .slot-library .status-pill.is-inactive{color:var(--muted)}
+#app-view .slot-library .edit-action{background:var(--violet-soft);color:var(--violet);border-color:var(--border);font-size:13px}
+#app-view .slot-library .delete-action{background:var(--red-soft);color:var(--red);border-color:var(--border);font-size:13px}
+#app-view .slot-library .edit-action:hover,#app-view .slot-library .delete-action:hover{filter:brightness(.93)}
+#app-view .slot-library .library-footer{border-color:var(--border);font-size:12px;line-height:1.7}
+#app-view .slot-library .slot-empty{color:var(--muted)}
+.slot-recurring-note{padding:0 24px 18px;margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.slot-browser{display:grid;grid-template-columns:148px minmax(0,1fr);border-top:1px solid var(--border)}
+.slot-day-nav{padding:16px 12px;background:var(--surface2);border-right:1px solid var(--border)}
+.slot-day-nav h4{margin:0 10px 12px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.8px}
+.slot-day-nav button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:12px 10px;border-radius:9px;background:transparent;border:1px solid transparent;color:var(--ink);text-align:left;margin-bottom:6px;font-size:14px}
+.slot-day-nav button small{font-size:11px;color:var(--muted)}
+.slot-day-nav button[aria-pressed=true]{background:var(--violet-soft);border-color:var(--violet);color:var(--violet);font-weight:700}
+.slot-day-nav button:hover{background:var(--violet-soft)}
+.slot-day-panel{min-width:0}.slot-day-caption{margin:0;padding:16px 12px;font-size:13px;color:var(--muted)}
+#app-view .slot-library .slot-group-day{vertical-align:top;padding-top:20px;color:var(--violet);border-top:1px solid var(--border);text-transform:none;font-size:14px}
+.slot-group-day abbr{text-decoration:none;font-weight:700}
+#app-view .slot-library .slot-table{min-width:540px}
+#app-view .slot-library .time-window>span{margin:0 7px;color:var(--muted)}
+#slot-dialog{background:var(--surface);color:var(--ink);border-color:var(--border)}
+#slot-dialog :is(input:not([type=checkbox]),select){background:var(--surface2);border-color:var(--border);color:var(--ink)}
+#slot-dialog :is(.dialog-description,.slot-active-label,label){color:var(--muted)}
+#slot-dialog .secondary-action{background:var(--surface2);color:var(--ink);border-color:var(--border)}
+#slot-dialog .dialog-symbol{background:var(--violet-soft);color:var(--violet)}
+#slot-dialog .danger-symbol,#slot-dialog .slot-dialog-error{background:var(--red-soft);color:var(--red)}
+@media(max-width:600px){.slot-browser{grid-template-columns:88px minmax(0,1fr)}.slot-day-nav{padding:12px 6px}.slot-day-nav button{flex-direction:column;align-items:flex-start;padding:10px;gap:3px}.slot-recurring-note{padding:0 16px 16px}.slot-day-caption{line-height:1.6}.slot-library .library-heading{gap:12px}}
+</style>
+
+<style id="campus-selected-design">
+#app-view .campus-home-grid{grid-template-columns:minmax(0,1fr) 270px;gap:22px}
+#app-view .campus-home-side{display:block;padding-top:0}
+.campus-home-controls{grid-column:1/-1}
+#app-view .campus-home-main #plan-calendar{margin-top:0}
+.campus-home-controls .planning-toolbar{margin:0 0 10px}
+.campus-home-controls .campus-home-disclosure{margin:0}
+.campus-home-controls #plan-match:empty{display:none}
+#app-view .campus-day-widget{background:var(--violet-soft);border:1px solid color-mix(in srgb,var(--violet) 20%,var(--border));padding:26px;border-radius:18px;box-shadow:none}
+#app-view .campus-day-widget h2{font-size:11px;font-weight:500;letter-spacing:1.5px;margin:0 0 10px;color:var(--muted)}
+.campus-day-number{font-size:50px;font-weight:700;line-height:1;letter-spacing:-2px;color:var(--ink)}
+#app-view .campus-day-widget p{font-size:12px;line-height:1.7;margin:8px 0}
+.campus-day-next{margin:28px 0 24px}#app-view .campus-day-widget h3{font-size:21px;line-height:1.35;margin:12px 0}
+#app-view .campus-day-widget .campus-widget-time{font-size:13px;font-weight:500;color:var(--violet)}
+.campus-day-progress{display:block;width:100%;height:5px;border:0;border-radius:5px;overflow:hidden;background:var(--border);accent-color:var(--violet)}
+.campus-day-progress::-webkit-progress-bar{background:color-mix(in srgb,var(--violet) 20%,transparent)}.campus-day-progress::-webkit-progress-value{background:var(--violet)}
+.campus-day-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:26px;padding-top:18px;border-top:1px solid color-mix(in srgb,var(--violet) 20%,transparent);font-size:12px;color:var(--ink)}
+#app-view .campus-day-footer .campus-widget-number{display:inline;font-size:13px;line-height:inherit;letter-spacing:0}
+.campus-day-footer button{background:transparent;border:0;color:var(--violet);padding:8px 0;font-size:12px;font-weight:650}
+.campus-day-status{font-size:11px;color:var(--muted);margin-top:12px}.campus-day-status summary{cursor:pointer;padding:8px 0}
+#app-view .campus-home-main .live-session[data-course-tone="1"]{background:color-mix(in srgb,#5b97ce 13%,var(--surface));border-color:color-mix(in srgb,#5b97ce 45%,var(--border));border-left-color:#5b97ce}
+#app-view .campus-home-main .live-session[data-course-tone="2"]{background:color-mix(in srgb,#4c9977 13%,var(--surface));border-color:color-mix(in srgb,#4c9977 45%,var(--border));border-left-color:#4c9977}
+#app-view .campus-home-main .live-session{box-shadow:none}#app-view .campus-home-main .live-session strong{color:var(--ink)}
+.campus-generator{padding:24px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;color:var(--ink)}
+.campus-generator-head{display:flex;justify-content:space-between;align-items:start;gap:20px;margin-bottom:26px}
+.campus-generator-head h2{font-weight:700;font-size:25px;margin:0 0 8px}.campus-generator-head p{font-size:13px;line-height:1.7;color:var(--muted);margin:0}
+.campus-generator-grid{display:grid;grid-template-columns:170px minmax(0,1fr) 235px;gap:18px;align-items:start}
+.campus-generator-nav{display:grid;gap:8px}.campus-generator-nav button{display:flex;gap:12px;padding:13px 12px;text-align:left;align-items:baseline;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);font-size:12px;line-height:1.6}
+.campus-generator-nav button span{font-size:11px}.campus-generator-nav button[aria-current=step]{background:var(--violet-soft);color:var(--violet);font-weight:700}
+.campus-generator-panels{min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:24px}
+#app-view .campus-generator .planning-card{background:transparent;border:0;padding:0;box-shadow:none;margin:0 0 24px;min-width:0}
+#app-view .campus-generator .planning-card>.eyebrow{display:none}
+#app-view .campus-generator h3{font-size:17px;letter-spacing:-.2px;margin:0 0 18px;font-weight:650}
+#app-view .campus-generator form{border:0;box-shadow:none;background:transparent;padding:0;display:grid;gap:16px}
+#app-view .campus-generator .planning-field{font-size:12px;gap:8px;color:var(--muted);margin:0 0 16px}
+#app-view .campus-generator :is(input:not([type=checkbox]),select){width:100%;min-width:0;min-height:42px;font-size:13px;background:var(--surface2);border:1px solid var(--border);color:var(--ink);border-radius:8px;padding:10px}
+#app-view .campus-generator :is(input,select):focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#app-view .campus-generator .planning-check{font-size:13px;line-height:1.6;padding:10px 0;color:var(--ink)}
+#app-view .campus-generator :is(p,.planning-helper){font-size:12px;line-height:1.8;color:var(--muted)}
+#app-view .campus-generator .planning-rule-grid{grid-template-columns:1fr;gap:16px}
+#app-view .campus-generator .planning-assignment{grid-template-columns:1fr 1fr;padding:16px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;margin-top:16px}
+#app-view .campus-generator .planning-assignment label{font-size:12px;color:var(--muted);min-width:0}
+.campus-generator-overview{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.campus-generator-overview span{font-size:12px;color:var(--muted)}
+#app-view .campus-generator-overview div p{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px;margin:8px 0 0;color:var(--ink)}
+.campus-generator-overview-note{grid-column:1/-1;margin:0}
+#app-view .campus-generator #plan-preferences>*{margin:0}
+#app-view .campus-generator #plan-preferences{gap:16px}
+.campus-generator-next{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:26px;padding-top:18px;border-top:1px solid var(--border)}
+.campus-generator-summary{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:22px;min-width:0}
+.campus-generator-warning{background:var(--violet-soft);border-radius:9px;padding:14px;margin:20px 0;color:var(--muted);font-size:12px;line-height:1.8}
+.campus-generator-summary #plan-run{width:100%;white-space:normal;line-height:1.6;font-size:13px;justify-content:center}
+.campus-generator-summary progress{max-width:100%}.campus-generator [hidden]{display:none!important}
+#app-view .page-wrap:has(.campus-generator) .head-row{display:none}
+@media(max-width:1250px){.campus-generator-grid{grid-template-columns:140px minmax(0,1fr)}.campus-generator-summary{grid-column:2}.campus-generator{padding:20px}}
+@media(max-width:1100px){#app-view .campus-home-grid{grid-template-columns:minmax(0,1fr)}#app-view .campus-home-side{padding-top:0}.campus-generator-grid{grid-template-columns:minmax(0,1fr)}.campus-generator-nav{display:flex;flex-wrap:wrap}.campus-generator-summary{grid-column:auto}.campus-generator-nav button{flex:1;min-width:130px}}
+@media(max-width:600px){.campus-generator-head{flex-direction:column}.campus-generator{padding:16px}.campus-generator-panels{padding:18px}.campus-generator-nav button{min-width:0;flex:1;flex-direction:column;padding:10px 7px;gap:3px;font-size:11px}#app-view .campus-generator .planning-assignment{grid-template-columns:1fr}.campus-generator-next .btn{white-space:normal}}
+</style>
+<style>
+#app-view .campus-day-widget{position:relative;isolation:isolate;overflow:hidden;padding:24px;background:linear-gradient(150deg,var(--violet-soft),var(--surface) 78%);box-shadow:var(--shadow)}
+.campus-day-art{position:absolute;top:23px;right:22px;display:grid;place-items:center;width:58px;height:58px;border-radius:18px;transform:rotate(-9deg);background:var(--surface);color:var(--violet);border:1px solid var(--border);box-shadow:0 8px 18px #42247218}
+.campus-day-art::before{content:"";position:absolute;inset:-12px;border:1px solid currentColor;border-radius:24px;opacity:.15}
+.campus-day-art svg{width:28px;height:28px}
+#app-view .campus-day-widget h2{padding-right:60px}
+#app-view .campus-day-widget .campus-day-number{font-size:58px;font-variant-numeric:tabular-nums;line-height:1.1}
+#app-view .campus-day-widget .campus-day-label{display:inline-block;padding:3px 9px;border-radius:20px;background:var(--surface);border:1px solid var(--border)}
+.campus-day-next{margin:18px 0;padding:14px;border-radius:13px;background:var(--surface);border:1px solid var(--border)}
+#app-view .campus-day-next h3{font-size:17px;margin:5px 0}
+#app-view .campus-day-next p{margin:4px 0}
+.campus-day-quiet:empty{display:none}
+.campus-day-footer{margin-top:16px;padding-top:12px}
+</style>
+<style id="campus-generator-polish">
+#app-view .campus-generator{background:var(--surface2);box-shadow:var(--shadow)}
+#app-view .campus-generator-head{padding:22px 24px;border:1px solid var(--border);border-radius:15px;background:radial-gradient(ellipse at top right,var(--violet-soft),transparent 75%),var(--surface);align-items:center}
+.campus-generator-kicker{display:block;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--violet);font-weight:700;margin-bottom:8px}
+#app-view .campus-generator-nav button{border-color:var(--border);background:var(--surface);align-items:center}
+#app-view .campus-generator-nav button span{display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:8px;background:var(--surface2);font-weight:700}
+#app-view .campus-generator-nav button[aria-current=step]{background:var(--violet-soft);border-color:color-mix(in srgb,var(--violet) 35%,var(--border))}
+#app-view .campus-generator-nav button[aria-current=step] span{background:var(--violet);color:var(--surface)}
+#app-view .campus-generator-summary{background:linear-gradient(145deg,var(--violet-soft),var(--surface) 68%);box-shadow:var(--shadow)}
+.campus-generator-symbol{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--violet);margin-bottom:15px}
+.campus-generator-symbol svg{width:21px;height:21px}
+#app-view .campus-generator-warning{background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--violet)}
+@media(max-width:600px){#app-view .campus-generator-head{align-items:flex-start;padding:16px}#app-view .campus-generator-nav button{align-items:flex-start}#app-view .campus-generator-nav button span{flex-basis:auto;width:26px}}
+</style>
+<style>
+#app-view :is(.campus-form-heading h3,.campus-register-heading h3){font-size:17px;font-weight:700;letter-spacing:-.25px;color:var(--ink)}
+#app-view .campus-form-heading .eyebrow{color:var(--violet)}
+#app-view .campus-register-heading{background:var(--surface2)}
+</style>
+<style id="campus-directory-alignment">
+#app-view #entity-form,#app-view .campus-register{--directory-inset:24px;border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+#app-view #entity-form{padding:var(--directory-inset)}
+#app-view .campus-register-heading{padding:20px var(--directory-inset);background:radial-gradient(ellipse at top right,var(--violet-soft),transparent 75%),var(--surface)}
+#app-view .campus-form-heading{background:radial-gradient(ellipse at top right,var(--violet-soft),transparent 75%);border-radius:9px 9px 0 0}
+#app-view .campus-register table :is(th,td):first-child{padding-inline-start:var(--directory-inset)}
+#app-view .campus-register table :is(th,td):last-child{padding-inline-end:var(--directory-inset)}
+@media(max-width:600px){#app-view #entity-form,#app-view .campus-register{--directory-inset:16px}}
+</style>
+<style>
+#app-view #plan-calendar .cal-real-rows{max-height:none;overflow:visible}
+#app-view #plan-calendar .cal-row{min-height:66px}
+#app-view #plan-calendar .cal-day-head{padding:10px 6px}
+#app-view #plan-calendar .live-session{padding:6px 8px;margin:0;font-size:12px}
+#app-view #plan-calendar .campus-session-time{display:none}
+#app-view #plan-calendar .slot-outline{display:none}
+</style>
+<style>
+#app-view #plan-calendar .cal-row{min-height:52px}
+#app-view #plan-calendar .cal-row .slot-cell{padding:4px 6px}
+#app-view #plan-calendar .live-session{display:block;width:100%;padding:4px 5px;margin:0;text-align:center;background:transparent;border:1px solid transparent;border-radius:5px;box-shadow:none;line-height:1.4}
+#app-view #plan-calendar .live-session:hover{background:var(--violet-soft);border-color:var(--border)}
+#app-view #plan-calendar .live-session .campus-grid-course{display:block;overflow-wrap:anywhere;font-size:12px;color:var(--muted)}
+#app-view #plan-calendar .campus-grid-course strong{display:inline;color:var(--violet);font-size:13px;margin:0}
+#app-view #plan-calendar .campus-grid-room{display:block;color:var(--ink);font-size:12px;margin-top:2px}
+</style>
+<style id="campus-grid-refinement">
+#app-view #plan-calendar .calendar-top{padding:12px 16px;gap:8px}
+#app-view #plan-calendar .cal-head{background:var(--surface2)}
+#app-view #plan-calendar .cal-day-head{padding:7px 5px}
+#app-view #plan-calendar .cal-row{min-height:43px}
+#app-view #plan-calendar .live-slot-cell{min-height:0;gap:2px}
+#app-view #plan-calendar .cal-row .slot-cell{padding:3px 5px}
+#app-view #plan-calendar .cal-row .time-label{padding:5px 8px;background:var(--surface2);line-height:1.25;font-variant-numeric:tabular-nums}
+#app-view #plan-calendar .live-session{--session-accent:var(--violet);padding:3px 6px;text-align:left;border:0;border-inline-start:2px solid var(--session-accent);border-radius:6px;background:color-mix(in srgb,var(--session-accent) 9%,var(--surface));line-height:1.25}
+#app-view #plan-calendar .live-session[data-course-tone="1"]{--session-accent:#518cc9}
+#app-view #plan-calendar .live-session[data-course-tone="2"]{--session-accent:#499b76}
+#app-view #plan-calendar .live-session:hover{background:color-mix(in srgb,var(--session-accent) 19%,var(--surface))}
+#app-view #plan-calendar .campus-grid-course strong{color:var(--ink);font-size:12px}
+#app-view #plan-calendar .campus-grid-room{color:var(--muted);font-size:11px;margin-top:1px}
+</style>
+<style id="campus-overview-style">
+.campus-overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,310px);gap:20px;align-items:start}
+.overview-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.overview-metrics strong{font-size:23px;overflow-wrap:anywhere;color:var(--violet)}
+.overview-metrics p,.overview-month,.overview-days{font-size:13px}
+.overview-courses{padding:0;list-style:none}
+.overview-courses li{padding:11px 0;border-top:1px solid var(--border)}
+.overview-month{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:12px 0}
+.overview-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;margin-bottom:16px}
+.overview-days button{padding:7px 0;border:0;border-radius:7px;background:var(--surface2);color:var(--ink)}
+.overview-days button:hover,.overview-days button[aria-pressed=true]{background:var(--violet-soft);color:var(--violet)}
+@media(max-width:1000px){.campus-overview{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:450px){.overview-metrics{gap:6px}#app-view .overview-metrics .planning-card{padding:10px}}
+</style>
+<style id="campus-overview-detail">
+.campus-overview{max-width:1240px;margin-inline:auto}
+#app-view .campus-overview .overview-hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(135deg,var(--violet-soft),var(--surface));padding:26px;margin:0}
+.overview-hero::after{content:"";position:absolute;z-index:-1;right:-85px;bottom:-175px;width:340px;height:340px;border-radius:40%;border:28px solid var(--violet);opacity:.09;transform:rotate(-24deg)}
+#app-view .overview-hero h2{font-weight:750;margin:12px 0 6px}
+.overview-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--violet-soft);color:var(--violet);flex:none}
+.overview-icon svg{width:20px;height:20px}
+#app-view .overview-hero .overview-icon{background:var(--surface);border:1px solid var(--border)}
+#app-view .campus-overview .planning-card{margin:0;padding:18px}
+.overview-metrics .overview-icon{margin-bottom:10px}
+.overview-metrics p{margin:4px 0 0;color:var(--muted)}
+.overview-courses{display:grid;gap:8px;margin:12px 0 0}
+.overview-courses li{display:flex;gap:11px;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface2)}
+.overview-courses small{display:block;color:var(--muted)}
+#app-view .overview-days button{background:transparent}
+#app-view .overview-days button:is(:hover,[aria-current=date],[aria-pressed=true]){background:var(--violet-soft);color:var(--violet)}
+.overview-legend{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--border);padding-top:12px}
+.overview-legend span{font-size:11px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:3px 8px}
+#overview-date-status{font-size:12px;color:var(--muted);padding:10px;border-radius:8px;background:var(--surface2)}
+@media(max-width:450px){#app-view .overview-metrics .planning-card{padding:9px}.overview-metrics strong{font-size:17px}}
+</style>
+<style>
+#app-view .page-wrap:has(.campus-overview) .head-row{display:none}
+.campus-overview{max-width:1100px;gap:24px}
+.overview-intro{margin-bottom:18px}
+.overview-intro h2{font-size:27px;font-weight:750;margin:0 0 4px}
+.overview-intro p{font-size:13px;color:var(--muted);margin:0}
+#app-view .campus-overview .overview-hero{padding:23px;background:radial-gradient(ellipse at bottom right,var(--violet-soft),transparent 65%),linear-gradient(125deg,var(--violet-soft),var(--surface))}
+#app-view .overview-hero p{margin:0 0 14px}
+#app-view .overview-hero h2{font-size:24px}
+#app-view .overview-metrics{margin:12px 0}
+#app-view .overview-metrics .planning-card{padding:13px}
+@media(max-width:450px){#app-view .overview-metrics .planning-card{padding:8px}}
+</style>
+<style>
+#app-view .campus-overview{margin-inline:0;max-width:none;text-align:left;grid-template-columns:minmax(0,1fr) minmax(270px,330px)}
+#app-view .overview-intro,#app-view .overview-hero,#app-view .overview-metrics,#app-view .overview-courses{text-align:left}
+#app-view .overview-intro{padding:0;background:none;border:0}
+#app-view .overview-hero>div{margin:0}
+.overview-demo-label{font-size:10px;margin-inline-start:6px;color:var(--violet);background:var(--violet-soft);padding:4px 7px;border-radius:6px}
+#app-view .overview-days button[data-tone=green],.overview-event[data-tone=green]{--event-color:#32865a}
+#app-view .overview-days button[data-tone=red],.overview-event[data-tone=red]{--event-color:#c65065}
+#app-view .overview-days button[data-tone=orange],.overview-event[data-tone=orange]{--event-color:#b66c2b}
+#app-view .overview-days button[data-tone]:not([data-tone=""]){background:color-mix(in srgb,var(--event-color) 21%,var(--surface));color:var(--ink);font-weight:750;box-shadow:inset 0 -2px var(--event-color)}
+#app-view .overview-days button[aria-pressed=true]{outline:2px solid var(--violet);outline-offset:-2px}
+#overview-date-status{background:transparent;padding:12px 0 0}
+#overview-date-status h4{font-size:13px;margin:0 0 9px;color:var(--ink)}
+.overview-event{border-inline-start:3px solid var(--event-color);background:color-mix(in srgb,var(--event-color) 8%,var(--surface));border-radius:8px;padding:9px 10px;margin-bottom:7px;color:var(--ink)}
+.overview-event small{display:block;color:var(--muted);margin-top:4px}
+@media(max-width:1000px){#app-view .campus-overview{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.overview-coverage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.overview-coverage>div{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.overview-coverage strong{display:block;font-size:18px;color:var(--ink)}
+.overview-coverage small{display:block;font-size:12px;color:var(--muted)}
+.overview-courses li>div{min-width:0;flex:1}
+.overview-courses li>small{max-width:32%;overflow-wrap:anywhere}
+.overview-course-count{background:var(--violet-soft);color:var(--violet);padding:4px 8px;border-radius:7px;font-size:11px;white-space:nowrap}
+#app-view .overview-main>.planning-card+.overview-hero{margin-top:16px}
+@media(max-width:480px){.overview-courses li{flex-wrap:wrap}.overview-courses li>small{max-width:none}.overview-coverage .overview-icon{display:none}}
+</style>
+<style id="overview-visual-system">
+#app-view .overview-intro h2{font-size:clamp(28px,3vw,38px);line-height:1.08;letter-spacing:-.035em}
+#app-view .overview-intro p{font-size:15px;line-height:1.5}
+#app-view .overview-metrics{gap:12px;margin:16px 0}
+#app-view .overview-metrics .planning-card{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;align-items:center;gap:8px;padding:16px;min-height:0;border-radius:15px}
+#app-view .overview-metrics .planning-card:first-child{background:linear-gradient(145deg,var(--violet-soft),var(--surface));border-color:color-mix(in srgb,var(--violet) 26%,var(--border))}
+#app-view .overview-metrics .planning-card>p{grid-row:1;grid-column:1;font-size:14px;font-weight:650;color:var(--ink);margin:0}
+#app-view .overview-metrics .planning-card>strong{grid-row:2;grid-column:1;font-size:clamp(22px,3vw,36px);letter-spacing:-.04em;line-height:1.1;color:var(--ink)}
+#app-view .overview-metrics .overview-icon{grid-column:2;grid-row:1/3;width:44px;height:44px;margin:0;border-radius:13px}
+#app-view .overview-metrics .overview-icon svg,.overview-courses .overview-icon svg,.overview-coverage .overview-icon svg{width:24px;height:24px}
+#app-view .overview-courses li{padding:12px;background:var(--surface);border-inline-start:3px solid var(--violet)}
+#app-view .overview-courses .overview-icon,.overview-coverage .overview-icon{width:44px;height:44px}
+#app-view .overview-courses li>div>strong{font-size:16px}
+#app-view .overview-courses small,.overview-coverage small,.overview-course-count{font-size:13px}
+#app-view .overview-main>.planning-card h3{font-size:21px;letter-spacing:-.02em}
+#app-view .overview-hero p{font-size:15px}
+@media(max-width:600px){
+ #app-view .overview-metrics{grid-template-columns:1fr;gap:8px}
+ #app-view .overview-metrics .planning-card{grid-template-columns:44px minmax(0,1fr) auto;grid-template-rows:auto;padding:10px 12px;gap:10px}
+ #app-view .overview-metrics .overview-icon{grid-column:1;grid-row:1;width:38px;height:38px}
+ #app-view .overview-metrics .planning-card>p{grid-column:2;grid-row:1}
+ #app-view .overview-metrics .planning-card>strong{grid-column:3;grid-row:1;font-size:21px}
+}
+</style>
+<style>
+#app-view .overview-courses .overview-icon:has(.overview-course-art){width:48px;height:48px;background:none}
+.overview-course-art{display:block;width:48px;height:48px}
+</style>
+</head>
   <body class="min-h-screen bg-slate-100 text-slate-900">
     <main id="login-view" class="grid min-h-screen place-items-center p-4">
+      <section class="campus-welcome" aria-labelledby="campus-welcome-title">
+        <div class="campus-wordmark"><span class="campus-mark" aria-hidden="true">▦</span> University Timetable</div>
+        <p class="campus-kicker">Your campus. In sync.</p>
+        <h2 id="campus-welcome-title">A little structure.<br><span>A clearer week.</span></h2>
+        <p class="campus-description">One workspace for university schedules, shared spaces and the people who bring them together.</p>
+        <div class="campus-art" aria-hidden="true"><div class="campus-art-head"><i></i><i></i></div><div class="campus-art-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="campus-art-caption">A little room for everything.</p></div>
+      </section>
       <section class="auth-card">
         <p class="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-indigo-600">University</p>
         <h1 class="text-3xl font-bold tracking-tight">Sign in</h1>
@@ -347,6 +786,7 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
           </div>
           <button id="login-submit" class="auth-submit focus:ring-4 focus:ring-indigo-200">Sign in</button>
         </form>
+        <p class="campus-login-note">Use your university account to access your scheduling workspace.</p>
       </section>
     </main>
 
@@ -402,6 +842,7 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
       const STAGE2A_SCROLL_KEY = 'utt-sidebar-scroll';
       const stage2aIcons = {"calendar": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M7 3v4m10-4v4M3 10h18\"/>", "sparkles": "<path d=\"m12 2 1.8 7.2L21 11l-7.2 1.8L12 20l-1.8-7.2L3 11l7.2-1.8L12 2Z\"/>", "refresh": "<path d=\"M20 11a8 8 0 0 0-14-5L3 9m0-6v6h6M4 13a8 8 0 0 0 14 5l3-3m0 6v-6h-6\"/>", "publish": "<path d=\"M12 16V3m0 0L7 8m5-5 5 5M4 15v5h16v-5\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m16 16 5 5\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 6a3 3 0 0 1 0 6\"/>", "book": "<path d=\"M5 4h14a2 2 0 0 1 2 2v14H7a3 3 0 0 1-3-3V5a1 1 0 0 1 1-1Z\"/>", "building": "<path d=\"M4 21V5l8-3 8 3v16M4 21h16M9 21v-5h6v5\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 6v6l4 2\"/>", "shield": "<path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z\"/>", "layers": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M8 9h8M8 13h8M8 17h5\"/>", "person": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 22c0-5 3-8 8-8s8 3 8 8\"/>"};
       const stage2aPages = {
+        overview:["Overview","Your academic workspace at a glance.","Workspace"],
         timetable: ['Weekly timetable','Existing recurring timetable and schedule management.','Scheduling','calendar'],
         generate: ['Generate timetable','Build a constraint-checked draft from teaching assignments.','Scheduling','sparkles'],
         conflicts: ['Conflict check','Review constraint violations using live schedule data.','Scheduling','shield'],
@@ -450,7 +891,7 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
         document.getElementById('shell-page-title').textContent = title;
         document.getElementById('shell-page-description').textContent = activeView === 'timetable' ? 'Review draft or official recurring weekly sessions by weekday, time, group, instructor and room.' : description;
         const buttons = document.getElementById('shell-page-actions');
-        buttons.innerHTML = activeView === 'timetable' && tokenPayload?.role === 'admin' ? `<button type="button" class="btn" id="go-to-slots" title="Open the existing time-slot manager">${stage2aIcon('calendar')} Import time slots</button><button type="button" class="btn primary" id="go-to-generate">${stage2aIcon('sparkles')} Generate timetable</button>` : '';
+        buttons.innerHTML = activeView === 'timetable' && tokenPayload?.role === 'admin' && !supportsRoute('/planning/timetable','get') ? `<button type="button" class="btn" id="go-to-slots" title="Open the existing time-slot manager">${stage2aIcon('calendar')} Time slots</button><button type="button" class="btn primary" id="go-to-generate">${stage2aIcon('sparkles')} Generate timetable</button>` : '';
         document.getElementById('go-to-slots')?.addEventListener('click',()=>stage2aNavigate('slots'));
         document.getElementById('go-to-generate')?.addEventListener('click',()=>stage2aNavigate('generate'));
         const clock = document.getElementById('header-clock');
@@ -481,7 +922,9 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
       }
       function stage2aCloseMobile() {
         const app = document.getElementById('app-view');
+        const wasOpen = app.classList.contains('utt-mobile-open');
         app.classList.remove('utt-mobile-open');
+        app.querySelector('.main').inert = false;
         document.getElementById('mobile-menu-toggle').setAttribute('aria-expanded','false');
         document.getElementById('mobile-menu-toggle').setAttribute('aria-label','Open navigation');
         document.getElementById('mobile-menu-toggle').title = 'Open navigation';
@@ -489,6 +932,7 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
         document.getElementById('sidebar-brand-toggle').title = 'Close navigation';
         document.getElementById('app-sidebar').removeAttribute('role');
         document.getElementById('app-sidebar').removeAttribute('aria-modal');
+        if (wasOpen && window.matchMedia('(max-width:760px)').matches) document.getElementById('mobile-menu-toggle').focus();
       }
       function stage2aCloseAccount() {
         document.getElementById('account-menu').hidden = true;
@@ -509,6 +953,7 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
       document.getElementById('theme-toggle')?.addEventListener('click',()=>stage2aApplyTheme(document.documentElement.dataset.theme === 'dark'?'light':'dark'));
       function stage2aToggleMobile() {
         const app = document.getElementById('app-view');
+        if (app.classList.contains('utt-mobile-open')) { stage2aCloseMobile(); return; }
         const open = !app.classList.contains('utt-mobile-open');
         stage2aCloseAccount();
         app.classList.toggle('utt-mobile-open',open);
@@ -522,7 +967,10 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
         document.getElementById('app-sidebar').setAttribute('role',open?'dialog':'navigation');
         if (open) document.getElementById('app-sidebar').setAttribute('aria-modal','true');
         else document.getElementById('app-sidebar').removeAttribute('aria-modal');
+        app.querySelector('.main').inert = open;
+        if (open) document.getElementById('sidebar-brand-toggle').focus();
       }
+      window.matchMedia('(max-width:760px)').addEventListener('change', () => stage2aCloseMobile());
       document.getElementById('sidebar-brand-toggle')?.addEventListener('click',()=>{
         if (window.matchMedia('(max-width:760px)').matches) stage2aToggleMobile();
         else stage2aCollapsed(!document.getElementById('app-view').classList.contains('utt-is-collapsed'));
@@ -538,6 +986,13 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
       });
       document.addEventListener('click',event=>{if (!event.target.closest('.utt-account-control')) stage2aCloseAccount();});
       document.addEventListener('keydown',event=>{
+        if (event.key === 'Tab' && document.getElementById('app-view').classList.contains('utt-mobile-open')) {
+          const controls = [...document.getElementById('app-sidebar').querySelectorAll('button:not(:disabled),a[href],[tabindex="0"]')].filter(el=>el.getClientRects().length);
+          const first = controls[0], last = controls[controls.length-1];
+          if (event.shiftKey && (document.activeElement===first || !document.getElementById('app-sidebar').contains(document.activeElement))) { event.preventDefault(); last?.focus(); }
+          else if (!event.shiftKey && document.activeElement===last) { event.preventDefault(); first?.focus(); }
+        }
+        if (event.key === 'Escape' && !document.getElementById('account-menu').hidden) document.getElementById('account-chip').focus();
         if (event.key === 'Escape') {stage2aCloseAccount();stage2aCloseMobile();}
         if ((event.ctrlKey||event.metaKey) && event.key.toLowerCase() === 'b' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')) {
           event.preventDefault(); if (!window.matchMedia('(max-width:760px)').matches) stage2aCollapsed(!document.getElementById('app-view').classList.contains('utt-is-collapsed'));
@@ -559,6 +1014,9 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
       const POSITIVE_INTEGER_PATTERN = /^[0-9]+$/;
       let validationSequence = 0;
 
+      function campusLoadingMarkup(label) {
+        return `<section class="campus-loading" role="status" aria-live="polite"><div class="campus-loading-heading"><span class="campus-loading-dot" aria-hidden="true"></span><p>${escapeHtml(label)}</p></div><div class="campus-loading-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div></section>`;
+      }
       function showToast(message, type = 'error') {
         const region = document.getElementById('toast-region');
         const toast = document.createElement('div');
@@ -1030,19 +1488,26 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
         const colors = {available:'bg-emerald-50 text-emerald-900',unavailable:'bg-red-100 text-red-900',preferred:'bg-indigo-100 text-indigo-900'};
         let dirty = false, saving = false;
         container.innerHTML = `<h2 class="mb-3 text-xl font-bold">My availability</h2><p class="mb-3 text-sm">Click to cycle: available → unavailable → preferred. Sundays are excluded.</p><p data-count role="status" class="mb-3"></p><div class="overflow-auto"><table class="w-full border-collapse rounded bg-white"><thead><tr><th class="p-2">Time</th>${DAYS.slice(1,7).map(day => `<th class="p-2">${day}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr><th class="border p-2">${escapeHtml(row.replace('|','–'))}</th>${Array.from({length:6},(_,i) => `<td class="border p-2">${slots.filter(slot => `${slot.start_time}|${slot.end_time}` === row && slot.day_of_week === i+1).map(slot => `<button type="button" data-slot-id="${escapeHtml(slot.id)}" class="w-full rounded p-3"></button>`).join('') || '—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><button data-save disabled class="mt-4 rounded bg-indigo-600 px-4 py-2 text-white disabled:opacity-50">Save</button>`;
+        const availabilityPanel=document.createElement('section');availabilityPanel.className='campus-availability';availabilityPanel.append(...container.childNodes);container.append(availabilityPanel);container=availabilityPanel;
         const buttons = [...container.querySelectorAll('[data-slot-id]')], submit = container.querySelector('[data-save]');
+        container.querySelector('h2').insertAdjacentHTML('afterend','<div class="availability-legend" aria-label="Availability legend"><span><b aria-hidden="true"></b>Available · can be scheduled</span><span class="legend-blocked"><b aria-hidden="true"></b>Unavailable · cannot be scheduled</span><span class="legend-preferred"><b aria-hidden="true"></b>Preferred · used when possible</span></div>');
+        const feedback=document.createElement('p');feedback.className='availability-feedback';feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');
+        const saveBar=document.createElement('div');saveBar.className='availability-save-bar';submit.before(saveBar);saveBar.append(submit);submit.className='btn primary';
+        const saveHint=document.createElement('p');saveBar.append(saveHint);saveBar.after(feedback);
         const count = () => [...states.values()].filter(value => value === 'unavailable').length;
         const minutes = () => slots.reduce((sum, slot) => sum + (states.get(String(slot.id)) === 'unavailable' ? 0 : (clockSeconds(slot.end_time) - clockSeconds(slot.start_time)) / 60), 0);
         const paint = () => {
           for (const button of buttons) {
             const value = states.get(button.dataset.slotId);
             button.textContent = labels[value]; button.className = `w-full rounded p-3 focus:ring-2 ${colors[value]}`;
+            button.dataset.availabilityState=value;
             const slot = slots.find(slot => String(slot.id) === button.dataset.slotId);
             button.setAttribute('aria-label', `${DAYS[slot.day_of_week]} ${slot.start_time}–${slot.end_time}: ${labels[value]}`);
             button.disabled = saving;
           }
           container.querySelector('[data-count]').textContent = `Unavailable: ${count()} of ${limit}. Available minutes: ${minutes()}, minimum: ${data.min_available_minutes}. ${dirty ? 'There are unsaved changes.' : ''}`;
           submit.disabled = saving || !dirty || count() > limit || minutes() < data.min_available_minutes;
+          submit.textContent=saving?'Saving…':'Save';saveHint.textContent=saving?'Please wait until saving finishes.':dirty?'Unsaved changes · save before leaving this page.':'No unsaved changes.';
         };
         buttons.forEach(button => button.addEventListener('click', () => {
           if (saving) return;
@@ -1054,17 +1519,17 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
               states.set(button.dataset.slotId, previous);
               throw new Error('Available time cannot be less than the required workload.');
             }
-            dirty = true; paint();
+            dirty = true; feedback.textContent='';paint();
           }
-          catch (error) { showToast(error.message); }
+          catch (error) { feedback.className='availability-feedback error';feedback.textContent=error.message;showToast(error.message); }
         }));
         submit.addEventListener('click', async () => {
           if (saving || !dirty || count() > limit || minutes() < data.min_available_minutes) return;
           saving = true; paint();
           try {
             await save({entries:[...states].map(([time_slot_id,status]) => ({time_slot_id,status}))});
-            dirty = false; showToast('Availability saved.', 'success');
-          } catch (error) { showToast(error.message); }
+            dirty = false; feedback.className='availability-feedback';feedback.textContent='Your availability has been saved.';showToast('Availability saved.', 'success');
+          } catch (error) { feedback.className='availability-feedback error';feedback.textContent='Not saved: '+error.message+' Your choices are kept. Try saving again.';showToast(error.message); }
           finally { saving = false; paint(); }
         });
         paint();
@@ -1078,14 +1543,14 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
         }
       });
       async function renderAvailability() {
-        const content = document.getElementById('content'), version = ++availabilityVersion;
+        const content = document.getElementById('content'), version = ++availabilityVersion,session=tokenFromStorage();
         if (!supportsRoute(SPRINT2_API.availability, 'get') || !supportsRoute(SPRINT2_API.availability, 'put')) { content.innerHTML = unsupported('Availability is not supported by this server.'); return; }
-        content.innerHTML = '<p>Loading availability…</p>';
+        content.innerHTML = campusLoadingMarkup('Loading availability…');
         try {
           const data = await api(SPRINT2_API.availability);
-          if (version !== availabilityVersion || activeView !== 'availability' || tokenPayload?.role !== 'instructor') return;
+          if (version !== availabilityVersion || activeView !== 'availability' || tokenPayload?.role !== 'instructor' || session!==tokenFromStorage()) return;
           availabilityController = renderAvailabilityMatrix(content, data, payload => api(SPRINT2_API.availability, {method:'PUT', body:JSON.stringify(payload)}));
-        } catch (error) { showToast(error.message); }
+        } catch (error) { if(version!==availabilityVersion||activeView!=='availability'||session!==tokenFromStorage())return;content.innerHTML=`<section class="planning-card" role="alert"><h2>Availability could not be loaded</h2><p class="planning-helper">${escapeHtml(error.message)}</p><button class="btn primary" id="availability-retry">Try again</button></section>`;content.querySelector('#availability-retry').onclick=()=>renderAvailability(); }
       }
 
       function stage2aNavigate(view) {
@@ -1106,6 +1571,7 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
         const previousScroll = nav.scrollTop || stage2aSidebarScroll;
         const role = tokenPayload?.role;
         let html = '';
+        if (supportsRoute('/planning/timetable','get')) html += stage2aNavButton('overview','Overview','layers');
         if (role === 'admin') {
           html += '<div class="nav-section">Workspace</div>';
           html += stage2aNavButton('timetable','Weekly timetable','calendar');
@@ -1140,8 +1606,8 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
         const users = config.endpoint === '/users';
         const catalog = ['/courses','/rooms','/student-groups'].includes(config.endpoint);
         const headers = config.columns.map(column => `<th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">${escapeHtml(column.replaceAll('_', ' '))}</th>`).join('') + (users || catalog ? '<th class="px-4 py-3 text-left text-xs text-slate-500">ACTIONS</th>' : '');
-        const body = rows.length ? rows.map(row => `<tr class="border-t border-slate-100">${config.columns.map(column => `<td class="max-w-xs break-words px-4 py-3 text-sm text-slate-700">${escapeHtml(formatValue(row[column], column))}</td>`).join('')}${users ? `<td class="px-4 py-3"><div class="slot-row-actions"><button type="button" class="edit-action" data-edit-user="${escapeHtml(row.id)}" aria-label="Edit ${escapeHtml(row.email)}">Edit</button>${row.role === 'admin' ? '' : `<button type="button" class="delete-action" data-delete-user="${escapeHtml(row.id)}" aria-label="Delete ${escapeHtml(row.email)}">Delete</button>`}</div></td>` : catalog ? `<td class="px-4 py-3"><div class="slot-row-actions"><button type="button" class="edit-action" data-edit-record="${escapeHtml(row.id)}">Edit</button><button type="button" class="delete-action" data-delete-record="${escapeHtml(row.id)}">Delete</button></div></td>` : ''}</tr>`).join('') : `<tr><td colspan="${config.columns.length + (users || catalog ? 1 : 0)}" class="px-4 py-8 text-center text-sm text-slate-500">No records yet.</td></tr>`;
-        return `<div class="overflow-x-auto rounded-xl bg-white shadow-sm"><table class="min-w-full"><thead class="bg-slate-50"><tr>${headers}</tr></thead><tbody>${body}</tbody></table></div>`;
+        const body = rows.length ? rows.map(row => `<tr class="border-t border-slate-100">${config.columns.map(column => `<td class="max-w-xs break-words px-4 py-3 text-sm text-slate-700">${escapeHtml(formatValue(row[column], column))}</td>`).join('')}${users ? `<td class="px-4 py-3"><div class="slot-row-actions"><button type="button" class="edit-action" data-edit-user="${escapeHtml(row.id)}" aria-label="Edit ${escapeHtml(row.email)}">Edit</button>${row.role === 'admin' ? '' : `<button type="button" class="delete-action" data-delete-user="${escapeHtml(row.id)}" aria-label="Delete ${escapeHtml(row.email)}">Delete</button>`}</div></td>` : catalog ? `<td class="px-4 py-3"><div class="slot-row-actions"><button type="button" class="edit-action" data-edit-record="${escapeHtml(row.id)}">Edit</button><button type="button" class="delete-action" data-delete-record="${escapeHtml(row.id)}">Delete</button></div></td>` : ''}</tr>`).join('') : `<tr><td colspan="${config.columns.length + (users || catalog ? 1 : 0)}" class="px-4 py-8 text-center text-sm text-slate-500"><div class="campus-catalog-empty"><strong>No records yet.</strong><p>Add your first record using the form above. It will appear here after a successful save.</p></div></td></tr>`;
+        return `<section class="campus-register"><div class="campus-register-heading"><h3>Saved ${escapeHtml(config.title.toLowerCase())}</h3><span>${rows.length} ${rows.length === 1 ? 'record' : 'records'}</span></div><div class="overflow-x-auto rounded-xl bg-white shadow-sm"><table class="min-w-full"><caption class="sr-only">${escapeHtml(config.title)} records</caption><thead class="bg-slate-50"><tr>${headers}</tr></thead><tbody>${body}</tbody></table></div></section>`;
       }
 
       function fieldMarkup(field) {
@@ -1166,26 +1632,40 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
         return `<label class="block text-sm font-medium">${field.label}<input name="${field.name}" type="${field.type}" ${required} ${min} ${max} ${field.type === 'number' ? 'step="1"' : field.type === 'time' ? 'step="60"' : ''} ${validation} class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" /></label>`;
       }
 
-      let slotDayFilter = 0;
+      let slotDayFilter = 1;
+      let slotBrowseDate = "";
       function renderSlotTable(rows) {
-        const visible = rows.filter(row => !slotDayFilter || row.day_of_week === slotDayFilter)
-          .sort((a,b) => a.day_of_week-b.day_of_week || a.start_time.localeCompare(b.start_time));
+        const visible = rows.filter(row => Number(row.day_of_week) === slotDayFilter)
+          .sort((a,b) => a.start_time.localeCompare(b.start_time));
+        const shortDays=['','Mon','Tue','Wed','Thu','Fri','Sat'];
         return `<section class="slot-library"><div class="library-heading"><div><span class="eyebrow">YOUR WEEK, ORGANIZED</span><h3>Time slot library <span class="count-badge">${rows.length}</span></h3></div><span class="library-caption">${visible.length} slots shown</span></div>
-          <div class="day-filters" role="group" aria-label="Filter by weekday">${['All days',...DAYS.slice(1,7)].map((day,i)=>`<button type="button" data-slot-day="${i}" aria-pressed="${slotDayFilter === i}">${day}</button>`).join('')}</div>
-          <div class="slot-table-scroll"><table class="slot-table"><thead><tr><th>Day</th><th>Time window</th><th>Duration</th><th>Status</th><th class="slot-actions-heading">Actions</th></tr></thead><tbody>${visible.map(row=>`<tr>
-          <td><span class="day-mark">${DAYS[row.day_of_week].slice(0,3).toUpperCase()}</span><strong>${DAYS[row.day_of_week]}</strong></td>
-          <td class="time-window">${escapeHtml(row.start_time.slice(0,5))}<span>→</span>${escapeHtml(row.end_time.slice(0,5))}</td>
+          <p class="slot-recurring-note"><label>Browse by date <input id="slot-browse-date" type="date" value="${escapeHtml(slotBrowseDate)}"></label><br>Dates show the weekly template. Edits apply every week.</p>
+          <div class="slot-browser"><nav class="slot-day-nav" aria-label="Choose weekday"><h4>Day</h4>${DAYS.slice(1,7).map((day,i)=>`<button type="button" data-slot-day="${i+1}" aria-label="${day}" aria-pressed="${slotDayFilter === i+1}" aria-controls="slot-day-panel"><span>${shortDays[i+1]}</span><small>${rows.filter(r=>Number(r.day_of_week)===i+1).length} slots</small></button>`).join('')}</nav>
+          <div id="slot-day-panel" class="slot-day-panel" role="region" aria-label="${DAYS[slotDayFilter]} time slots"><p class="slot-day-caption" role="status">${slotBrowseDate ? escapeHtml(slotBrowseDate) + " · " : ""}${DAYS[slotDayFilter]} · ${visible.length} time slots</p><div class="slot-table-scroll" tabindex="0" role="region" aria-label="Time windows table, scroll horizontally on small screens"><table class="slot-table"><thead><tr><th scope="col">Day</th><th scope="col">Time window</th><th scope="col">Duration</th><th scope="col">Status</th><th scope="col" class="slot-actions-heading">Actions</th></tr></thead><tbody>${visible.map((row,i)=>`<tr>
+          ${i===0?`<th scope="rowgroup" rowspan="${visible.length}" class="slot-group-day"><abbr title="${DAYS[row.day_of_week]}">${shortDays[row.day_of_week]}</abbr></th>`:''}
+          <td class="time-window">${escapeHtml(row.start_time.slice(0,5))}<span>–</span>${escapeHtml(row.end_time.slice(0,5))}</td>
           <td><span class="duration-pill">${Number(((clockSeconds(row.end_time)-clockSeconds(row.start_time))/60).toFixed(2))} min</span></td>
           <td><span class="status-pill ${row.is_active === false ? 'is-inactive' : ''}">${row.is_active === false ? 'Inactive' : 'Active'}</span></td>
-          <td><div class="slot-row-actions"><button type="button" class="edit-action" data-edit-slot="${escapeHtml(row.id)}" aria-label="Edit ${DAYS[row.day_of_week]} ${escapeHtml(row.start_time.slice(0,5))} slot">Edit</button><button type="button" class="delete-action" data-delete-slot="${escapeHtml(row.id)}" aria-label="Delete ${DAYS[row.day_of_week]} ${escapeHtml(row.start_time.slice(0,5))} slot">Delete</button></div></td></tr>`).join('') || '<tr><td colspan="5" class="slot-empty"><strong>A little space for something great.</strong><p>No time slots here yet. Add one above or build a whole week below.</p></td></tr>'}</tbody></table></div>
-          <div class="library-footer"><span class="small-dot"></span>Changes are saved automatically after confirmation.</div></section>`;
+          <td><div class="slot-row-actions"><button type="button" class="edit-action" data-edit-slot="${escapeHtml(row.id)}" aria-label="Edit ${DAYS[row.day_of_week]} ${escapeHtml(row.start_time.slice(0,5))} slot">Edit</button><button type="button" class="delete-action" data-delete-slot="${escapeHtml(row.id)}" aria-label="Delete ${DAYS[row.day_of_week]} ${escapeHtml(row.start_time.slice(0,5))} slot">Delete</button></div></td></tr>`).join('') || `<tr><td colspan="5" class="slot-empty"><strong>No slots for ${DAYS[slotDayFilter]} yet.</strong><p>Select this day in Create time slots above to add its time windows.</p></td></tr>`}</tbody></table></div></div></div>
+          <div class="library-footer">Edits apply to this weekday every week. Changes are saved only after confirmation.</div></section>`;
       }
       function setupSlotActions() {
+        const dateInput = document.getElementById('slot-browse-date');
+        dateInput?.addEventListener('change', () => {
+          if (!dateInput.value || !dateInput.validity.valid) return;
+          slotBrowseDate = dateInput.value;
+          slotDayFilter = new Date(slotBrowseDate + 'T00:00:00').getDay() || 7;
+          document.querySelector('.slot-library').outerHTML = renderSlotTable(cachedData.slots || []);
+          setupSlotActions();
+          document.getElementById('slot-browse-date').focus();
+        });
         document.querySelectorAll('[data-slot-day]').forEach(button => button.addEventListener('click', () => {
+          slotBrowseDate = "";
           slotDayFilter = Number(button.dataset.slotDay);
           const library = document.querySelector('.slot-library');
           library.outerHTML = renderSlotTable(cachedData.slots || []);
           setupSlotActions();
+          document.querySelector(`[data-slot-day="${slotDayFilter}"]`)?.focus();
         }));
         document.querySelectorAll('[data-edit-slot]').forEach(button => button.addEventListener('click', () => openSlotDialog(button.dataset.editSlot, false)));
         document.querySelectorAll('[data-delete-slot]').forEach(button => button.addEventListener('click', () => openSlotDialog(button.dataset.deleteSlot, true)));
@@ -1344,8 +1824,8 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
         if(key==='rooms'&&requestFields('/rooms','post').features)config={...config,fields:[...config.fields,{name:'features',label:'Laboratory features (comma separated)',type:'features'}]};
         const rows = cachedData[key] || [];
         document.getElementById('content').innerHTML = `
-          ${key === 'slots' ? slotHero(rows) + '<section id="slot-create-section" class="mb-6">' : `<div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><h2 class="text-2xl font-bold">${config.title}</h2><p class="mt-1 text-sm text-slate-600">Keep your campus information organized and up to date.</p></div></div>`}
-          ${key === 'slots' ? '' : `<form id="entity-form" class="mb-6 grid gap-4 rounded-xl bg-white p-5 shadow-sm sm:grid-cols-2 xl:grid-cols-4">${config.fields.map(fieldMarkup).join('')}<div class="flex items-end"><button class="w-full rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700">Create</button></div></form>`}
+          ${key === 'slots' ? slotHero(rows) + '<section id="slot-create-section" class="mb-6">' : ''}
+          ${key === 'slots' ? '' : `<form id="entity-form" aria-labelledby="campus-create-heading" class="mb-6 grid gap-4 rounded-xl bg-white p-5 shadow-sm sm:grid-cols-2 xl:grid-cols-4"><div class="campus-form-heading"><span class="eyebrow">CAMPUS DIRECTORY</span><h3 id="campus-create-heading">Create a new record</h3><p>Enter the details below. Your existing records stay unchanged.</p></div>${config.fields.map(fieldMarkup).join('')}<div class="flex items-end"><button class="w-full rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700">Create</button></div></form>`}
           ${key === 'slots' ? '</section>' : ''}
           ${key === 'slots' ? renderSlotTable(rows) : renderEntityTable(config, rows)}
         `;
@@ -1549,7 +2029,7 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
         return `<div class="filter-pop" role="dialog" aria-label="Filter timetable"><h3>Filter sessions</h3><p class="muted">Filters match existing sessions loaded from the API.</p><form id="live-filter-form"><div class="form-group"><label for="live-filter-key">Filter by</label><select id="live-filter-key" class="field"><option value="group">Group</option><option value="instructor">Instructor</option><option value="course">Course</option><option value="room">Room</option></select></div><div class="form-group"><label for="live-filter-value">Filter value</label><input id="live-filter-value" class="field" autocomplete="off" maxlength="80" required placeholder="Enter a matching value"></div><div class="pop-actions"><button class="btn sm" type="button" data-calendar-action="close-filter">Cancel</button><button class="btn sm primary" type="submit">Add filter</button></div></form></div>`;
       }
       function stage2aLiveCalendar(slots,schedules) {
-        const cal=stage2aCalendar,days=stage2aShownDays();
+        const cal=stage2aCalendar,days=activeView==='timetable'&&supportsRoute('/planning/timetable','get')&&cal.view==='week'?[0,1,2,3,4,5,...(cal.sun?[6]:[])]:stage2aShownDays();
         const dateHeading=cal.view==='day'?stage2aDate(cal.day).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):`${stage2aDateLabel(0)} – ${stage2aDate(6).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`;
         const fmt=(d)=>stage2aDate(d).toLocaleDateString('en-US',{month:'short',day:'numeric'});
         const columns=`grid-template-columns:88px repeat(${days.length},minmax(0,1fr));`;
@@ -1567,7 +2047,7 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
           const cellSlots=slots.filter(s=>Number(s.day_of_week)===d+1&&s.is_active!==false&&s.start_time===row.start&&s.end_time===row.end);
           const ids=new Set(cellSlots.map(s=>String(s.id)));
           const items=filtered.filter(s=>ids.has(String(s.time_slot_id)));
-          return `<div class="slot-cell"><div class="live-slot-cell">${items.length?items.map(item=>`<article class="live-session"><strong>${escapeHtml(item.course_code||item.course_name||'Course')}</strong>${escapeHtml(item.group_name||'')} · ${escapeHtml(item.room_name||'')}<small>${escapeHtml(item.instructor_email||'')}</small></article>`).join(''):cellSlots.length?`<div class="slot-outline" aria-label="Empty time slot">+</div>`:''}</div></div>`;
+          return `<div class="slot-cell"><div class="live-slot-cell">${items.length?items.map(item=>`<article class="live-session" data-session-id="${escapeHtml(item.id)}"><strong>${escapeHtml(item.course_code||item.course_name||'Course')}</strong>${escapeHtml(item.group_name||'')} · ${escapeHtml(item.room_name||'')}<small>${escapeHtml(item.instructor_email||'')}</small></article>`).join(''):cellSlots.some(slot=>!slot.gridOnly)?`<div class="slot-outline" aria-label="Empty time slot">+</div>`:''}</div></div>`;
         };
         const empty=!slots.length?`<div class="cal-empty"><div class="empty-inset"><div class="empty-icon">${stage2aIcon('calendar')}</div><h3>No time slots loaded</h3><p>Use your existing Time slots manager to create the calendar rows. Sessions will appear when they are available from the API.</p><div class="action-row" style="justify-content:center"><button type="button" class="btn sm" id="empty-go-to-slots">Import time slots</button></div></div></div>`:
           !rowTimes.length?`<div class="cal-empty"><div class="empty-inset"><div class="empty-icon">${stage2aIcon('clock')}</div><h3>No time slots for visible days</h3><p>Adjust weekend visibility to see other time slots.</p></div></div>`:
@@ -1715,13 +2195,24 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
       });
       document.getElementById('delete-schedule-dialog').addEventListener('close', () => { pendingScheduleIds = []; });
 
+      let conflictReadVersion=0;
       async function renderConflicts() {
-        document.getElementById('content').innerHTML = '<p class="text-sm text-slate-500">Checking constraints…</p>';
+        const content=document.getElementById('content'),version=++conflictReadVersion,session=tokenFromStorage();
+        const current=()=>version===conflictReadVersion&&activeView==='conflicts'&&session===tokenFromStorage()&&tokenPayload?.role==='admin';
+        content.innerHTML=campusLoadingMarkup('Checking room capacity and overlapping resources…');
         try {
-          const result = await api('/schedules/conflicts');
-          const rows = result.conflicts.length ? result.conflicts.map(conflict => `<tr class="border-t border-slate-100"><td class="px-4 py-3 text-sm font-medium">${escapeHtml(conflict.type.replaceAll('_', ' '))}</td><td class="px-4 py-3 text-sm">${escapeHtml(conflict.schedule_ids.join(', '))}</td><td class="px-4 py-3 text-sm text-slate-600">${escapeHtml(conflict.detail)}</td></tr>`).join('') : '<tr><td colspan="3" class="p-8 text-center text-sm text-emerald-700">No timetable conflicts were found.</td></tr>';
-          document.getElementById('content').innerHTML = `<h2 class="mb-6 text-2xl font-bold">Constraint check</h2><div class="overflow-x-auto rounded-xl bg-white shadow-sm"><table class="min-w-full"><thead class="bg-slate-50"><tr><th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Type</th><th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Schedules</th><th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Detail</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-        } catch (error) { showNotice(error.message, 'error'); }
+          const result=await api('/schedules/conflicts');if(!current())return;
+          const guidance={room_double_booking:['Room used twice','Move one class to a different time or an available room.'],instructor_double_booking:['Instructor overlap','Move one class to a time when this instructor is free.'],group_double_booking:['Student group overlap','Move one class so this group can attend both sessions.'],room_capacity_violation:['Room is too small','Choose a room with enough seats for the group.']};
+          const cards=result.conflicts.map(conflict=>{
+            const [title,next]=guidance[conflict.type]||[conflict.type.replaceAll('_',' '),'Review the affected classes and correct the reported constraint.'];
+            const classes=conflict.schedule_ids.map(id=>{const row=(cachedData.schedules||[]).find(r=>String(r.id)===String(id));return row?`${row.course_code||row.course_name} · ${row.group_name} · ${DAYS[row.day_of_week]} ${formatTime(row.start_time)}–${formatTime(row.end_time)} · Room ${row.room_name}`:'Class ID: '+id;});
+            return `<article class="campus-conflict"><h3>${escapeHtml(title)}</h3><p>${escapeHtml(conflict.detail)}</p><ul aria-label="Affected classes">${classes.map(label=>`<li>${escapeHtml(label)}</li>`).join('')}</ul><p class="campus-next-step"><strong>Next step:</strong> ${escapeHtml(next)}</p></article>`;
+          }).join('');
+          content.innerHTML=`<section class="planning-banner"><div><span class="eyebrow">DRAFT HEALTH CHECK</span><h2>${cards?"Resolve conflicts before publishing":"Conflict check complete"}</h2><p>This check reads the working schedule for room capacity and overlapping rooms, instructors and groups. It does not publish or change classes.</p></div><div class="planning-banner-icon">${stage2aIcon('shield')}</div></section><div class="campus-conflict-summary"><span class="planning-badge">${result.conflicts.length} conflicts reported</span><button class="btn" id="conflict-refresh">Check again</button><button class="btn ${cards?'primary':''}" id="conflict-timetable">${cards?'Open draft to fix conflicts':'Review working draft'}</button>${!cards&&supportsRoute('/planning/publish','post')?'<button class="btn primary" id="conflict-publish">Continue to publication</button>':''}</div>${cards?'<div class="campus-conflict-list">'+cards+'</div>':'<section class="campus-conflict-empty" role="status"><h3>No timetable conflicts were found.</h3><p>No capacity or resource-overlap issues were reported by this check. Publication performs additional validation, including availability and workload.</p></section>'}`;
+          content.querySelector('#conflict-refresh').onclick=()=>renderConflicts();
+          content.querySelector('#conflict-publish')?.addEventListener('click',()=>p45publish(message=>{planningSource='draft';stage2aNavigate('timetable');showNotice(message);}));
+          content.querySelector('#conflict-timetable').onclick=()=>{planningSource='draft';stage2aNavigate('timetable');};
+        } catch(error){if(!current())return;content.innerHTML=`<section class="planning-card" role="alert"><h2>Conflict check could not finish</h2><p class="planning-helper">${escapeHtml(error.message)}</p><button class="btn primary" id="conflict-retry">Try again</button></section>`;content.querySelector('#conflict-retry').onclick=()=>renderConflicts();}
       }
 
       const stage2aDataEndpoints = Object.freeze({
@@ -1786,7 +2277,92 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
         }
       }
 
+      async function renderOverview() {
+        const content=document.getElementById('content'), session=tokenFromStorage(), version=++planningLoadId;
+        const role=tokenPayload.role;
+        content.innerHTML=campusLoadingMarkup('Loading overview…');
+        const current=()=>activeView==='overview'&&version===planningLoadId&&session===tokenFromStorage();
+        try {
+          const [status,rows]=await Promise.all([api('/planning/status'),api('/planning/timetable?source='+(role==='admin'?'draft':'published')+'&week_start='+p45week())]);
+          if(!current())return;
+          const courses=new Map(rows.map(row=>[row.course_id,row]));
+          const fallbackCourseIcon = row => /algorithm/i.test(row.course_name)
+            ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 6v5m-6 4v-4h12v4"/><circle cx="12" cy="4" r="2"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/></svg>'
+            : /design/i.test(row.course_name)
+              ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m4 20 3-8L17 2l5 5-10 10-8 3Zm3-8 5 5m2-12 5 5"/></svg>'
+              : stage2aIcon('book');
+          function courseIcon(row) {
+            const code=String(row.course_code||'').replace(/\s+/g,'').toUpperCase();
+            return /^[A-Z][A-Z0-9]{1,20}$/.test(code)
+              ? `<img class="overview-course-art" src="/course-icons/${code}.svg" alt="" width="48" height="48" data-course-icon="${p45esc(row.course_id)}">`
+              : fallbackCourseIcon(row);
+          }
+          const demoCourses=[...courses.values()];
+          const action=role==='admin'?['Review your working draft','Check constraints before publishing.','Check conflicts','conflicts']:role==='instructor'&&supportsRoute(SPRINT2_API.availability,'get')?['Set your availability','Choose when you are available to teach.','Open availability','availability']:[role==='student'?'Plan your study week':'Plan your teaching week','See the published classes available to your account.','Open timetable','timetable'];
+          const metrics=role==='admin'?[[status.draft_count,'Draft classes'],[status.locked_count,'Locked classes'],[status.published_version||'—','Published version']]:[[courses.size,'Courses'],[role==='student'?status.group_name||'—':new Set(rows.map(r=>r.group_id)).size,role==='student'?'Your group':'Groups'],[rows.length,'Classes this week']];
+          const courseDetails = course => {
+            const matches=rows.filter(row=>row.course_id===course.course_id);
+            const groups=[...new Set(matches.map(row=>row.group_name))].join(', ');
+            const rooms=[...new Set(matches.map(row=>row.room_name))].join(', ');
+            return `<small>${p45esc(groups)} · ${p45esc(rooms)}</small><span class="overview-course-count">${matches.length} classes</span>`;
+          };
+          content.innerHTML=`<div class="campus-overview"><div class="overview-main"><header class="overview-intro"><h2>Overview</h2><p>Your academic workspace at a glance.</p></header><section class="planning-banner overview-hero"><div><span class="overview-icon" aria-hidden="true">${stage2aIcon(role==="admin"?"shield":"calendar")}</span><h2>${action[0]}</h2><p>${action[1]}</p><button class="btn primary" id="overview-action">${action[2]} →</button></div></section><div class="overview-metrics">${metrics.map(([value,label],index)=>`<div class="planning-card"><span class="overview-icon" aria-hidden="true">${stage2aIcon(["layers","users","calendar"][index])}</span><strong>${p45esc(value)}</strong><p>${label}</p></div>`).join('')}</div><section class="planning-card"><h3>${role==='admin'?'Courses in the draft':'Your courses this week'}</h3>${courses.size?`<ul class="overview-courses">${[...courses.values()].map(row=>`<li><span class="overview-icon" aria-hidden="true">${courseIcon(row)}</span><div><strong>${p45esc(row.course_name)}</strong><small>${p45esc(row.course_code)}</small></div>${role==="admin"?courseDetails(row):""}</li>`).join('')}</ul>`:'<p class="planning-helper">No classes for this week.</p>'}</section></div><section class="planning-card" id="overview-assessments" aria-label="Assessment calendar"></section></div>`;
+          content.querySelectorAll('[data-course-icon]').forEach(image=>{
+            const fallback=()=>{const row=courses.get(image.dataset.courseIcon);if(row)image.parentElement.innerHTML=fallbackCourseIcon(row);};
+            image.addEventListener('error',fallback,{once:true});
+            if(image.complete&&!image.naturalWidth)fallback();
+          });
+          if(role==='admin'){
+            const main=content.querySelector('.overview-main');
+            const metrics=main.querySelector('.overview-metrics');
+            const coverage=document.createElement('section');
+            coverage.className='overview-coverage';
+            coverage.setAttribute('aria-label','Draft coverage this week');
+            coverage.innerHTML=`<div><span class="overview-icon" aria-hidden="true">${stage2aIcon('users')}</span><div><strong>${new Set(rows.map(row=>row.group_id)).size}</strong><small>Groups scheduled this week</small></div></div><div><span class="overview-icon" aria-hidden="true">${stage2aIcon('building')}</span><div><strong>${new Set(rows.map(row=>row.room_id)).size}</strong><small>Rooms used this week</small></div></div>`;
+            metrics.after(coverage);
+            main.append(main.querySelector('.overview-hero'));
+          }
+          content.querySelector('#overview-action').onclick=()=>stage2aNavigate(action[3]);
+          const calendar=content.querySelector('#overview-assessments');
+          const now=new Date();
+          let month=new Date(now.getFullYear(),now.getMonth(),1);
+          let selectedDay=null;
+          const demoEvents=status.demo_assessments&&demoCourses.length?[
+            [9,'Quiz','green','Foundations check'],
+            [11,'Assignment','orange','Practice exercise'],
+            [14,'Midterm','red','Midterm assessment'],
+            [17,'Quiz','green','Concept check'],
+            [19,'Assignment','orange','Applied project'],
+            [21,'Assignment','orange','Course exercise'],
+            [24,'Midterm','red','Midterm assessment'],
+            [27,'Quiz','green','Review quiz']
+          ].map(([day,type,tone,title],index)=>({day,type,tone,title,course:demoCourses[index%demoCourses.length]})):[];
+          function eventsForMonth(){
+            return month.getMonth()===now.getMonth()&&month.getFullYear()===now.getFullYear()?demoEvents:[];
+          }
+          function showEvents(){
+            const events=eventsForMonth().filter(event=>selectedDay===null||event.day===selectedDay);
+            calendar.querySelector('#overview-date-status').innerHTML=events.length
+              ? '<h4>'+ (selectedDay===null?'Upcoming this month':'Events on day '+selectedDay)+'</h4>'+events.map(event=>`<div class="overview-event" data-tone="${event.tone}"><strong>${event.type} · ${event.title}</strong><small>${p45esc(event.course.course_code)} · ${new Date(month.getFullYear(),month.getMonth(),event.day).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small></div>`).join('')
+              : '<p>'+ (status.demo_assessments?'No demo events for this selection.':'Assessment events are not connected yet.')+'</p>';
+          }
+          function draw(){
+            const offset=(month.getDay()+6)%7;
+            const days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+            calendar.innerHTML=`<h3>Assessments ${status.demo_assessments?'<small class="overview-demo-label">Demo</small>':''}</h3><div class="overview-month"><button class="btn sm" data-month="-1" aria-label="Previous month">‹</button><strong>${month.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</strong><button class="btn sm" data-month="1" aria-label="Next month">›</button></div><div class="overview-days">${['M','T','W','T','F','S','S'].map(d=>`<span>${d}</span>`).join('')}${'<span></span>'.repeat(offset)}${Array.from({length:days},(_,i)=>`<button type="button" data-overview-day="${i+1}" data-tone="${eventsForMonth().find(event=>event.day===i+1)?.tone||''}" ${month.getFullYear()===now.getFullYear()&&month.getMonth()===now.getMonth()&&i+1===now.getDate()?'aria-current="date"':''} aria-pressed="false">${i+1}</button>`).join('')}</div><div class="overview-legend"><span>Quiz</span><span>Midterm</span><span>Assignment</span></div><div id="overview-date-status" aria-live="polite"></div>`;
+            calendar.querySelectorAll('[data-month]').forEach(button=>button.onclick=()=>{const direction=button.dataset.month;month.setMonth(month.getMonth()+Number(direction));selectedDay=null;draw();calendar.querySelector('[data-month="'+direction+'"]').focus();});
+            calendar.querySelectorAll('[data-overview-day]').forEach(button=>button.onclick=()=>{calendar.querySelectorAll('[data-overview-day]').forEach(day=>day.setAttribute('aria-pressed',String(day===button)));selectedDay=Number(button.dataset.overviewDay);showEvents();});
+            showEvents();
+          }
+          draw();
+        }catch(error){
+          if(!current())return;
+          content.innerHTML='<section class="planning-card" role="alert"><h3>Overview could not be loaded</h3><button class="btn" id="overview-retry">Try again</button></section>';
+          content.querySelector('#overview-retry').onclick=renderOverview;
+        }
+      }
       function renderView() {
+        if (activeView === 'overview' && supportsRoute('/planning/timetable','get')) { renderOverview(); return; }
         if (activeView === 'availability' && tokenPayload?.role === 'instructor') { renderAvailability(); return; }
         if (tokenPayload?.role !== 'admin') {
           if(supportsRoute('/planning/timetable','get')){renderPlanningTimetable();return;}
@@ -1805,6 +2381,7 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
       }
 
       function logout(showLogin = true) {
+        Object.keys(campusHomeDisclosure).forEach(key=>campusHomeDisclosure[key]=false);
         planningLoadId++;planningRows=[];planningStatus={};planningSource='draft';planningFilter={q:'',group:'',instructor:'',course:'',room:''};
         hideNotice();
         availabilityVersion++;
@@ -1828,7 +2405,7 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
         stage2aIdentity();
         await discoverSprint2();
         if (!tokenPayload) return;
-        if (tokenPayload.role !== 'admin' || !stage2aPages[activeView]) activeView = 'timetable';
+        activeView = supportsRoute('/planning/timetable','get') ? 'overview' : 'timetable';
         renderNavigation();
         if (tokenPayload.role !== 'admin') { renderView(); return; }
         await stage2aInitialRead(['users', 'courses', 'rooms', 'groups', 'instructors', 'slots', 'schedules']);
@@ -1896,9 +2473,44 @@ function p45notice(text,type='success'){const el=document.getElementById('planni
 function p45date(value){return value?new Date(value).toLocaleString():'Not published yet';}
 function p45opts(rows,id,label){return [...new Map(rows.map(r=>[String(r[id]),r[label]])).entries()].map(([v,t])=>p45option(v,t)).join('');}
 async function renderPersonalTimetable(){return renderTimetable();}
+function campusAdminWorkflow(status){
+ const catalogs=[['courses','Courses'],['groups','Groups'],['instructors','Instructors'],['rooms','Rooms'],['slots','Time slots']];
+ const entries=catalogs.map(([key,label])=>{const data=cachedData[key];return{key,label,count:Array.isArray(data)?data.filter(r=>r.is_active!==false).length:null};});
+ const missing=entries.filter(e=>e.count===0),unknown=entries.some(e=>e.count===null),hasDraft=Number(status.draft_count)>0;
+ const title=hasDraft?'Review your draft before publishing':missing.length?'Start with your campus data':'Create your first working draft';
+ const note=hasDraft?`${status.draft_count} draft classes. Check capacity and overlaps, then publish an official copy. Publication performs additional validation.`:missing.length?`No active records in: ${missing.map(e=>e.label.toLowerCase()).join(', ')}. Open the highlighted sections below to prepare them.`:unknown?'Some campus data could not be verified. Review preparation before generating.':'Choose saved teaching loads or manual assignments in the generator, or add classes yourself.';
+ return `<section class="campus-workflow" aria-label="Administrator scheduling workflow"><div class="campus-workflow-head"><div><h2>${p45esc(title)}</h2><p>${p45esc(note)}</p></div>${hasDraft?'<button class="btn primary" id="workflow-check">Check draft</button>':''}</div><ol class="campus-workflow-steps"><li><button type="button" id="workflow-prepare"><b>1</b><span>Prepare data<small>${missing.length?missing.length+' empty sections':unknown?'Review data':'Catalog records present'}</small></span></button></li><li><button type="button" data-workflow-view="generate"><b>2</b><span>Create draft<small>${hasDraft?status.draft_count+' classes saved':'Generate or add manually'}</small></span></button></li><li><button type="button" data-workflow-view="conflicts"><b>3</b><span>Check draft<small>Capacity & overlaps</small></span></button></li><li><button type="button" id="workflow-publish"><b>4</b><span>Publish<small>${status.published_version?'Official version '+p45esc(status.published_version):'No official version yet'}</small></span></button></li></ol><details id="workflow-preparation" ${hasDraft?'':'open'}><summary>Campus data · preparation checklist</summary><ul class="campus-setup-list">${entries.map(e=>`<li><button type="button" data-workflow-view="${e.key}" data-missing="${e.count===0}">${p45esc(e.label)} · ${e.count===null?'Not loaded':e.count+' active'}</button></li>`).join('')}</ul><p>These counts are a starting point, not a feasibility check. Availability, room fit and workload still need validation. Saved teaching loads are managed in <button type="button" class="btn sm" data-workflow-view="loads">Teaching loads</button>.</p></details></section>`;
+}
+
+const campusHomeDisclosure={filters:false,manage:false,classes:false};
+function campusHomeMetrics(rows,week,now=new Date()){
+ const monday=new Date(week+'T00:00:00');
+ const dated=rows.map(row=>{const start=new Date(monday),end=new Date(monday);start.setDate(start.getDate()+Number(row.day_of_week)-1);end.setDate(end.getDate()+Number(row.day_of_week)-1);const a=row.start_time.split(':').map(Number),b=row.end_time.split(':').map(Number);start.setHours(a[0],a[1],0,0);end.setHours(b[0],b[1],0,0);return{row,start,end};}).sort((a,b)=>a.start-b.start||String(a.row.id).localeCompare(String(b.row.id)));
+ return{completed:dated.filter(x=>x.start.toDateString()===now.toDateString()&&x.end<=now).length,today:dated.filter(x=>x.start.toDateString()===now.toDateString()).length,next:dated.find(x=>x.end>now),total:rows.length};
+}
+function campusHomeLayout(content,rows,status,admin,published){
+ const metrics=campusHomeMetrics(rows,p45week()),next=metrics.next;
+ const grid=document.createElement('div');grid.className='campus-home-grid';
+ grid.innerHTML='<div class="campus-home-main"></div><div class="campus-home-side" role="complementary" aria-label="Schedule overview"></div>';
+ const main=grid.firstElementChild,side=grid.lastElementChild;
+ const disclosure=(key,label)=>{const el=document.createElement('details');el.id='home-'+key;el.className='campus-home-disclosure';el.open=campusHomeDisclosure[key];el.innerHTML='<summary>'+label+'</summary>';el.addEventListener('toggle',()=>campusHomeDisclosure[key]=el.open);return el;};
+ const filters=disclosure('filters','Search & filters');filters.append(content.querySelector('.planning-filters'));
+ const list=disclosure('classes',admin&&!published?'Class list & editing':'Class list');list.append(content.querySelector('#plan-list'));
+ const toolbar=content.querySelector('.planning-toolbar');
+ const controls=document.createElement('div');controls.className='campus-home-controls';controls.append(toolbar,filters,content.querySelector('#plan-active-filters'),content.querySelector('#plan-match'));grid.prepend(controls);main.append(content.querySelector('#plan-calendar'),list);
+ if(admin){const manage=disclosure('manage','Manage timetable · prepare, generate, publish');const actions=document.createElement('div');actions.className='campus-home-management-actions';for(const id of ['plan-publish','add-manual-class','plan-generate']){const button=content.querySelector('#'+id)||grid.querySelector('#'+id);if(button)actions.append(button);}manage.append(content.querySelector('.campus-workflow'),actions);main.append(manage);}else{content.querySelector('.planning-banner')?.remove();}
+ const note=admin?'Working draft can differ from the official version.':tokenPayload.role==='student'&&!status.group_name?'Your account is not linked to a group. Ask an administrator to assign it.':'Only your assigned published classes are shown.';
+ const widgetDate=stage2aCalendar.weekOffset===0?new Date():next?.start||stage2aDate(0);
+ side.innerHTML=`<section class="campus-widget campus-widget-next campus-day-widget"><h2>${p45esc(widgetDate.toLocaleDateString('en-US',{weekday:'long',month:'long'}))}</h2><span class="campus-day-art" aria-hidden="true">${stage2aIcon("calendar")}</span><div class="campus-day-number">${widgetDate.getDate()}</div><p class="campus-day-label">${stage2aCalendar.weekOffset===0?'Today':'Selected week'} · ${published?'Published':'Draft'}</p><div class="campus-day-next"><p>Up next in this week</p>${next?`<h3>${p45esc(next.row.course_name||next.row.course_code)}</h3><p class="campus-widget-time">${p45esc(formatTime(next.row.start_time))}–${p45esc(formatTime(next.row.end_time))} · ${p45esc(next.row.room_name)}</p><p>${p45esc(next.row.group_name)} · ${p45esc(next.start.toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'}))}${next.start<=new Date()?' · In progress':''}</p>`:'<h3>No upcoming classes</h3><p>You’re all caught up for this week.</p>'}</div>${stage2aCalendar.weekOffset===0&&metrics.today?`<progress class="campus-day-progress" value="${metrics.completed}" max="${metrics.today}" aria-label="Classes finished by scheduled end time today"></progress><p>${metrics.completed} of ${metrics.today} finished by scheduled time</p>`:'<p class="campus-day-quiet">'+(stage2aCalendar.weekOffset===0?'':'Viewing another week')+'</p>'}<div class="campus-day-footer"><span><strong class="campus-widget-number">${metrics.total}</strong> this week</span>${next?'<button type="button" id="home-next-details">Details ↗</button>':''}</div><details class="campus-day-status"><summary>Publication details</summary><p>${status.published_version?'Version '+p45esc(status.published_version)+' · '+p45esc(p45date(status.published_at)):'No published version yet'}</p><p>${p45esc(note)}</p><p>Weekly counts are before search filters.</p></details></section>`;
+ side.querySelector('#home-next-details')?.addEventListener('click',e=>openPlanningSessionDetails(next.row.id,e.currentTarget));
+ content.append(grid);
+ document.getElementById('shell-page-title').textContent='Your week in one place';
+ document.getElementById('shell-page-description').textContent=admin?'Your week at a glance. Review classes and manage your timetable.':'Your classes, rooms and teaching week in one place.';
+}
+
 async function renderPlanningTimetable(){
  const session=tokenFromStorage(),version=++planningLoadId,content=document.getElementById('content'),admin=tokenPayload?.role==='admin';
- content.innerHTML='<div class="planning-card"><p>Loading timetable…</p></div>';
+ content.innerHTML=campusLoadingMarkup('Loading timetable…');
  try{
   const [rows,status]=await Promise.all([api('/planning/timetable?source='+(admin?planningSource:'published')+'&week_start='+p45week()),api('/planning/status')]);
   if(version!==planningLoadId||activeView!=='timetable'||session!==tokenFromStorage())return;
@@ -1909,7 +2521,7 @@ async function renderPlanningTimetable(){
   <div id="planning-notice" role="status" hidden></div>
   <div class="planning-toolbar">${admin?`<div class="segmented"><button data-plan-source="draft" aria-pressed="${!published}" class="${!published?'selected':''}">Draft</button><button data-plan-source="published" aria-pressed="${published}" class="${published?'selected':''}">Published</button></div><button class="btn primary" id="plan-publish">Publish draft</button>${!published?'<button class="btn" id="add-manual-class">Add class</button><button class="btn" id="plan-generate">Generate draft</button>':''}`:'<span class="planning-badge">Published · read only</span>'}<button class="btn" id="plan-refresh">Refresh</button><span class="planning-count">${rows.length} classes · ${new Set(rows.map(r=>r.room_id)).size} rooms</span></div>
   <section class="planning-card planning-filters" aria-label="Search and filter timetable"><label>Search<input id="plan-search" type="search" placeholder="Course, room, group or instructor" value="${p45esc(planningFilter.q)}"></label>${[['group','Group','group_id','group_name'],['instructor','Instructor','instructor_id','instructor_email'],['course','Course','course_id','course_name'],['room','Room','room_id','room_name']].map(([key,title,id,label])=>`<label>${title}<select data-plan-filter="${key}"><option value="">All ${title.toLowerCase()}s</option>${p45opts(rows,id,label)}</select></label>`).join('')}<button class="btn" id="plan-clear">Clear filters</button></section>
-  <p class="planning-helper" id="plan-match" aria-live="polite"></p><div id="plan-calendar"></div><section id="plan-list" class="planning-card"></section>`;
+  <div class="campus-active-filters" id="plan-active-filters" role="group" aria-label="Active timetable filters"></div><p class="planning-helper" id="plan-match" aria-live="polite"></p><div id="plan-calendar"></div><section id="plan-list" class="planning-card"></section>`;
   content.querySelectorAll('[data-plan-source]').forEach(b=>b.onclick=()=>{planningSource=b.dataset.planSource;planningFilter={q:'',group:'',instructor:'',course:'',room:''};renderTimetable();});
   content.querySelector('#plan-refresh').onclick=()=>renderTimetable();
   content.querySelector('#plan-generate')?.addEventListener('click',()=>stage2aNavigate('generate'));
@@ -1918,21 +2530,60 @@ async function renderPlanningTimetable(){
   content.querySelector('#plan-search').oninput=e=>{planningFilter.q=e.target.value;drawPlanningCalendar();};
   content.querySelectorAll('[data-plan-filter]').forEach(el=>{el.value=planningFilter[el.dataset.planFilter];if(!el.value)planningFilter[el.dataset.planFilter]='';el.onchange=()=>{planningFilter[el.dataset.planFilter]=el.value;drawPlanningCalendar();};});
   content.querySelector('#plan-clear').onclick=()=>{planningFilter={q:'',group:'',instructor:'',course:'',room:''};content.querySelector('#plan-search').value='';content.querySelectorAll('[data-plan-filter]').forEach(el=>el.value='');drawPlanningCalendar();};
+  if(admin){
+   content.querySelector('.planning-banner').outerHTML=campusAdminWorkflow(status);
+   content.querySelectorAll('[data-workflow-view]').forEach(button=>button.onclick=()=>stage2aNavigate(button.dataset.workflowView));
+   content.querySelector('#workflow-check')?.addEventListener('click',()=>stage2aNavigate('conflicts'));
+   content.querySelector('#workflow-prepare').onclick=()=>{const details=content.querySelector('#workflow-preparation');details.open=true;details.querySelector('summary').focus();};
+   content.querySelector('#workflow-publish').onclick=p45publish;
+   content.querySelector('#plan-publish').classList.remove('primary');
+  }
+  campusHomeLayout(content,rows,status,admin,published);
   drawPlanningCalendar();
- }catch(e){if(version===planningLoadId&&session===tokenFromStorage())content.innerHTML=`<div class="planning-notice error">${p45esc(p45error(e))}</div>`;}
+ }catch(e){if(version===planningLoadId&&session===tokenFromStorage()){
+  content.innerHTML=`<section class="planning-card" role="alert"><h2>Timetable could not be loaded</h2><p class="planning-helper">${p45esc(p45error(e))}</p><button type="button" class="btn primary" id="plan-retry">Try again</button></section>`;
+  content.querySelector('#plan-retry').onclick=()=>renderPlanningTimetable();
+ }}
 }
 function drawPlanningCalendar(){
  const admin=tokenPayload?.role==='admin',draft=admin&&planningSource==='draft';
  const keys={group:'group_id',instructor:'instructor_id',course:'course_id',room:'room_id'};
  const filteredRows=planningRows.filter(r=>Object.entries(keys).every(([key,id])=>!planningFilter[key]||r[id]===planningFilter[key])&&(!planningFilter.q||[r.course_code,r.course_name,r.group_name,r.room_name,r.instructor_email].join(' ').toLowerCase().includes(planningFilter.q.toLowerCase())));
  const rows=stage2aCalendar.view==='day'?filteredRows.filter(r=>Number(r.day_of_week)===stage2aCalendar.day+1):filteredRows;
- const slots=draft?(cachedData.slots||[]):[...new Map(planningRows.map(r=>[r.time_slot_id,{id:r.time_slot_id,day_of_week:r.day_of_week,start_time:r.start_time,end_time:r.end_time,is_active:true}])).values()];
- document.getElementById('plan-match').textContent=`${rows.length} of ${planningRows.length} classes match · All selected filters apply together · Recurring weekly timetable`;
+ const assignedSlots=draft?(cachedData.slots||[]):[...new Map(planningRows.map(r=>[r.time_slot_id,{id:r.time_slot_id,day_of_week:r.day_of_week,start_time:r.start_time,end_time:r.end_time,is_active:true}])).values()];
+ const windows=(planningStatus.time_windows||[]).flatMap((window,index)=>
+   stage2aShownDays().map(day=>({...window,id:'window-'+index+'-'+day,day_of_week:day+1,is_active:true,gridOnly:true})));
+ const slots=[...assignedSlots,...windows];
+ document.getElementById('plan-match').textContent=Object.values(planningFilter).some(Boolean)?`${rows.length} of ${planningRows.length} classes match your filters`:'';
+ const chips=document.getElementById('plan-active-filters');
+ const activeFilters=[...(planningFilter.q?[['q','Search',planningFilter.q]]:[]),...Object.keys(keys).filter(key=>planningFilter[key]).map(key=>[key,key[0].toUpperCase()+key.slice(1),document.querySelector('[data-plan-filter="'+key+'"]').selectedOptions[0]?.textContent||'Selected'])];
+ chips.innerHTML=activeFilters.length?'<span>Active filters</span>'+activeFilters.map(([key,label,text])=>`<button type="button" data-clear-plan-filter="${key}" aria-label="Remove ${p45esc(label)} filter: ${p45esc(text)}">${p45esc(label)}: ${p45esc(text)} <span aria-hidden="true">×</span></button>`).join(''):'';
+ chips.querySelectorAll('[data-clear-plan-filter]').forEach(button=>button.onclick=()=>{const key=button.dataset.clearPlanFilter;planningFilter[key]='';const input=key==='q'?document.getElementById('plan-search'):document.querySelector('[data-plan-filter="'+key+'"]');input.value='';drawPlanningCalendar();document.getElementById('home-filters').open=true;input.focus();});
  // The existing calendar receives already-filtered, server-authorized records.
  stage2aCalendar.query='';stage2aCalendar.filters=[];
  document.getElementById('plan-calendar').innerHTML=stage2aLiveCalendar(slots,rows);
- if(!rows.length)document.getElementById('plan-calendar').querySelector('.cal-area').innerHTML=`<div class="planning-empty">${stage2aIcon('calendar')}<h3>${filteredRows.length&&stage2aCalendar.view==='day'?'No classes for this day':planningRows.length?'No classes match these filters':!planningStatus.published_version&&!draft?'No timetable published yet':'No classes for this week'}</h3><p>${draft?'Add a class or generate from teaching loads.':'Your official classes will appear here when available.'}</p></div>`;
+ if(!rows.length){
+  const area=document.querySelector('#plan-calendar .cal-area');
+  const emptyMessage=`<div class="planning-empty">${stage2aIcon('calendar')}<h3>${filteredRows.length&&stage2aCalendar.view==='day'?'No classes for this day':planningRows.length?'No classes match these filters':!planningStatus.published_version&&!draft?'No timetable published yet':'No classes for this week'}</h3><p>${draft?'Add a class or generate from teaching loads.':'Your official classes will appear here when available.'}</p></div>`;
+  if(stage2aCalendar.view==='week'&&slots.length)area.insertAdjacentHTML('afterbegin',emptyMessage);
+  else area.innerHTML=emptyMessage;
+ }
  const calendar=document.getElementById('plan-calendar');calendar.classList.toggle('planning-week',stage2aCalendar.view==='week');
+ // Mobile agenda is derived only from the same authorized, filtered rows as the grid.
+ const agendaRows=rows.filter(r=>Number(r.day_of_week)<=6||(Number(r.day_of_week)===6?stage2aCalendar.sat:stage2aCalendar.sun)).slice().sort((a,b)=>Number(a.day_of_week)-Number(b.day_of_week)||String(a.start_time).localeCompare(String(b.start_time))||String(a.course_code).localeCompare(String(b.course_code)));
+ if(rows.length){
+  const agenda=document.createElement('div');agenda.className='campus-agenda';agenda.setAttribute('aria-label','Timetable agenda');
+  agenda.innerHTML=[...new Set(agendaRows.map(r=>Number(r.day_of_week)))].map(day=>`<section class="campus-agenda-day"><h3>${p45esc(DAYS[day])}<span>${agendaRows.filter(r=>Number(r.day_of_week)===day).length} classes</span></h3>${agendaRows.filter(r=>Number(r.day_of_week)===day).map(r=>`<article class="campus-agenda-class"><div class="campus-agenda-time">${p45esc(formatTime(r.start_time))}<small>${p45esc(formatTime(r.end_time))}</small></div><div class="campus-agenda-detail"><strong>${p45esc(r.course_code)}</strong><p>${p45esc(r.course_name)}</p><p>${p45esc(r.group_name)} · Room ${p45esc(r.room_name)}</p><p>${p45esc(r.instructor_email)}</p>${r.is_locked?'<span class="campus-agenda-label">Locked placement</span>':''}</div></article>`).join('')}</section>`).join('')||'<div class="planning-empty"><h3>No classes on visible days</h3><p>Enable Saturday or Sunday in calendar settings to show weekend classes.</p></div>';
+  calendar.querySelector('.cal-area').append(agenda);
+  agenda.querySelectorAll('.campus-agenda-detail').forEach((detail,index)=>{const button=document.createElement('button');button.type='button';button.className='btn sm campus-details-button';button.textContent='Details';button.setAttribute('aria-label','View details for '+agendaRows[index].course_code);button.onclick=()=>openPlanningSessionDetails(agendaRows[index].id,button);detail.append(button);});
+ }
+ calendar.querySelectorAll('[data-session-id]').forEach(article=>{
+  const row=rows.find(r=>String(r.id)===article.dataset.sessionId);if(!row)return;
+  const button=document.createElement('button');button.type='button';button.className='live-session';button.dataset.sessionId=row.id;button.dataset.courseTone=String([...String(row.course_id||row.course_code)].reduce((n,c)=>n+c.charCodeAt(0),0)%3);
+  button.setAttribute('aria-label',`View ${row.course_code} · ${DAYS[row.day_of_week]} ${formatTime(row.start_time)} · ${row.group_name} · Room ${row.room_name}`);
+  button.innerHTML=`<span class="campus-grid-course"><strong>${p45esc(row.course_code||row.course_name)}</strong><span> · ${p45esc(row.group_name)}</span></span><span class="campus-grid-room">${p45esc(row.room_name)}${row.is_locked?' · Locked':''}</span>`;
+  button.onclick=()=>openPlanningSessionDetails(row.id,button);article.replaceWith(button);
+ });
  calendar.querySelectorAll('[data-calendar-action=week],[data-calendar-action=day]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.calendarAction===stage2aCalendar.view)));
  calendar.querySelector('#show-saturday')?.setAttribute('aria-label','Show Saturday');calendar.querySelector('#show-sunday')?.setAttribute('aria-label','Show Sunday');
  calendar.querySelectorAll('[data-calendar-action]').forEach(b=>b.onclick=()=>{
@@ -1950,12 +2601,55 @@ function drawPlanningCalendar(){
  list.querySelectorAll('[data-edit-schedule]').forEach(b=>b.onclick=()=>openScheduleEditor(b.dataset.editSchedule));
  list.querySelectorAll('[data-plan-delete]').forEach(b=>b.onclick=()=>openScheduleDeleteModal([b.dataset.planDelete]));
 }
-function p45publish(){
- if(document.getElementById('planning-publish-dialog'))return;
- const dialog=document.createElement('dialog');dialog.id='planning-publish-dialog';dialog.setAttribute('aria-label','Publish timetable');dialog.className='planning-dialog';dialog.innerHTML=`<span class="eyebrow">OFFICIAL TIMETABLE</span><h2>Publish the current draft?</h2><p>The server will check rooms, availability, overlaps and workload limits. Students and instructors will receive this version. Later draft edits will not change it.</p><p class="planning-notice error" data-error hidden></p><div class="planning-actions"><button class="btn" data-cancel>Cancel</button><button class="btn primary" data-confirm>Validate & publish</button></div>`;document.body.append(dialog);dialog.showModal();dialog.querySelector('[data-cancel]').focus();let busy=false;dialog.oncancel=e=>{if(busy)e.preventDefault();};dialog.addEventListener('close',()=>dialog.remove());dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();dialog.querySelector('[data-confirm]').onclick=async()=>{if(busy)return;busy=true;dialog.querySelectorAll('button').forEach(b=>b.disabled=true);try{const r=await p45post('/planning/publish',{confirm:true});dialog.close();await renderTimetable();p45notice(`Version ${r.version} published · ${r.published_count} classes. Personal timetables are now updated.`);}catch(e){const el=dialog.querySelector('[data-error]');el.hidden=false;el.textContent=p45error(e);}finally{busy=false;dialog.querySelectorAll('button').forEach(b=>b.disabled=false);}};
+function openPlanningSessionDetails(id,trigger){
+ if(document.getElementById('planning-session-dialog'))return;
+ const row=planningRows.find(r=>String(r.id)===String(id));if(!row)return;
+ const official=tokenPayload?.role!=='admin'||planningSource==='published';
+ const dialog=document.createElement('dialog');dialog.id='planning-session-dialog';dialog.className='campus-session-dialog';dialog.setAttribute('aria-labelledby','planning-session-title');dialog.setAttribute('aria-describedby','planning-session-description');
+ const facts=[['Day',DAYS[row.day_of_week]],['Time',formatTime(row.start_time)+'–'+formatTime(row.end_time)],['Group',row.group_name],['Room',row.room_name],['Instructor',row.instructor_email],['Schedule',official?'Official publication':row.is_locked?'Working draft · Locked placement':'Working draft']];
+ dialog.innerHTML=`<span class="eyebrow">CLASS DETAILS</span><h2 id="planning-session-title">${p45esc(row.course_code)}</h2><p id="planning-session-description">${p45esc(row.course_name)}</p><dl class="campus-session-facts">${facts.map(([label,value])=>`<div><dt>${p45esc(label)}</dt><dd>${p45esc(value||'Not specified')}</dd></div>`).join('')}</dl><div class="planning-actions"><button type="button" class="btn primary" autofocus>Close details</button></div>`;
+ document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{dialog.remove();if(trigger?.isConnected)trigger.focus();},{once:true});dialog.showModal();
 }
+function p45publish(onPublished){
+ if(document.getElementById('planning-publish-dialog'))return;
+ const trigger=document.activeElement;
+ const dialog=document.createElement('dialog');dialog.id='planning-publish-dialog';dialog.setAttribute('aria-label','Publish timetable');dialog.className='planning-dialog';dialog.innerHTML=`<span class="eyebrow">OFFICIAL TIMETABLE</span><h2>Publish the current draft?</h2><p>The server will check rooms, availability, overlaps and workload limits. Students and instructors will receive this version. Later draft edits will not change it.</p><p class="planning-notice error" data-error hidden></p><div class="planning-actions"><button class="btn" data-cancel>Cancel</button><button class="btn primary" data-confirm>Validate & publish</button></div>`;document.body.append(dialog);dialog.showModal();dialog.querySelector('[data-cancel]').focus();let busy=false;dialog.oncancel=e=>{if(busy)e.preventDefault();};dialog.addEventListener('close',()=>{dialog.remove();if(trigger?.isConnected)trigger.focus();});dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();dialog.querySelector('[data-confirm]').onclick=async()=>{if(busy)return;busy=true;dialog.querySelectorAll('button').forEach(b=>b.disabled=true);try{const r=await p45post('/planning/publish',{confirm:true});dialog.close();const message=`Version ${r.version} published · ${r.published_count} classes. Personal timetables are now updated.`;if(typeof onPublished==='function'){onPublished(message);}else{await renderTimetable();p45notice(message);}}catch(e){const el=dialog.querySelector('[data-error]');el.hidden=false;el.textContent=p45error(e);}finally{busy=false;dialog.querySelectorAll('button').forEach(b=>b.disabled=false);}};
+}
+
+function campusGenerationLayout(content,status,loads,term){
+ const assignment=content.querySelector('#plan-assignment-source').closest('section');
+ const preferences=content.querySelector('#plan-preferences').closest('section');
+ const period=content.querySelector('#plan-term').closest('section');
+ const rules=content.querySelector('#plan-save-rules').closest('section');
+ const history=[...content.querySelectorAll('section.planning-card')].at(-1);
+ const wrapper=document.createElement('section');wrapper.className='campus-generator';wrapper.setAttribute('aria-label','Timetable generation workspace');
+ wrapper.innerHTML=`<div class="campus-generator-head"><div><span class="campus-generator-kicker">Planning workspace</span><h2>Build your timetable</h2><p>Set your teaching requirements, review the rules, then create a draft.</p></div><div data-generator-review></div></div><div class="campus-generator-grid"><nav class="campus-generator-nav" aria-label="Generation steps">${['Teaching requirements','Period & room rules','Preferences'].map((label,i)=>`<button type="button" data-generator-step="${i}" aria-controls="generator-panel-${i}" aria-current="${i===0?'step':'false'}"><span>0${i+1}</span>${label}</button>`).join('')}</nav><div class="campus-generator-panels">${[0,1,2].map(i=>`<div id="generator-panel-${i}" data-generator-panel="${i}" ${i?'hidden':''}></div>`).join('')}<div class="campus-generator-next"><button type="button" class="btn" id="generator-back">Back</button><button type="button" class="btn" id="generator-next">Next: period & rules →</button></div></div><section class="campus-generator-summary"><span class="campus-generator-symbol" aria-hidden="true">${stage2aIcon("sparkles")}</span><h3>New working draft</h3><p id="generator-load-summary"></p><p>${Number(status.locked_count)||0} locked classes retained</p><div class="campus-generator-warning">Unlocked draft classes will be replaced. Your official publication stays unchanged.</div><div data-generator-run></div><p class="campus-generator-hint">Confirmation required before saving.</p></section></div>`;
+ const review=content.querySelector('#plan-review'),run=content.querySelector('#plan-run'),progress=content.querySelector('#plan-progress'),bar=content.querySelector('#plan-progress-bar');
+ wrapper.querySelector('[data-generator-review]').append(review);
+ wrapper.querySelector('[data-generator-run]').append(progress,bar,run);
+ assignment.querySelector('.planning-helper')?.remove();
+ const overview=document.createElement('div');overview.className='campus-generator-overview';overview.innerHTML=`<div><span>Saved teaching period</span><p id="generator-period-summary">${term.start||term.end?p45esc((term.start||'No start date')+' — '+(term.end||'No end date')):'No date limits'}</p></div><div><span>Assignment source</span><p id="generator-source-detail"></p></div><p class="campus-generator-overview-note">Set dates and room requirements in the next step. Save period changes before generating.</p>`;assignment.append(overview);
+ wrapper.querySelector('#generator-panel-0').append(assignment);
+ wrapper.querySelector('#generator-panel-1').append(period,rules);
+ wrapper.querySelector('#generator-panel-2').append(preferences);
+ // Header and old grid are now empty; preserve the live notice and all existing form nodes.
+ content.querySelector('.planning-banner')?.remove();content.querySelector('.planning-grid')?.remove();
+ const versions=document.createElement('details');versions.className='campus-home-disclosure';versions.innerHTML='<summary>Drafts & publications · version history</summary>';versions.append(history);
+ content.append(wrapper,versions);
+ let selected=0;
+ function choose(index,focus=false){selected=index;wrapper.querySelectorAll('[data-generator-panel]').forEach(el=>el.hidden=Number(el.dataset.generatorPanel)!==index);wrapper.querySelectorAll('[data-generator-step]').forEach(el=>el.setAttribute('aria-current',Number(el.dataset.generatorStep)===index?'step':'false'));wrapper.querySelector('#generator-back').hidden=index===0;wrapper.querySelector('#generator-next').hidden=index===2;wrapper.querySelector('#generator-next').textContent=index===0?'Next: period & rules →':'Next: preferences →';if(focus)wrapper.querySelector('[data-generator-step="'+index+'"]').focus();}
+ wrapper.querySelectorAll('[data-generator-step]').forEach(button=>button.onclick=()=>choose(Number(button.dataset.generatorStep)));
+ wrapper.querySelector('#generator-back').onclick=()=>choose(selected-1,true);wrapper.querySelector('#generator-next').onclick=()=>choose(selected+1,true);
+ const summary=()=>{if(!wrapper.isConnected)return;const manual=content.querySelector('#plan-assignment-source').value==='manual';wrapper.querySelector('#generator-source-detail').textContent=manual?'Chosen here':'Saved teaching loads';wrapper.querySelector('#generator-load-summary').textContent=manual?content.querySelectorAll('.planning-assignment').length+' manual assignments':loads.filter(l=>l.is_active).length+' active teaching assignments';};
+ wrapper.addEventListener('change',summary);wrapper.addEventListener('click',summary);summary();choose(0);
+ // Hidden preference fields must be revealed before browser validation can focus them.
+ const form=content.querySelector('#plan-preferences');form.addEventListener('invalid',()=>{choose(2);form.querySelectorAll('details').forEach(el=>el.open=true);},true);
+ document.getElementById('shell-page-title').textContent='Generate timetable';
+ document.getElementById('shell-page-description').textContent='From teaching requirements to a balanced weekly draft.';
+}
+
 async function renderPlanningGenerateView(){
- const session=tokenFromStorage(),version=++planningLoadId,content=document.getElementById('content');content.innerHTML='<p>Loading generation workspace…</p>';
+ const session=tokenFromStorage(),version=++planningLoadId,content=document.getElementById('content');content.innerHTML=campusLoadingMarkup('Loading generation workspace…');
  try{
  const [prefs,rules,status,loads,term]=await Promise.all([api('/planning/settings'),api('/planning/course-rules'),api('/planning/status'),api('/teaching-loads'),api('/planning/term')]);
  if(version!==planningLoadId||activeView!=='generate'||session!==tokenFromStorage())return;
@@ -1964,7 +2658,7 @@ async function renderPlanningGenerateView(){
  <section class="planning-card"><span class="eyebrow">02 / SOFT PREFERENCES</span><h3>Shape the teaching week</h3><form id="plan-preferences"><label class="planning-check"><input type="checkbox" name="avoid_early" ${prefs.avoid_early?'checked':''}> Avoid early classes when possible</label><label class="planning-field">Preferred start time<input type="time" name="earliest_preferred" required value="${prefs.earliest_preferred.slice(0,5)}"></label><label class="planning-check"><input type="checkbox" name="minimize_gaps" ${prefs.minimize_gaps?'checked':''}> Minimize gaps within a teaching day</label><label class="planning-check"><input type="checkbox" name="balance_days" ${prefs.balance_days?'checked':''}> Spread classes across weekdays</label><label class="planning-field">Preferred maximum classes per group per day<input type="number" name="max_classes_per_day" required min="1" max="14" value="${prefs.max_classes_per_day}"></label><details><summary>Preference weights</summary><div class="planning-rule-grid">${[['early_weight','Early classes'],['gap_weight','Gaps'],['balance_weight','Day balance'],['daily_weight','Daily load']].map(([name,label])=>`<label class="planning-field">${label}<input type="number" name="${name}" min="0" max="10" required value="${prefs[name]}"></label>`).join('')}</div></details><p class="planning-helper">Soft preferences never override hard rules. The basic solver uses ranked choices; it does not guarantee a globally optimal timetable.</p><div class="planning-actions"><button class="btn" type="submit">Save preferences</button><button class="btn" type="button" id="plan-defaults">Restore defaults</button></div></form></section></div>
  <section class="planning-card"><h3>Teaching period</h3><form id="plan-term"><label class="planning-field">First teaching date<input type="date" name="start" value="${term.start||''}"></label><label class="planning-field">Last teaching date<input type="date" name="end" value="${term.end||''}"></label><p>Leave dates empty for an unbounded recurring timetable. Publication saves its own copy of these dates.</p><button class="btn" type="submit">Save teaching period</button></form></section><section class="planning-card"><span class="eyebrow">03 / HARD ROOM RULES</span><h3>The right room for every course</h3><p class="planning-helper">Each course requires a lecture or practical room. Capacity must also fit the group. Unclassified rooms are excluded.</p><div class="planning-rule-grid">${rules.map(r=>`<label class="planning-field">${p45esc(r.code)} · ${p45esc(r.name)}<select data-course-rule="${r.course_id}">${p45option('','Use teaching delivery mode',r.room_type||'')}${p45option('practical','Practical',r.room_type)}${p45option('lecture','Lecture',r.room_type)}</select><span>Required laboratory features (comma separated)</span><input data-rule-features="${r.course_id}" value="${p45esc((r.required_features||[]).join(', '))}" placeholder="computer-lab, chemical-lab"></label>`).join('')||'<p>Create a course first.</p>'}</div><button class="btn" id="plan-save-rules">Save room requirements</button></section>
  <section class="planning-card"><div class="planning-section-title"><h3>Drafts & publications</h3><span>Latest 12 versions</span></div><div class="planning-table-wrap"><table class="planning-table"><thead><tr><th>Version</th><th>State</th><th>Created</th><th>Classes</th></tr></thead><tbody>${status.versions.map(v=>`<tr><td>v${v.id}</td><td><span class="planning-badge">${v.kind}</span></td><td>${p45date(v.created_at)}</td><td>${v.class_count}</td></tr>`).join('')||'<tr><td colspan="4">No generated or published versions yet.</td></tr>'}</tbody></table></div></section>`;
- const termForm=content.querySelector('#plan-term');termForm.onsubmit=async e=>{e.preventDefault();const button=termForm.querySelector('button');button.disabled=true;try{await p45post('/planning/term',{start:termForm.start.value||null,end:termForm.end.value||null},'PUT');p45notice('Teaching period saved.');}catch(error){p45notice(p45error(error),'error');}finally{button.disabled=false;}};
+ const termForm=content.querySelector('#plan-term');termForm.onsubmit=async e=>{e.preventDefault();const button=termForm.querySelector('button');button.disabled=true;try{await p45post('/planning/term',{start:termForm.start.value||null,end:termForm.end.value||null},'PUT');const savedPeriod=content.querySelector('#generator-period-summary');if(savedPeriod)savedPeriod.textContent=termForm.start.value||termForm.end.value?(termForm.start.value||'No start date')+' — '+(termForm.end.value||'No end date'):'No date limits';p45notice('Teaching period saved.');}catch(error){p45notice(p45error(error),'error');}finally{button.disabled=false;}};
  const form=content.querySelector('#plan-preferences');
  const readPrefs=()=>({avoid_early:form.avoid_early.checked,earliest_preferred:form.earliest_preferred.value,minimize_gaps:form.minimize_gaps.checked,balance_days:form.balance_days.checked,max_classes_per_day:Number(form.max_classes_per_day.value),early_weight:Number(form.early_weight.value),gap_weight:Number(form.gap_weight.value),balance_weight:Number(form.balance_weight.value),daily_weight:Number(form.daily_weight.value)});
  form.onsubmit=async e=>{e.preventDefault();if(form.dataset.busy)return;form.dataset.busy='1';const submit=form.querySelector('[type=submit]');submit.disabled=true;try{await p45post('/planning/settings',readPrefs(),'PUT');p45notice('Generation preferences saved.');}catch(err){p45notice(p45error(err),'error');}finally{delete form.dataset.busy;submit.disabled=false;}};
@@ -1988,6 +2682,7 @@ async function renderPlanningGenerateView(){
   const result=await p45post('/planning/generate',{assignments,replace_existing:true});
   await refreshData(['schedules','slots']);await renderGenerateView();p45notice(`Draft updated: ${result.generated_count} new classes. Locked classes were retained. Quality score: ${result.quality.score}/100 (heuristic). ${result.log.join(' · ')}. ${result.quality.penalty>0?'Some soft preferences could not be met; all hard rules passed.':''} Review the draft before publishing.`);
  }catch(err){p45notice(p45error(err),'error');}finally{delete button.dataset.busy;button.disabled=false;button.textContent='Generate updated draft';if(content.querySelector('#plan-progress-bar'))content.querySelector('#plan-progress-bar').hidden=true;if(content.querySelector('#plan-progress'))content.querySelector('#plan-progress').textContent='';}};
+ campusGenerationLayout(content,status,loads,term);
  }catch(e){if(version===planningLoadId&&session===tokenFromStorage())content.innerHTML=`<div class="planning-notice error">${p45esc(p45error(e))}</div>`;}
 }
 async function appendStudentLinks(){
@@ -1998,7 +2693,7 @@ async function appendStudentLinks(){
  }catch(e){showNotice(e.message,'error');}
 }
 async function renderPlanningLoads(){
- const content=document.getElementById('content');content.innerHTML='<p>Loading teaching loads…</p>';
+ const content=document.getElementById('content');content.innerHTML=campusLoadingMarkup('Loading teaching loads…');
  try{const loads=await api('/teaching-loads');if(activeView!=='loads')return;
  const options=(rows,label)=>rows.filter(r=>r.is_active!==false).map(r=>p45option(r.id,label(r))).join('');
  content.innerHTML=`<section class="planning-banner"><div><span class="eyebrow">ACADEMIC PLANNING</span><h2>Define the teaching week.</h2><p>Assign a course to a group and instructor. These saved requirements feed automatic generation.</p></div><div class="planning-banner-icon">${stage2aIcon('layers')}</div></section><div id="planning-notice" role="status" hidden></div><section class="planning-card"><h3 id="plan-load-heading">New teaching assignment</h3><form id="plan-load-form"><div class="planning-rule-grid"><label class="planning-field">Course<select name="course_id" required>${options(cachedData.courses,r=>r.code+' · '+r.name)}</select></label><label class="planning-field">Group<select name="group_id" required>${options(cachedData.groups,r=>r.code||r.name)}</select></label><label class="planning-field">Instructor<select name="instructor_id" required>${options(cachedData.instructors,r=>r.email)}</select></label><label class="planning-field">Delivery mode<select name="delivery_mode"><option value="lecture">Lecture</option><option value="practice">Practice</option><option value="lab">Laboratory</option></select></label><label class="planning-field">Class length, minutes<input name="session_minutes" type="number" min="1" max="1440" required value="50"></label><label class="planning-field">Classes per week<input name="sessions_per_week" type="number" min="1" max="14" required value="2"></label></div><div class="planning-actions"><button class="btn primary" type="submit">Save assignment</button><button class="btn" type="button" id="plan-load-cancel">Clear</button><button class="btn" type="button" id="plan-load-generate">Generate timetable</button></div></form></section><section class="planning-card"><h3>Saved assignments</h3><div class="planning-table-wrap"><table class="planning-table"><thead><tr><th>Course</th><th>Group</th><th>Instructor</th><th>Weekly load</th><th>Actions</th></tr></thead><tbody>${loads.map(r=>`<tr><td>${p45esc(cachedData.courses.find(c=>c.id===r.course_id)?.code||'Unknown')}</td><td>${p45esc(cachedData.groups.find(g=>g.id===r.group_id)?.name||'Unknown')}</td><td>${p45esc(cachedData.instructors.find(i=>i.id===r.instructor_id)?.email||'Unknown')}</td><td>${r.sessions_per_week} × ${r.session_minutes} min${r.is_active?'':' · inactive'}</td><td><div class="planning-actions"><button class="btn sm" data-load-edit="${r.id}">Edit</button><button class="btn sm" data-load-delete="${r.id}">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="5">No assignments yet.</td></tr>'}</tbody></table></div></section>`;
