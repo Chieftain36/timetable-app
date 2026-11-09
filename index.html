@@ -327,6 +327,23 @@ html[data-theme="dark"] .slot-dialog input,html[data-theme="dark"] .slot-dialog 
 :root{--bg:#F7F7FB;--border:#E2E3ED;--ink:#202235;--muted:#5B6175;--dim:#6B7183;--radius:16px;--shadow:0 4px 24px #25204405,0 1px 3px #25204404}
 html[data-theme="dark"]{--bg:#13141E;--nav:#191B28;--surface:#1E2030;--surface2:#242637;--surface3:#292C3E;--ink:#F4F4FC;--muted:#C1C4D8;--dim:#B0B5CD;--border:#383C53}
 #login-view{position:relative;isolation:isolate;grid-template-columns:minmax(0,1.1fr) minmax(360px,.9fr);gap:clamp(32px,6vw,100px);padding:clamp(28px,6vw,88px);background:radial-gradient(ellipse at 12% 18%,#E9E2FF 0,transparent 48%),#F7F7FB;overflow:hidden;color:#202235}
+#login-theme-toggle{position:absolute;z-index:1;top:20px;right:20px;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer}
+#login-theme-toggle:hover{background:var(--violet-soft);color:var(--violet)}
+#login-theme-toggle:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+html[data-theme="dark"] #login-view{background:radial-gradient(ellipse at 12% 18%,#251C38 0,transparent 48%),#100F15;color:var(--ink)}
+html[data-theme="dark"] #login-view .auth-card{background:var(--surface);border-color:var(--border);box-shadow:var(--shadow)}
+html[data-theme="dark"] #login-view :is(.campus-kicker,.campus-welcome h2 span,.auth-card>p:first-child){color:var(--violet)}
+html[data-theme="dark"] #login-view :is(.campus-description,.campus-art-caption,.campus-login-note,.auth-card>p.mt-2,.auth-icon,.auth-toggle,.auth-field input::placeholder){color:var(--muted)}
+html[data-theme="dark"] #login-view :is(.campus-login-note,.campus-art){border-color:var(--border)}
+html[data-theme="dark"] #login-view label{color:var(--ink)}
+html[data-theme="dark"] #login-view .auth-field input{background:var(--input);border-color:var(--border);color:var(--ink)}
+html[data-theme="dark"] #login-view .auth-toggle:hover{background:var(--violet-soft);color:var(--violet)}
+html[data-theme="dark"] #login-view .auth-error{background:var(--red-soft);border-color:var(--border);color:var(--red)}
+html[data-theme="dark"] #login-view .campus-art{background:var(--surface)}
+html[data-theme="dark"] #login-view :is(.campus-art-head i,.campus-art-grid i){background:var(--surface3)}
+html[data-theme="dark"] #login-view :is(.campus-art-head i:last-child,.campus-art-grid i:nth-child(3n)){background:var(--violet-soft)}
+html[data-theme="dark"] #login-view .campus-art-grid i:nth-child(7n){background:var(--green-soft)}
+html[data-theme="dark"] #login-view .campus-art-grid i:nth-child(4){background:var(--violet-dark)}
 .campus-welcome{max-width:600px;margin:auto;width:100%}.campus-wordmark{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:750;letter-spacing:.02em}.campus-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#6D3BF5;color:white;font-size:24px;box-shadow:0 6px 18px #6D3BF526}.campus-kicker{margin:72px 0 18px;color:#6031D7;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:750}.campus-welcome h2{font-size:clamp(40px,4.8vw,68px);font-weight:650;line-height:1.07;letter-spacing:-.055em;margin:0 0 24px;text-wrap:balance}.campus-welcome h2 span{color:#6836DD}.campus-description{font-size:17px;line-height:1.8;color:#5B6175;max-width:390px}
 .campus-art{position:relative;margin-top:40px;padding:23px;border:1px solid #FFFFFF;border-radius:22px;background:#FFFFFF9C;box-shadow:0 20px 60px #4530780B;transform:rotate(-2deg);max-width:435px;pointer-events:none}.campus-art-head{display:flex;justify-content:space-between;margin-bottom:20px}.campus-art-head i{height:8px;border-radius:4px;background:#DDD7EE;width:90px}.campus-art-head i:last-child{width:40px;background:#C3B0F5}.campus-art-grid{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,30px);gap:9px}.campus-art-grid i{border-radius:7px;background:#EEEBF6}.campus-art-grid i:nth-child(3n){background:#D2C2FF}.campus-art-grid i:nth-child(7n){background:#BDE4D4}.campus-art-grid i:nth-child(4){grid-row:span 2;background:#7953DE}.campus-art-caption{margin:16px 0 0;font-size:11px;color:#62677C;letter-spacing:.04em}
 #login-view .auth-card{max-width:448px;margin:auto;padding:44px;border:1px solid #E2E3ED;border-radius:24px;background:#FFF;box-shadow:0 24px 70px #3025540A;position:relative}#login-view .auth-card>p:first-child{font-size:11px;letter-spacing:.15em;color:#6031D7}#login-view h1{font-size:30px;letter-spacing:-1px;margin-top:12px}#login-view .auth-card>p.mt-2{font-size:14px;color:#5B6175}#login-view label{font-size:13px;color:#34394F}#login-view .auth-field input{height:52px;font-size:14px;background:#FCFCFE;border-color:#DDDDEA;border-radius:11px;color:#202235}#login-view .auth-field input::placeholder{color:#70768A}#login-view .auth-icon{top:16px}#login-view .auth-toggle{top:6px}#login-view .auth-submit{height:50px;border-radius:11px;font-size:14px;background:#6D3BF5;box-shadow:0 5px 14px #6D3BF525;transition:background 180ms,transform 180ms,box-shadow 180ms}#login-view .auth-submit:hover:not(:disabled){background:#5927DA;box-shadow:0 7px 20px #6D3BF538;transform:translateY(-1px)}.campus-login-note{font-size:12px!important;line-height:1.7;color:#62677C;margin-top:24px;padding-top:20px;border-top:1px solid #EBEBF2}
@@ -756,6 +773,7 @@ body .slot-dialog :is(input:not([type=checkbox]),select){min-height:44px;border:
 </head>
   <body class="min-h-screen bg-slate-100 text-slate-900">
     <main id="login-view" class="grid min-h-screen place-items-center p-4">
+      <button type="button" id="login-theme-toggle" aria-label="Switch to dark theme"></button>
       <section class="campus-welcome" aria-labelledby="campus-welcome-title">
         <div class="campus-wordmark"><span class="campus-mark" aria-hidden="true">▦</span> University Timetable</div>
         <p class="campus-kicker">Your campus. In sync.</p>
@@ -898,16 +916,19 @@ body .slot-dialog :is(input:not([type=checkbox]),select){min-height:44px;border:
         if(clock)clock.textContent=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit'}).format(new Date());
       }
       function stage2aApplyTheme(theme) {
-        if (!document.documentElement || !document.getElementById('theme-toggle')) return;
         const value = theme === 'dark' ? 'dark' : 'light';
         document.documentElement.dataset.theme = value;
         stage2aSave(STAGE2A_THEME_KEY,value);
-        const button = document.getElementById('theme-toggle');
-        button.setAttribute('aria-label',`Switch to ${value === 'light' ? 'dark' : 'light'} theme`);
-        button.title = `Switch to ${value === 'light' ? 'dark' : 'light'} theme`;
-        button.innerHTML = value === 'dark'
+        const label = `Switch to ${value === 'light' ? 'dark' : 'light'} theme`;
+        const icon = value === 'dark'
           ? '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4 4l2 2m12 12 2 2M2 12h2m16 0h2M4 20l2-2M18 6l2-2"/></svg>'
           : '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15.3A8.5 8.5 0 0 1 8.7 4a8.5 8.5 0 1 0 11.3 11.3Z"/></svg>';
+        document.querySelectorAll('#theme-toggle, #login-theme-toggle').forEach(button => {
+          button.setAttribute('aria-label', label);
+          button.title = label;
+          button.innerHTML = icon;
+          button.firstElementChild.setAttribute('aria-hidden', 'true');
+        });
       }
 
       function stage2aCollapsed(value) {
@@ -950,7 +971,9 @@ body .slot-dialog :is(input:not([type=checkbox]),select){min-height:44px;border:
       }
 
       document.getElementById('navigation')?.addEventListener('scroll',stage2aRememberScroll,{passive:true});
-      document.getElementById('theme-toggle')?.addEventListener('click',()=>stage2aApplyTheme(document.documentElement.dataset.theme === 'dark'?'light':'dark'));
+      document.querySelectorAll('#theme-toggle, #login-theme-toggle').forEach(button => {
+        button.addEventListener('click', () => stage2aApplyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+      });
       function stage2aToggleMobile() {
         const app = document.getElementById('app-view');
         if (app.classList.contains('utt-mobile-open')) { stage2aCloseMobile(); return; }
