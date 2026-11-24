@@ -11,11 +11,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 from starlette.concurrency import run_in_threadpool
 
 from auth import get_current_user, require_roles
-from database import DbConnection
+from database import DbConnection, require_schema
 from models import CurrentUser, ScheduleDraft, ScheduleRead, ScheduleGenerationRequest, UserRole
 from scheduler import SchedulingError, generate_schedule_matrix, schedule_quality
 
@@ -75,6 +75,16 @@ class PublishWrite(BaseModel):
     confirm: Literal[True]
 
 
+class PlanningGenerationRequest(ScheduleGenerationRequest):
+    append_missing: bool = False
+
+    @model_validator(mode='after')
+    def validate_append_source(self):
+        if self.append_missing and (self.replace_existing or self.assignments is not None):
+            raise ValueError('Adding missing classes requires saved teaching loads and preservation of the draft')
+        return self
+
+
 def clean_features(values):
     import re
     if any(not isinstance(value, str) or not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,49}', value) for value in values):
@@ -86,15 +96,37 @@ def decode(value):
     return json.loads(value) if isinstance(value, str) else value
 
 
+PLANNING_SCHEMA = {
+    'planning_settings': ('id', 'preferences', 'term_start', 'term_end'),
+    'course_room_rules': ('course_id', 'room_type', 'required_features'),
+    'student_group_links': ('user_id', 'group_id'),
+    'timetable_versions': ('id', 'kind', 'entries', 'preferences', 'created_by', 'created_at', 'valid_from', 'valid_until'),
+    'schedules': ('id', 'is_locked', 'course_id', 'group_id', 'instructor_id', 'room_id', 'time_slot_id', 'created_at'),
+    'student_groups': ('id', 'name', 'student_count', 'is_active'),
+    'courses': ('id', 'code', 'name', 'is_active', 'max_hours'),
+    'rooms': ('id', 'name', 'building', 'capacity', 'room_type', 'features', 'is_active'),
+    'instructors': ('id', 'user_id', 'is_active', 'max_hours', 'max_weekly_minutes'),
+    'time_slots': ('id', 'day_of_week', 'start_time', 'end_time', 'is_active'),
+    'teaching_loads': ('course_id', 'group_id', 'instructor_id', 'session_minutes', 'sessions_per_week', 'delivery_mode', 'is_active'),
+    'instructor_availability': ('instructor_id', 'time_slot_id', 'status'),
+}
+
+
 async def ensure_ready(c):
-    if not await c.fetchval("SELECT to_regclass('planning_settings')"):
-        raise HTTPException(503, 'Planning schema is not installed. Apply migrations/004_planning.sql to a backed-up database.')
+    await require_schema(c, PLANNING_SCHEMA, 'Timetable planning', 'Check schema.sql and migrations/004_planning.sql.')
+    if not await c.fetchval('SELECT EXISTS(SELECT 1 FROM planning_settings WHERE id=1)'):
+        raise HTTPException(503, 'Timetable planning settings are missing. Check migrations/004_planning.sql.')
 
 
 async def settings(c):
     await ensure_ready(c)
     row = await c.fetchrow('SELECT * FROM planning_settings WHERE id=1')
-    return Preferences(**decode(row['preferences'])), Term(start=row['term_start'], end=row['term_end'])
+    if row is None:
+        raise HTTPException(503, 'Timetable planning settings are missing. Check migrations/004_planning.sql.')
+    try:
+        return Preferences.model_validate(decode(row['preferences'])), Term(start=row['term_start'], end=row['term_end'])
+    except (ValidationError, ValueError):
+        raise HTTPException(503, 'Timetable planning settings are invalid. Review the stored preferences and teaching period.') from None
 
 
 async def all_draft(c):
@@ -109,6 +141,8 @@ async def latest_publication(c):
 async def read_timetable(c, user, source='draft', week_start=None, group_id=None,
                          room_id=None, instructor_id=None, course_id=None, q=None):
     await ensure_ready(c)
+    if user.role == UserRole.COORDINATOR:
+        raise HTTPException(403, 'Coordinators can access workload summaries only')
     # Choose owner scope BEFORE loading/filtering an immutable publication.
     owner_group = owner_instructor = None
     if user.role == UserRole.STUDENT:
@@ -133,6 +167,10 @@ async def read_timetable(c, user, source='draft', week_start=None, group_id=None
             rows = [row for row in rows if row['group_id'] == str(owner_group)]
         if owner_instructor:
             rows = [row for row in rows if row['instructor_id'] == str(owner_instructor)]
+    # Names are profile labels, separate from authorization email. Older snapshots
+    # remain valid and use the current verified profile name when available.
+    names = {str(r['id']): r['full_name'] for r in await c.fetch("SELECT id,NULLIF(to_jsonb(instructors)->>'full_name','') AS full_name FROM instructors")}
+    rows = [{**row, 'instructor_name': row.get('instructor_name') or names.get(str(row['instructor_id']))} for row in rows]
     if week_start:
         monday = week_start - timedelta(days=week_start.weekday())
         rows = [row for row in rows if (not valid_from or monday + timedelta(days=row['day_of_week']-1) >= valid_from)
@@ -142,7 +180,7 @@ async def read_timetable(c, user, source='draft', week_start=None, group_id=None
             rows = [row for row in rows if row[field] == str(value)]
     if q:
         rows = [row for row in rows if q.casefold() in ' '.join(str(row.get(k, '')) for k in
-                ['course_code', 'course_name', 'group_name', 'instructor_email', 'room_name']).casefold()]
+                ['course_code', 'course_name', 'group_name', 'instructor_email', 'instructor_name', 'room_name']).casefold()]
     return rows
 
 
@@ -284,7 +322,10 @@ async def set_lock(schedule_id: UUID, payload: LockWrite, _: Admin, connection: 
 
 @router.post('/publish')
 async def publish(payload: PublishWrite, user: Admin, connection: DbConnection):
+    from sprint6 import notify_publication
+
     await ensure_ready(connection)
+    previous = await latest_publication(connection)
     raw = await connection.fetch('SELECT * FROM schedules')
     if not raw:
         raise HTTPException(409, 'The draft is empty. Add or generate classes first.')
@@ -292,11 +333,12 @@ async def publish(payload: PublishWrite, user: Admin, connection: DbConnection):
     prefs, term = await settings(connection)
     rows = await all_draft(connection)
     version = await connection.fetchval("INSERT INTO timetable_versions(kind,created_by,entries,preferences,valid_from,valid_until) VALUES('published',$1,$2::jsonb,$3::jsonb,$4,$5) RETURNING id", user.id, json.dumps(jsonable_encoder(rows)), prefs.model_dump_json(), term.start, term.end)
+    await notify_publication(connection, previous, version, rows)
     return {'version': version, 'published_count': len(rows)}
 
 
 @router.post('/generate', status_code=201)
-async def generate(payload: ScheduleGenerationRequest, user: Admin, connection: DbConnection):
+async def generate(payload: PlanningGenerationRequest, user: Admin, connection: DbConnection):
     await ensure_ready(connection)
     async with connection.transaction():
         # The shared request advisory lock already serializes cooperating writers.
@@ -330,7 +372,7 @@ async def generate(payload: ScheduleGenerationRequest, user: Admin, connection: 
             if identity in identities:
                 raise HTTPException(422, 'Duplicate assignments are not allowed.')
             identities.add(identity)
-            if payload.replace_existing:
+            if payload.replace_existing or payload.append_missing:
                 count = 0
                 for row in keep:
                     if row['id'] in consumed or not all(row[k] == item[k] for k in ['course_id', 'group_id', 'instructor_id']):
@@ -342,9 +384,9 @@ async def generate(payload: ScheduleGenerationRequest, user: Admin, connection: 
                     if room['room_type'] == item['required_room_type'] and set(item['required_features']).issubset(room['features']):
                         count += 1
                         consumed.add(row['id'])
-                if count > item['sessions_per_week']:
+                if payload.replace_existing and count > item['sessions_per_week']:
                     raise HTTPException(409, 'Locked classes exceed the requested count. Unlock them first.')
-                item['sessions_per_week'] -= count
+                item['sessions_per_week'] = max(0, item['sessions_per_week'] - count)
             if item['sessions_per_week']:
                 pending.append(item)
         if payload.replace_existing and len(consumed) != len(keep):

@@ -113,6 +113,8 @@ async def get_current_user(
     current = CurrentUser.model_validate(dict(record))
     if current.role != token_user.role or current.email != token_user.email:
         raise _credentials_error()
+    from audit_history import configure_actor
+    await configure_actor(connection, current)
     return current
 
 

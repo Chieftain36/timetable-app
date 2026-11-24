@@ -25,3 +25,25 @@ async def get_connection(request: Request) -> AsyncIterator[asyncpg.Connection]:
 
 
 DbConnection = Annotated[asyncpg.Connection, Depends(get_connection, scope="function")]
+
+
+async def missing_columns(connection, requirements):
+    """Check the active schema without falling through to other schemas."""
+    tables, columns = zip(*((table, column) for table, fields in requirements.items() for column in fields))
+    rows = await connection.fetch("""
+        SELECT table_name || '.' || column_name AS field
+        FROM unnest($1::text[], $2::text[]) AS required(table_name, column_name)
+        WHERE NOT EXISTS (
+            SELECT 1 FROM pg_attribute
+            WHERE attrelid = to_regclass(format('%I.%I', current_schema(), table_name))
+              AND attname = column_name AND attnum > 0 AND NOT attisdropped
+        )
+        ORDER BY field
+    """, tables, columns)
+    return [row["field"] for row in rows]
+
+
+async def require_schema(connection, requirements, feature, upgrade):
+    missing = await missing_columns(connection, requirements)
+    if missing:
+        raise HTTPException(503, f"{feature} schema is incomplete. {upgrade} Missing: {', '.join(missing)}.")

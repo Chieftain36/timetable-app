@@ -1,4 +1,11 @@
-# University Timetable — Sprints 4–5
+# University Timetable — Sprints 4–7
+
+Sprint 7 adds owner-scoped PDF/Excel exports, room availability, instructor
+workload, statistics and an administrator audit history. See
+[the Sprint 7 guide](docs/SPRINT7_RU.md) for scope, roles and verification.
+Existing databases need the separately reviewed `migrations/006_sprint7.sql`
+upgrade for coordinator accounts and audit history. Startup does not migrate
+databases or reconstruct earlier history.
 
 Complete FastAPI + Pydantic v2 + PostgreSQL application with an English interface.
 This archive contains separate source files, tests, schema and launch scripts.
@@ -176,3 +183,6 @@ locked draft regeneration, personal published schedules, search/AND filters and
 validated publication are available in the current branch. See
 [the complete feature, API and test guide](docs/SPRINT4_5.md). Existing installations
 need the explicit migration; startup does not apply it automatically.
+
+For the populated local defense demo on port 8002, use
+[the defense startup and verification guide](docs/DEFENSE_RU.md).

@@ -14,6 +14,7 @@ from pydantic import (
     ConfigDict,
     EmailStr,
     Field,
+    ValidationInfo,
     field_validator,
     model_validator,
 )
@@ -23,17 +24,18 @@ class UserRole(str, Enum):
     ADMIN = "admin"
     INSTRUCTOR = "instructor"
     STUDENT = "student"
+    COORDINATOR = "coordinator"
 
 
 class ApiModel(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
 
-def validate_safe_text(value: str) -> str:
+def validate_safe_text(value: str, punctuation: str = "") -> str:
     if not value.strip():
         raise PydanticCustomError("text_empty", "field must not be empty")
     if any(
-        character not in "0123456789- "
+        character not in "0123456789- " + punctuation
         and not (
             unicodedata.category(character).startswith("L")
             and unicodedata.name(character, "").startswith(("LATIN ", "CYRILLIC "))
@@ -48,8 +50,20 @@ class TextInputModel(ApiModel):
     # Only input models inherit this validator; existing stored rows remain readable.
     @field_validator("name", "code", "department", "title", "building", "description", check_fields=False, mode="before")
     @classmethod
-    def validate_text_fields(cls, value: object) -> object:
-        return validate_safe_text(value) if isinstance(value, str) else value
+    def validate_text_fields(cls, value: object, info: ValidationInfo) -> object:
+        if isinstance(value, str):
+            return validate_safe_text(value, cls.text_punctuation(info.field_name))
+        return value
+
+    @classmethod
+    def text_punctuation(cls, field: str) -> str:
+        return ""
+
+
+class CourseTitleModel(TextInputModel):
+    @classmethod
+    def text_punctuation(cls, field: str) -> str:
+        return "()&,.+'’–—/" if field == "name" else ""
 
 
 class UpdateModel(TextInputModel):
@@ -113,7 +127,7 @@ class TokenResponse(ApiModel):
     token_type: str = "bearer"
 
 
-class CourseCreate(TextInputModel):
+class CourseCreate(CourseTitleModel):
     is_active: bool = True
     max_hours: Annotated[int, Field(strict=True, gt=0, le=168)] = 40
     code: Annotated[
@@ -129,7 +143,7 @@ class CourseCreate(TextInputModel):
         return validate_safe_text(value).upper() if isinstance(value, str) else value
 
 
-class CourseUpdate(UpdateModel):
+class CourseUpdate(UpdateModel, CourseTitleModel):
     is_active: bool | None = None
     max_hours: Annotated[int | None, Field(strict=True, gt=0, le=168)] = None
     code: Annotated[
@@ -157,13 +171,22 @@ class CourseRead(ApiModel):
 FeatureList = Annotated[list[Annotated[str, Field(pattern=r'^[a-z0-9][a-z0-9-]{0,49}$')]], Field(max_length=20)]
 
 
-class RoomCreate(TextInputModel):
+class RoomConfiguration(ApiModel):
     features: FeatureList = Field(default_factory=list)
     room_type: Literal['practical', 'lecture'] = 'practical'
-    name: Annotated[str, Field(min_length=1, max_length=120)]
-    building: Annotated[str, Field(min_length=1, max_length=120)]
     capacity: Annotated[int, Field(strict=True, ge=1, le=70)]
     is_active: bool = True
+
+    @model_validator(mode="after")
+    def validate_capacity(self) -> Self:
+        if self.room_type == 'practical' and not 5 <= self.capacity <= 25:
+            raise PydanticCustomError('room_capacity', 'Practical room capacity must be 5 to 25')
+        return self
+
+
+class RoomCreate(TextInputModel, RoomConfiguration):
+    name: Annotated[str, Field(min_length=1, max_length=120)]
+    building: Annotated[str, Field(min_length=1, max_length=120)]
 
     @model_validator(mode="after")
     def room_rules(self) -> Self:
@@ -172,8 +195,6 @@ class RoomCreate(TextInputModel):
         pattern = r'[D-I][1-3](?:0[1-9]|1[0-2])' if self.room_type == 'practical' else r'[A-D][12]'
         if not re.fullmatch(pattern, self.name) or self.building != self.name[0]:
             raise PydanticCustomError('room_code', 'Choose a valid room number and matching building')
-        if self.room_type == 'practical' and not 5 <= self.capacity <= 25:
-            raise PydanticCustomError('room_capacity', 'Practical room capacity must be 5 to 25')
         return self
 
 
@@ -185,14 +206,19 @@ class RoomUpdate(UpdateModel):
     capacity: Annotated[int | None, Field(strict=True, ge=1, le=70)] = None
     is_active: bool | None = None
 
+    @classmethod
+    def text_punctuation(cls, field: str) -> str:
+        return "," if field == "name" else ""
+
 
 class RoomRead(ApiModel):
+    is_imported: bool = False
     features: list[str] = Field(default_factory=list)
     room_type: str | None = None
     id: UUID
     name: str
     building: str
-    capacity: int
+    capacity: int | None
     is_active: bool
 
 
@@ -241,6 +267,7 @@ StudentGroupResponse = StudentGroupRead
 
 
 class InstructorCreate(TextInputModel):
+    full_name: Annotated[str | None, Field(max_length=200)] = None
     max_weekly_minutes: Annotated[int | None, Field(strict=True, gt=0, le=10080)] = None
     is_active: bool = True
     max_hours: Annotated[int, Field(strict=True, gt=0, le=168)] = 40
@@ -251,6 +278,7 @@ class InstructorCreate(TextInputModel):
 
 
 class InstructorUpdate(UpdateModel):
+    full_name: Annotated[str | None, Field(max_length=200)] = None
     max_weekly_minutes: Annotated[int | None, Field(strict=True, gt=0, le=10080)] = None
     is_active: bool | None = None
     confirm_deactivation: bool = False
@@ -260,6 +288,7 @@ class InstructorUpdate(UpdateModel):
 
 
 class InstructorRead(ApiModel):
+    full_name: Annotated[str | None, Field(max_length=200)] = None
     max_weekly_minutes: int | None = None
     is_active: bool
     max_hours: int
@@ -379,6 +408,7 @@ class ScheduleRead(ApiModel):
     group_name: str
     student_count: int
     instructor_email: EmailStr
+    instructor_name: str | None = None
     day_of_week: int
     start_time: time
     end_time: time

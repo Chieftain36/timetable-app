@@ -297,3 +297,81 @@ async def test_time_budget_is_not_reported_as_infeasibility_and_preserves_draft(
     response = await api('/planning/generate', 'POST', {'replace_existing': True}, expected=503)
     assert 'time limit' in response['detail']['unscheduled'][0]['reason']
     assert await api('/planning/timetable') == before
+
+
+@pytest.mark.anyio
+async def test_sprint6_request_publish_notifications_and_restore(live_planning):
+    d = live_planning
+    api = d['api']
+    await d['c'].execute(Path('migrations/005_schedule_changes.sql').read_text())
+    await api('/planning/generate', 'POST', {'replace_existing': True}, expected=201)
+    published = await api('/planning/publish', 'POST', {'confirm': True})
+    snapshot = await api('/planning/versions', 'POST', {}, expected=201)
+    baseline = await api(f"/planning/versions/{snapshot['id']}")
+    original = (await api('/planning/timetable', role='teacher'))[0]
+    schedule_id = original['id']
+    occupied = {row['time_slot_id'] for row in baseline if row['instructor_id'] == original['instructor_id']}
+    target = next(slot for slot in d['slots'] if slot['id'] not in occupied)
+    body = {'schedule_id': schedule_id, 'time_slot_id': target['id'],
+            'room_id': original['room_id'], 'reason': 'Move lab to a free slot'}
+    await api('/planning/change-options/'+schedule_id, role='other', expected=404)
+    await api('/planning/change-requests', 'POST', body, role='other', expected=404)
+    await api('/planning/change-requests', 'POST', body, role='student', expected=403)
+    await api('/planning/change-requests', 'POST', {**body, 'reason': ' '}, role='teacher', expected=422)
+    bad = await api('/planning/change-requests', 'POST', {**body, 'room_id': d['rooms'][1]['id']},
+                    role='teacher', expected=201)
+    bad_path = '/planning/change-requests/'+bad['id']
+    await api(bad_path, 'PUT', {'decision': 'approved'}, expected=409)
+    assert (await api('/planning/change-requests', role='teacher'))[0]['status'] == 'pending'
+    assert (await api(bad_path, 'PUT', {'decision': 'rejected'}))['status'] == 'rejected'
+
+    await api('/planning/locks/'+schedule_id, 'PUT', {'locked': True})
+    assert (await api('/planning/change-options/'+schedule_id, role='teacher'))['locked'] is True
+    locked_error = await api('/planning/change-requests', 'POST', body, role='teacher', expected=409)
+    assert 'locked' in locked_error['detail']
+    await api('/planning/locks/'+schedule_id, 'PUT', {'locked': False})
+    request = await api('/planning/change-requests', 'POST', body, role='teacher', expected=201)
+    assert (await api('/planning/change-options/'+schedule_id, role='teacher'))['pending_request'] is True
+    path = '/planning/change-requests/'+request['id']
+    await api('/planning/change-requests', 'POST', body, role='teacher', expected=409)
+    assert await api('/planning/change-requests', role='other') == []
+    await api(path, 'PUT', {'decision': 'approved'}, role='teacher', expected=403)
+    await api('/planning/locks/'+schedule_id, 'PUT', {'locked': True})
+    await api(path, 'PUT', {'decision': 'approved'}, expected=409)
+    await api('/planning/locks/'+schedule_id, 'PUT', {'locked': False})
+    assert (await api(path, 'PUT', {'decision': 'approved'}))['status'] == 'approved'
+    workflow = next(row for row in await api('/planning/change-requests') if row['id'] == request['id'])
+    assert workflow['workflow_status'] == 'ready_to_publish' and workflow['can_publish'] is True
+    await api(path, 'PUT', {'decision': 'approved'}, expected=409)
+    assert await api('/planning/notifications', role='student') == []
+    old = await api('/planning/timetable', role='student')
+    assert next(row for row in old if row['id'] == schedule_id)['time_slot_id'] == original['time_slot_id']
+
+    changed = await api('/planning/publish', 'POST', {'confirm': True})
+    assert changed['version'] > published['version']
+    for role in ['admin', 'teacher']:
+        workflow = next(row for row in await api('/planning/change-requests', role=role) if row['id'] == request['id'])
+        assert workflow['workflow_status'] == 'published' and workflow['can_publish'] is False
+        assert workflow['published_version'] == changed['version']
+    notices = await api('/planning/notifications', role='student')
+    assert len(notices) == 1 and notices[0]['details']['after']['start_time'] == target['start_time']
+    assert len(await api('/planning/notifications', role='teacher')) == 1
+    assert await api('/planning/notifications', role='other') == []
+    assert await api('/planning/notifications', role='unlinked') == []
+    read_path = '/planning/notifications/'+notices[0]['id']+'/read'
+    await api(read_path, 'PUT', {}, role='other', expected=404)
+    assert (await api(read_path, 'PUT', {}, role='student'))['read_at']
+    await api('/planning/publish', 'POST', {'confirm': True})
+    assert len(await api('/planning/notifications', role='student')) == 1
+
+    restore = f"/planning/versions/{snapshot['id']}/restore"
+    await api(restore, 'POST', {'confirm': True}, role='teacher', expected=403)
+    await api('/planning/locks/'+schedule_id, 'PUT', {'locked': True})
+    await api(restore, 'POST', {'confirm': True}, expected=409)
+    await api('/planning/locks/'+schedule_id, 'PUT', {'locked': False})
+    assert (await api(restore, 'POST', {'confirm': True}))['restored_count'] == len(baseline)
+    draft = await api('/planning/timetable')
+    assert next(row for row in draft if row['id'] == schedule_id)['time_slot_id'] == original['time_slot_id']
+    official = await api('/planning/timetable', role='student')
+    assert next(row for row in official if row['id'] == schedule_id)['time_slot_id'] == target['id']
+    assert await api(f"/planning/versions/{snapshot['id']}") == baseline

@@ -50,16 +50,23 @@ class FakeConnection:
     """
     def __init__(self, database):
         self.database = database
+        self.transaction_depth = 0
+
+    def is_in_transaction(self):
+        return self.transaction_depth > 0
 
     @asynccontextmanager
     async def transaction(self):
         snapshot = deepcopy(self.database.__dict__)
+        self.transaction_depth += 1
         try:
             yield self
         except BaseException:
             self.database.__dict__.clear()
             self.database.__dict__.update(snapshot)
             raise
+        finally:
+            self.transaction_depth -= 1
 
     def table(self, name):
         value = getattr(self.database, name)
@@ -156,6 +163,8 @@ class FakeConnection:
             return 'INSERT 0 1'
         if query.lstrip().startswith('DELETE'):
             return f"DELETE {len(self.delete(query, args))}"
+        if "set_config('timetable.actor_id'" in query:
+            return 'SELECT 1'  # Actor persistence is verified by live PostgreSQL tests.
         if 'pg_advisory_xact_lock' in query:
             return 'SELECT 1'
         raise AssertionError(query)

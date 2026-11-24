@@ -1,6 +1,10 @@
 import os
 import re
 import planning
+import sprint6
+import audit_history
+import sprint7
+import university_data
 from datetime import datetime, timezone
 from collections.abc import AsyncIterator, Iterable
 from contextlib import asynccontextmanager
@@ -31,6 +35,7 @@ from models import (
     InstructorRead,
     InstructorUpdate,
     LoginRequest,
+    RoomConfiguration,
     RoomCreate,
     RoomRead,
     RoomUpdate,
@@ -174,7 +179,7 @@ SELECT
     s.created_at, s.is_locked, c.code AS course_code, c.name AS course_name,
     r.name AS room_name, r.building AS room_building,
     g.name AS group_name, g.student_count,
-    u.email AS instructor_email,
+    u.email AS instructor_email, NULLIF(to_jsonb(i)->>'full_name','') AS instructor_name,
     t.day_of_week, t.start_time, t.end_time
 FROM schedules AS s
 JOIN courses AS c ON c.id = s.course_id
@@ -289,8 +294,18 @@ async def login(credentials: LoginRequest, connection: DbConnection) -> TokenRes
     return TokenResponse(access_token=create_access_token(user))
 
 
+async def _check_coordinator_schema(connection, role):
+    if role == UserRole.COORDINATOR and not await connection.fetchval(
+        "SELECT EXISTS(SELECT 1 FROM pg_enum e JOIN pg_type t ON t.oid=e.enumtypid "
+        "JOIN pg_namespace n ON n.oid=t.typnamespace WHERE t.typname='user_role' "
+        "AND n.nspname=current_schema() AND e.enumlabel='coordinator')"
+    ):
+        raise HTTPException(503, "Coordinator accounts require migrations/006_sprint7.sql. No account was changed.")
+
+
 @app.post("/api/v1/users", response_model=UserRead, status_code=status.HTTP_201_CREATED)
 async def create_user(user: UserCreate, _: AdminUser, connection: DbConnection) -> UserRead:
+    await _check_coordinator_schema(connection, user.role)
     if await connection.fetchval("SELECT 1 FROM users WHERE email = $1", str(user.email)):
         raise _conflict("Email already exists")
     try:
@@ -331,6 +346,7 @@ async def update_user(
         changes["password_hash"] = hash_password(changes.pop("password"))
     if "role" in changes:
         new_role = changes["role"]
+        await _check_coordinator_schema(connection, new_role)
         if new_role != UserRole.ADMIN:
             current = await _row(connection, "users", user_id)
             if current["role"] == UserRole.ADMIN:
@@ -453,7 +469,8 @@ async def create_room(room: RoomCreate, _: AdminUser, connection: DbConnection) 
 @app.get("/api/v1/rooms", response_model=list[RoomRead])
 async def list_rooms(_: AdminUser, connection: DbConnection) -> list[RoomRead]:
     records = await connection.fetch(
-        "SELECT id, name, building, capacity, is_active, room_type, features FROM rooms ORDER BY building, name"
+        "SELECT id, name, building, capacity, is_active, room_type, features, "
+        "COALESCE((to_jsonb(rooms)->>'is_imported')::boolean, false) AS is_imported FROM rooms ORDER BY building, name"
     )
     return [RoomRead.model_validate(dict(record)) for record in records]
 
@@ -468,10 +485,16 @@ async def update_room(
     current = await _row(connection, "rooms", room_id)
     changes = update.model_dump(exclude_unset=True)
     merged = {key: changes.get(key, current.get(key, [] if key == "features" else None)) for key in RoomCreate.model_fields}
+    imported = current.get("is_imported", False)
     try:
-        valid = RoomCreate.model_validate(merged)
+        if imported:
+            if any(merged[field] != current[field] for field in ("name", "building")):
+                raise HTTPException(422, "Keep the room number and building from the imported source.")
+            valid = RoomConfiguration.model_validate({key: merged[key] for key in RoomConfiguration.model_fields})
+        else:
+            valid = RoomCreate.model_validate(merged)
     except ValidationError:
-        raise HTTPException(422, "Select a valid room type, building and number; capacity is 5–25 for practical rooms or 1–100 for lecture rooms") from None
+        raise HTTPException(422, "Select a room type and enter 5–25 seats for practical rooms or 1–70 for lecture rooms. Standard rooms also require a valid building and number.") from None
     for entry in await connection.fetch("SELECT * FROM schedules"):
         if entry["room_id"] == room_id:
             group = await _row(connection, "student_groups", entry["group_id"])
@@ -489,7 +512,7 @@ async def update_room(
         raise _conflict("A room with this name already exists in the building") from None
     except asyncpg.CheckViolationError:
         raise _conflict("Room capacity must be positive") from None
-    return RoomRead.model_validate(record)
+    return RoomRead.model_validate({**record, "is_imported": imported})
 
 
 @app.delete("/api/v1/rooms/{room_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -555,6 +578,11 @@ async def delete_student_group(group_id: UUID, _: AdminUser, connection: DbConne
     await _delete_by_id(connection, "student_groups", "Student group", group_id)
 
 
+async def _check_instructor_names(connection):
+    if not await connection.fetchval("SELECT EXISTS(SELECT 1 FROM pg_attribute WHERE attrelid='instructors'::regclass AND attname='full_name' AND NOT attisdropped)"):
+        raise HTTPException(503, "Instructor names require migrations/007_instructor_names.sql. No profile was changed.")
+
+
 @app.post(
     "/api/v1/instructors",
     response_model=InstructorRead,
@@ -566,6 +594,8 @@ async def create_instructor(
     connection: DbConnection,
 ) -> InstructorRead:
     await _ensure_instructor_user(connection, instructor.user_id)
+    if instructor.full_name:
+        await _check_instructor_names(connection)
     try:
         record = await connection.fetchrow(
             """
@@ -584,6 +614,9 @@ async def create_instructor(
     if user is None:
         raise _not_found("User")
     created["email"] = user["email"]
+    if instructor.full_name:
+        await connection.execute("UPDATE instructors SET full_name=$1 WHERE id=$2", instructor.full_name.strip(), created["id"])
+        created["full_name"] = instructor.full_name.strip()
     return InstructorRead.model_validate(created)
 
 
@@ -591,7 +624,7 @@ async def create_instructor(
 async def list_instructors(_: AdminUser, connection: DbConnection) -> list[InstructorRead]:
     records = await connection.fetch(
         """
-        SELECT i.id, i.user_id, u.email, i.department, i.title, i.is_active, i.max_hours, i.max_unavailable_slots, i.availability_deadline, i.max_weekly_minutes
+        SELECT i.id, i.user_id, u.email, NULLIF(to_jsonb(i)->>'full_name','') AS full_name, i.department, i.title, i.is_active, i.max_hours, i.max_unavailable_slots, i.availability_deadline, i.max_weekly_minutes
         FROM instructors AS i
         JOIN users AS u ON u.id = i.user_id
         ORDER BY u.email
@@ -609,6 +642,12 @@ async def update_instructor(
 ) -> InstructorRead:
     changes = update.model_dump(exclude_unset=True)
     confirmed = changes.pop("confirm_deactivation", False)
+    if "full_name" in changes:
+        if not changes["full_name"]:
+            changes.pop("full_name")
+        else:
+            await _check_instructor_names(connection)
+            changes["full_name"] = changes["full_name"].strip()
     current = await _row(connection, "instructors", instructor_id)
     if changes.get("is_active") is False and current["is_active"]:
         loads = await connection.fetch("SELECT * FROM teaching_loads WHERE instructor_id = $1", instructor_id)
@@ -639,6 +678,7 @@ async def update_instructor(
     if user is None:
         raise _not_found("User")
     updated["email"] = user["email"]
+    updated["full_name"] = (await _row(connection, "instructors", instructor_id)).get("full_name")
     return InstructorRead.model_validate(updated)
 
 
@@ -1191,6 +1231,8 @@ async def _validate_manual_schedule(connection, data: ScheduleDraft, exclude_id:
     if not all(row['is_active'] for row in (course, room, instructor, group, slot)) or slot['day_of_week'] > 6:
         raise HTTPException(409, 'Course, room, instructor, group and time slot must be active; Sundays are not allowed')
     await planning.room_rule_check(connection, data, dict(room))
+    if room['capacity'] is None:
+        raise HTTPException(409, 'Room capacity is not provided in the imported document. Configure it before scheduling.')
     if room['capacity'] < group['student_count']:
         raise HTTPException(409, 'Room capacity is below the group size')
     availability = await connection.fetch('SELECT * FROM instructor_availability WHERE instructor_id = $1', data.instructor_id)
@@ -1240,3 +1282,7 @@ async def update_manual_schedule(schedule_id: UUID, payload: ScheduleUpdate, _: 
 
 
 app.include_router(planning.router)
+app.include_router(sprint6.router)
+app.include_router(audit_history.router)
+app.include_router(sprint7.router)
+app.include_router(university_data.router)

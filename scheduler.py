@@ -126,7 +126,7 @@ def generate_schedule_matrix(
         (
             room
             for room in rooms
-            if bool(_value(room, "is_active", True))
+            if bool(_value(room, "is_active", True)) and _value(room, "capacity") is not None
         ),
         key=lambda room: (
             int(_value(room, "capacity")),
