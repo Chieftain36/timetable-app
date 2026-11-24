@@ -11,9 +11,16 @@ $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 
 if (-not $PythonPath) {
-    $PythonPath = @('.venv/Scripts/python.exe', 'test-results/demo-native-venv/Scripts/python.exe') |
-        Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-    if (-not $PythonPath) { throw 'Create .venv and install requirements.txt, or pass -PythonPath.' }
+    foreach ($candidate in @('.venv/Scripts/python.exe', 'test-results/demo-native-venv/Scripts/python.exe')) {
+        if (Test-Path -LiteralPath $candidate) {
+            & $candidate -c 'import asyncpg, fastapi, uvicorn, pydantic' *> $null
+            if ($LASTEXITCODE -eq 0) {
+                $PythonPath = $candidate
+                break
+            }
+        }
+    }
+    if (-not $PythonPath) { throw 'No usable Python environment found. Create .venv and install requirements.txt, or pass -PythonPath.' }
 }
 
 if (-not $env:DATABASE_URL) {
@@ -25,7 +32,7 @@ if (-not $env:DATABASE_URL) {
               (Test-Path -LiteralPath $passwordFile))) {
         throw 'Set DATABASE_URL for a restored/imported database, or prepare the local demo cluster.'
     }
-    & $pgCtl -D $cluster status
+    & $pgCtl -D $cluster status *> $null
     if ($LASTEXITCODE -ne 0) {
         & $pgCtl -D $cluster -l (Join-Path $cluster 'server.log') -o '-p 55443 -h 127.0.0.1' -w start
         if ($LASTEXITCODE -ne 0) { throw 'The local defense database did not start.' }
