@@ -5,6 +5,7 @@ for upgrades). Importing or starting the app never performs migrations.
 """
 import json
 import os
+from collections import defaultdict
 from datetime import date, timedelta, time
 from typing import Annotated, Literal
 from uuid import UUID
@@ -17,7 +18,7 @@ from starlette.concurrency import run_in_threadpool
 from auth import get_current_user, require_roles
 from database import DbConnection, require_schema
 from models import CurrentUser, ScheduleDraft, ScheduleRead, ScheduleGenerationRequest, UserRole
-from scheduler import SchedulingError, generate_schedule_matrix, schedule_quality
+from scheduler import SchedulingError, SchedulingTimeout, _duration, _slots_overlap, detect_schedule_conflicts, generate_schedule_matrix, schedule_quality
 
 router = APIRouter(prefix='/api/v1/planning', tags=['Planning'])
 Admin = Annotated[CurrentUser, Depends(require_roles([UserRole.ADMIN]))]
@@ -58,6 +59,19 @@ class RoomRule(BaseModel):
     def valid_features(self):
         self.required_features = clean_features(self.required_features)
         return self
+
+
+class GroupImpact(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    group_id: UUID
+    student_count: int | None = Field(default=None, ge=5, le=50, strict=True)
+    is_active: bool | None = None
+
+
+class DraftImpact(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    group: GroupImpact | None = None
+    rules: dict[UUID, RoomRule | None] = Field(default_factory=dict)
 
 
 class StudentLink(BaseModel):
@@ -105,6 +119,7 @@ PLANNING_SCHEMA = {
     'student_groups': ('id', 'name', 'student_count', 'is_active'),
     'courses': ('id', 'code', 'name', 'is_active', 'max_hours'),
     'rooms': ('id', 'name', 'building', 'capacity', 'room_type', 'features', 'is_active'),
+    'room_components': ('composite_id', 'room_id'),
     'instructors': ('id', 'user_id', 'is_active', 'max_hours', 'max_weekly_minutes'),
     'time_slots': ('id', 'day_of_week', 'start_time', 'end_time', 'is_active'),
     'teaching_loads': ('course_id', 'group_id', 'instructor_id', 'session_minutes', 'sessions_per_week', 'delivery_mode', 'is_active'),
@@ -131,7 +146,9 @@ async def settings(c):
 
 async def all_draft(c):
     from main import SCHEDULE_SELECT
-    return [dict(row) for row in await c.fetch(SCHEDULE_SELECT + ' ORDER BY t.day_of_week,t.start_time,r.name')]
+    from university_data import attach_section_codes
+    rows = [dict(row) for row in await c.fetch(SCHEDULE_SELECT + ' ORDER BY t.day_of_week,t.start_time,r.name')]
+    return await attach_section_codes(c, rows)
 
 
 async def latest_publication(c):
@@ -167,6 +184,8 @@ async def read_timetable(c, user, source='draft', week_start=None, group_id=None
             rows = [row for row in rows if row['group_id'] == str(owner_group)]
         if owner_instructor:
             rows = [row for row in rows if row['instructor_id'] == str(owner_instructor)]
+        from university_data import attach_section_codes
+        await attach_section_codes(c, rows)
     # Names are profile labels, separate from authorization email. Older snapshots
     # remain valid and use the current verified profile name when available.
     names = {str(r['id']): r['full_name'] for r in await c.fetch("SELECT id,NULLIF(to_jsonb(instructors)->>'full_name','') AS full_name FROM instructors")}
@@ -180,34 +199,149 @@ async def read_timetable(c, user, source='draft', week_start=None, group_id=None
             rows = [row for row in rows if row[field] == str(value)]
     if q:
         rows = [row for row in rows if q.casefold() in ' '.join(str(row.get(k, '')) for k in
-                ['course_code', 'course_name', 'group_name', 'instructor_email', 'instructor_name', 'room_name']).casefold()]
+                ['course_code', 'course_name', 'group_name', 'section_code', 'instructor_email', 'instructor_name', 'room_name']).casefold()]
     return rows
+
+
+def room_rule_issue(room, rule, modes):
+    if rule and (room.get('room_type') != rule['room_type'] or
+                 not set(rule['required_features']).issubset(room.get('features', []))):
+        return 'Room does not match the course type or required laboratory features'
+    if not rule:
+        allowed = {'lecture' if mode == 'lecture' else 'practical' for mode in modes}
+        if allowed and room.get('room_type') not in allowed:
+            return 'Room type does not match the teaching assignment delivery mode'
 
 
 async def room_rule_check(c, data, room):
     rule = await c.fetchrow('SELECT * FROM course_room_rules WHERE course_id = $1', data.course_id)
-    if rule and (room.get('room_type') != rule['room_type'] or
-                 not set(rule['required_features']).issubset(room.get('features', []))):
-        raise HTTPException(409, 'Room does not match the course type or required laboratory features')
+    modes = set()
     if not rule:
         loads = await c.fetch('SELECT * FROM teaching_loads WHERE course_id = $1', data.course_id)
         modes = {row['delivery_mode'] for row in loads if row['is_active']
                  and row['group_id'] == data.group_id and row['instructor_id'] == data.instructor_id}
-        allowed = {'lecture' if mode == 'lecture' else 'practical' for mode in modes}
-        if allowed and room.get('room_type') not in allowed:
-            raise HTTPException(409, 'Room type does not match the teaching assignment delivery mode')
+    message = room_rule_issue(room, rule, modes)
+    if message:
+        raise HTTPException(409, message)
+
+
+RESOURCE_TABLES = {'course_id': 'courses', 'room_id': 'rooms', 'instructor_id': 'instructors',
+                   'group_id': 'student_groups', 'time_slot_id': 'time_slots'}
+ASSIGNMENT_FIELDS = ('course_id', 'group_id', 'instructor_id')
+
+
+async def room_component_map(connection):
+    components = defaultdict(set)
+    for row in await connection.fetch('SELECT composite_id,room_id FROM room_components'):
+        components[row['composite_id']].add(row['room_id'])
+    return components
+
+
+def room_resources(room_id, components):
+    return {room_id, *components.get(room_id, ())}
+
+
+async def draft_resources(connection):
+    tables = {name: {row['id']: dict(row) for row in await connection.fetch('SELECT * FROM '+name)}
+              for name in RESOURCE_TABLES.values()}
+    rooms = tables['rooms']
+    for key, children in (await room_component_map(connection)).items():
+        rooms[key]['resource_ids'] = room_resources(key, {key: children})
+        rooms[key]['is_active'] = rooms[key]['is_active'] and all(rooms[child]['is_active'] for child in children)
+    return tables
+
+
+def assignment_key(row):
+    return tuple(row[field] for field in ASSIGNMENT_FIELDS)
+
+
+def check_draft(raw, tables, rules, loads, availability, *, require_nonempty=True):
+    """Apply the same hard checks to preview, publication and generated drafts."""
+    if not raw and require_nonempty:
+        return [{'type': 'draft_empty', 'schedule_ids': [], 'detail': 'The draft is empty. Add or generate classes first.'}]
+    problems, timed = [], []
+    teacher_minutes, course_minutes = defaultdict(float), defaultdict(float)
+    modes, unavailable = defaultdict(set), defaultdict(list)
+    for load in loads:
+        if load['is_active']:
+            modes[assignment_key(load)].add(load['delivery_mode'])
+    for record in availability:
+        if record['status'] == 'unavailable' and record['time_slot_id'] in tables['time_slots']:
+            unavailable[record['instructor_id']].append(tables['time_slots'][record['time_slot_id']])
+
+    def issue(row, kind, text):
+        problems.append({'type': kind, 'schedule_ids': [str(row['id'])], 'detail': text})
+
+    for row in raw:
+        resources = {field: tables[table].get(row[field]) for field, table in RESOURCE_TABLES.items()}
+        if any(resource is None for resource in resources.values()):
+            issue(row, 'missing_resource', 'A required course, room, instructor, group or time slot is missing')
+            continue
+        room, group, slot = (resources[field] for field in ('room_id', 'group_id', 'time_slot_id'))
+        if not all(resource['is_active'] for resource in resources.values()) or slot['day_of_week'] > 6:
+            issue(row, 'inactive_resource', 'Course, room, instructor, group and time slot must be active; Sundays are not allowed')
+        message = room_rule_issue(room, rules.get(row['course_id']), modes[assignment_key(row)])
+        if message:
+            issue(row, 'room_rule_violation', message)
+        if room['capacity'] is None:
+            issue(row, 'unknown_room_capacity', 'Configure room capacity before scheduling')
+        if any(_slots_overlap(slot, block) for block in unavailable[row['instructor_id']]):
+            issue(row, 'instructor_unavailable', 'The instructor is unavailable in this time slot')
+        timed.append({**dict(row), 'room_resource_ids': room.get('resource_ids', {row['room_id']}),
+                      'day_of_week': slot['day_of_week'], 'start_time': slot['start_time'],
+                      'end_time': slot['end_time'], 'room_capacity': room['capacity'], 'student_count': group['student_count']})
+        teacher_minutes[row['instructor_id']] += _duration(slot)
+        course_minutes[(row['course_id'], row['group_id'])] += _duration(slot)
+    problems.extend(detect_schedule_conflicts(timed))
+    for row in timed:
+        instructor = tables['instructors'][row['instructor_id']]
+        limit = instructor['max_weekly_minutes'] or instructor['max_hours'] * 60
+        if teacher_minutes[row['instructor_id']] > limit:
+            issue(row, 'instructor_workload', 'The instructor workload limit has been exceeded')
+        if course_minutes[(row['course_id'], row['group_id'])] > tables['courses'][row['course_id']]['max_hours'] * 60:
+            issue(row, 'curriculum_workload', 'The course and group curriculum limit has been exceeded')
+    return sorted(problems, key=lambda issue: (issue['schedule_ids'], issue['type']))
+
+
+async def draft_conflicts(connection, raw=None, impact=None):
+    if raw is None:
+        raw = await connection.fetch('SELECT * FROM schedules')
+    tables = await draft_resources(connection)
+    rules = {row['course_id']: dict(row) for row in await connection.fetch('SELECT * FROM course_room_rules')}
+    loads = await connection.fetch('SELECT * FROM teaching_loads')
+    availability = await connection.fetch('SELECT * FROM instructor_availability')
+    if impact:
+        if impact.group:
+            group = tables['student_groups'].get(impact.group.group_id)
+            if group is None:
+                raise HTTPException(404, 'Student group not found')
+            group.update(impact.group.model_dump(exclude={'group_id'}, exclude_none=True))
+        for course_id, rule in impact.rules.items():
+            if rule is None:
+                rules.pop(course_id, None)
+            else:
+                rules[course_id] = rule.model_dump()
+    return check_draft(raw, tables, rules, loads, availability, require_nonempty=impact is None)
 
 
 async def validate_all(c, raw):
-    from main import _validate_manual_schedule
-    problems = []
-    for row in raw:
-        try:
-            await _validate_manual_schedule(c, ScheduleDraft(**{k: row[k] for k in ScheduleDraft.model_fields}), row['id'])
-        except HTTPException as error:
-            problems.append({'schedule_id': str(row['id']), 'detail': error.detail})
+    problems = await draft_conflicts(c, raw)
     if problems:
         raise HTTPException(409, detail={'message': 'Draft validation failed; nothing was published or replaced.', 'conflicts': problems})
+
+
+@router.post('/draft-impact')
+async def preview_draft_impact(payload: DraftImpact, _: Admin, connection: DbConnection):
+    await ensure_ready(connection)
+    if payload.group is None and not payload.rules:
+        return {'conflicts': [], 'classes': []}
+    raw = [dict(row) for row in await connection.fetch('SELECT * FROM schedules')]
+    scope = {str(row['id']) for row in raw if
+             (payload.group and row['group_id'] == payload.group.group_id) or row['course_id'] in payload.rules}
+    conflicts = [issue for issue in await draft_conflicts(connection, raw, payload)
+                 if scope.intersection(issue['schedule_ids'])]
+    affected = {identifier for issue in conflicts for identifier in issue['schedule_ids']}
+    return {'conflicts': conflicts, 'classes': [row for row in await all_draft(connection) if str(row['id']) in affected]}
 
 
 @router.get('/settings')
@@ -245,10 +379,25 @@ async def get_rules(_: Admin, connection: DbConnection):
 @router.put('/course-rules/{course_id}')
 async def put_rule(course_id: UUID, payload: RoomRule, _: Admin, connection: DbConnection):
     await ensure_ready(connection)
+    await write_rule(connection, course_id, payload)
+    return payload
+
+
+async def write_rule(connection, course_id, payload):
     if not await connection.fetchval('SELECT 1 FROM courses WHERE id=$1', course_id):
         raise HTTPException(404, 'Course not found')
+    if payload is None:
+        await connection.execute('DELETE FROM course_room_rules WHERE course_id=$1', course_id)
+        return
     await connection.execute('INSERT INTO course_room_rules(course_id,room_type,required_features) VALUES($1,$2,$3) ON CONFLICT(course_id) DO UPDATE SET room_type=EXCLUDED.room_type,required_features=EXCLUDED.required_features', course_id, payload.room_type, payload.required_features)
-    return payload
+
+
+@router.put('/course-rules')
+async def save_room_rules(changes: dict[UUID, RoomRule | None], _: Admin, connection: DbConnection):
+    await ensure_ready(connection)
+    for course_id, rule in changes.items():
+        await write_rule(connection, course_id, rule)
+    return {'saved_count': len(changes)}
 
 
 @router.get('/student-links')
@@ -327,8 +476,6 @@ async def publish(payload: PublishWrite, user: Admin, connection: DbConnection):
     await ensure_ready(connection)
     previous = await latest_publication(connection)
     raw = await connection.fetch('SELECT * FROM schedules')
-    if not raw:
-        raise HTTPException(409, 'The draft is empty. Add or generate classes first.')
     await validate_all(connection, raw)
     prefs, term = await settings(connection)
     rows = await all_draft(connection)
@@ -337,71 +484,104 @@ async def publish(payload: PublishWrite, user: Admin, connection: DbConnection):
     return {'version': version, 'published_count': len(rows)}
 
 
+def prepare_generation(payload, tables, rules, saved_loads, existing):
+    retained = [row for row in existing if row.get('is_locked', False) or not payload.replace_existing]
+    requirements = ([dict(row) for row in saved_loads if row['is_active']]
+                    if payload.assignments is None else [row.model_dump() for row in payload.assignments])
+    if not requirements:
+        raise HTTPException(422, 'Add at least one active teaching load or assignment before generation.')
+    if sum(item['sessions_per_week'] for item in requirements) > 2000 or len(tables['time_slots']) > 2000:
+        raise HTTPException(422, 'The generator supports at most 2000 requested classes and 2000 time slots per run.')
+
+    pending = {}
+    for item in requirements:
+        course = tables['courses'].get(item['course_id'])
+        if not course or not course['is_active']:
+            raise HTTPException(409, 'An assigned course is missing or inactive.')
+        rule = rules.get(item['course_id'])
+        mode = item.get('delivery_mode', 'lecture')
+        room_type = rule['room_type'] if rule else ('lecture' if mode == 'lecture' else 'practical')
+        features = tuple(sorted(rule['required_features'])) if rule else ()
+        key = (*assignment_key(item), item['session_minutes'], room_type, features)
+        if key in pending:
+            if payload.assignments is not None:
+                raise HTTPException(422, 'Duplicate assignments are not allowed.')
+            # Different source sections can share the same scheduling constraints.
+            pending[key]['sessions_per_week'] += item['sessions_per_week']
+        else:
+            pending[key] = {**item, 'required_room_type': room_type, 'required_features': features,
+                            'course_max_hours': course['max_hours']}
+
+    slots = tables['time_slots']
+    timed = [{**row, 'room_resource_ids': tables['rooms'][row['room_id']].get('resource_ids', {row['room_id']}),
+              **{field: slots[row['time_slot_id']][field]
+                        for field in ('day_of_week', 'start_time', 'end_time')}} for row in retained]
+    unmatched = []
+    if payload.replace_existing or payload.append_missing:
+        by_assignment = defaultdict(list)
+        for item in sorted(pending.values(), key=lambda item: item['session_minutes'] is None):
+            by_assignment[assignment_key(item)].append(item)
+        for row in timed:
+            room = tables['rooms'][row['room_id']]
+            for item in by_assignment[assignment_key(row)]:
+                if not item['sessions_per_week']:
+                    continue
+                if item['session_minutes'] is not None and _duration(row) != item['session_minutes']:
+                    continue
+                if room_rule_issue(room, {'room_type': item['required_room_type'],
+                                         'required_features': item['required_features']}, ()):
+                    continue
+                item['sessions_per_week'] -= 1
+                break
+            else:
+                if payload.replace_existing:
+                    unmatched.append({'type': 'locked_assignment_mismatch', 'schedule_ids': [str(row['id'])],
+                                      'detail': 'Locked class has no matching remaining assignment by group, instructor, duration and room rules.'})
+    return timed, [item for item in pending.values() if item['sessions_per_week']], unmatched
+
+
+async def generation_context(connection, payload):
+    tables = await draft_resources(connection)
+    availability = await connection.fetch('SELECT * FROM instructor_availability')
+    rules = {row['course_id']: dict(row) for row in await connection.fetch('SELECT * FROM course_room_rules')}
+    loads = await connection.fetch('SELECT * FROM teaching_loads')
+    existing = [dict(row) for row in await connection.fetch('SELECT * FROM schedules ORDER BY id')]
+    kept, pending, problems = prepare_generation(payload, tables, rules, loads, existing)
+    problems.extend(check_draft(kept, tables, rules, loads, availability, require_nonempty=False))
+    return tables, availability, kept, pending, problems
+
+
+@router.post('/generate/check')
+async def preflight_generation(payload: PlanningGenerationRequest, _: Admin, connection: DbConnection):
+    await ensure_ready(connection)
+    _, _, keep, pending, problems = await generation_context(connection, payload)
+    affected = {identifier for issue in problems for identifier in issue['schedule_ids']}
+    return {'conflicts': problems, 'classes': [row for row in await all_draft(connection) if str(row['id']) in affected],
+            'retained_count': len(keep), 'pending_count': sum(item['sessions_per_week'] for item in pending)}
+
+
 @router.post('/generate', status_code=201)
 async def generate(payload: PlanningGenerationRequest, user: Admin, connection: DbConnection):
     await ensure_ready(connection)
     async with connection.transaction():
-        # The shared request advisory lock already serializes cooperating writers.
-        tables = {}
-        for name in ['student_groups', 'instructors', 'rooms', 'time_slots', 'courses']:
-            tables[name] = {row['id']: dict(row) for row in await connection.fetch('SELECT * FROM ' + name)}
-        availability = await connection.fetch('SELECT * FROM instructor_availability')
-        rules = {row['course_id']: dict(row) for row in await connection.fetch('SELECT * FROM course_room_rules')}
-        existing = [dict(row) for row in await connection.fetch('SELECT * FROM schedules')]
-        keep = [row for row in existing if row['is_locked'] or not payload.replace_existing]
-        requirements = ([dict(row) for row in await connection.fetch('SELECT * FROM teaching_loads WHERE is_active')]
-                        if payload.assignments is None else [row.model_dump() for row in payload.assignments])
-        if not requirements:
-            raise HTTPException(422, 'Add at least one active teaching load or assignment before generation.')
-        if sum(item['sessions_per_week'] for item in requirements) > 2000 or len(tables['time_slots']) > 2000:
-            raise HTTPException(422, 'This basic generator supports at most 2000 requested classes and 2000 time slots per run.')
-        slots = tables['time_slots']
-        retained = [{**row, 'day_of_week': slots[row['time_slot_id']]['day_of_week'],
-                     'start_time': slots[row['time_slot_id']]['start_time'], 'end_time': slots[row['time_slot_id']]['end_time']} for row in keep]
-        pending, consumed, identities = [], set(), set()
-        for item in requirements:
-            course = tables['courses'].get(item['course_id'])
-            if not course or not course['is_active']:
-                raise HTTPException(409, 'An assigned course is missing or inactive.')
-            rule = rules.get(item['course_id'])
-            mode = item.get('delivery_mode', 'lecture')
-            item['required_room_type'] = rule['room_type'] if rule else ('lecture' if mode == 'lecture' else 'practical')
-            item['required_features'] = rule['required_features'] if rule else []
-            item['course_max_hours'] = course['max_hours']
-            identity = tuple(item.get(k) for k in ['course_id', 'group_id', 'instructor_id', 'session_minutes']) + (mode,)
-            if identity in identities:
-                raise HTTPException(422, 'Duplicate assignments are not allowed.')
-            identities.add(identity)
-            if payload.replace_existing or payload.append_missing:
-                count = 0
-                for row in keep:
-                    if row['id'] in consumed or not all(row[k] == item[k] for k in ['course_id', 'group_id', 'instructor_id']):
-                        continue
-                    slot, room = slots[row['time_slot_id']], tables['rooms'][row['room_id']]
-                    minutes = (slot['end_time'].hour*60+slot['end_time'].minute)-(slot['start_time'].hour*60+slot['start_time'].minute)
-                    if item.get('session_minutes') is not None and minutes != item['session_minutes']:
-                        continue
-                    if room['room_type'] == item['required_room_type'] and set(item['required_features']).issubset(room['features']):
-                        count += 1
-                        consumed.add(row['id'])
-                if payload.replace_existing and count > item['sessions_per_week']:
-                    raise HTTPException(409, 'Locked classes exceed the requested count. Unlock them first.')
-                item['sessions_per_week'] = max(0, item['sessions_per_week'] - count)
-            if item['sessions_per_week']:
-                pending.append(item)
-        if payload.replace_existing and len(consumed) != len(keep):
-            raise HTTPException(409, 'A locked class no longer matches the teaching requirements. Unlock or update the requirement first.')
+        tables, availability, keep, pending, problems = await generation_context(connection, payload)
+        if problems:
+            raise HTTPException(409, detail={'code': 'retained_classes_block_generation',
+                'message': 'Retained classes block generation. Review the affected classes before retrying.',
+                'conflicts': problems})
         prefs, term = await settings(connection)
         try:
             generated = await run_in_threadpool(generate_schedule_matrix,
                 tables['student_groups'].values(), pending, tables['instructors'].values(),
-                tables['rooms'].values(), slots.values(), retained, availability,
+                tables['rooms'].values(), tables['time_slots'].values(), keep, availability,
                 {**prefs.model_dump(mode='json'), '_max_seconds': 10}) if pending else []
+        except SchedulingTimeout as error:
+            raise HTTPException(503, detail=jsonable_encoder({'code': 'generation_timeout',
+                'message': 'Generation reached its 10 second time limit before finding or ruling out a schedule.',
+                'unscheduled': error.unscheduled})) from None
         except SchedulingError as error:
-            if any(item.get('reason', '').startswith('Generation time limit') for item in error.unscheduled):
-                raise HTTPException(503, detail=jsonable_encoder({'message': 'Generation exceeded the 10 second limit; the previous draft is unchanged.',
-                                                                 'unscheduled': error.unscheduled})) from None
-            raise HTTPException(422, detail=jsonable_encoder({'message': 'Infeasible schedule: no complete placement satisfies the hard rules.', 'unscheduled': error.unscheduled})) from None
+            raise HTTPException(422, detail=jsonable_encoder({'code': 'generation_infeasible',
+                'message': 'No complete placement satisfies the current hard rules.', 'unscheduled': error.unscheduled})) from None
         if payload.replace_existing:
             await connection.execute('DELETE FROM schedules WHERE NOT is_locked')
         for row in generated:

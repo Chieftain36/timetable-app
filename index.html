@@ -832,6 +832,45 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
 #app-view .s7-view [data-source-tab][aria-pressed="true"]{background:var(--violet-soft);color:var(--violet);border-color:var(--violet);font-weight:750}
 #app-view .s7-view .s7-heading .eyebrow{color:#c5b2f4}
 </style>
+<style>
+.catalog-search{margin:0 1.2rem 1rem;max-width:25rem}
+.catalog-search-status{margin:0 1.2rem 1rem;color:var(--muted)}
+#app-view .catalog-select-field{min-width:0}
+#app-view .catalog-select-search{margin:.35rem 0 0;font-size:.85rem;min-width:0;width:100%;border:1px solid var(--border);border-radius:8px;padding:.4rem .55rem;background:var(--input)}
+.s7-filter-panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.85rem;margin-bottom:1rem;align-items:start}
+@media(min-width:1150px){.s7-filter-panel{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1.25fr)}}
+.s7-filter-panel .planning-field{margin:0}
+.s7-workload-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem 1rem;margin:0 0 12px}
+.s7-workload-title h3{margin:0;font-size:1.05rem}
+.s7-workload-title p{margin:0;color:var(--muted);font-size:.85rem}
+.s7-workload-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:14px 0}
+.s7-workload-controls .s7-helper{flex:1 1 20rem;margin:0}
+.s7-workload-summary input[type="search"]{width:min(100%,14rem)}
+@media(max-width:600px){.s7-workload-summary label{flex-wrap:wrap;width:100%}}
+.s7-filter-panel .planning-actions{grid-column:1/-1;justify-content:flex-end;margin:0}
+.s7-selection-name{flex:1 1 15rem;min-width:0;margin:0;color:var(--muted);overflow-wrap:anywhere}
+#app-view .sprint6-heading:has([data-request-filter]){padding:16px 22px;margin-bottom:18px}
+.sprint6-heading [data-request-filter]{margin-bottom:0}
+.sprint6-heading #sprint6-status:empty{display:none}
+.s7-unavailable{background:var(--surface2);color:var(--muted);border:1px dashed var(--border)}
+.overview-demo-label{display:inline-block;margin-left:.35rem;border-radius:99px;padding:.18rem .55rem;background:var(--yellow-soft);color:var(--yellow);font-size:.72rem}
+[data-restore-status]:not(:empty){margin:0;white-space:pre-line}
+[data-restore-status].error{color:var(--red)}
+[data-request-priority="open"]{border-inline-start:3px solid var(--violet)}
+.sprint6-item[hidden]{display:none}
+.campus-register [data-instructor-status]{margin:0}
+@media(max-width:850px){
+ #app-view :is(.campus-register,.planning-table-wrap,.slot-table-scroll,[data-source-results]) table{display:block;min-width:0;width:100%}
+ #app-view :is(.campus-register,.planning-table-wrap,.slot-table-scroll,[data-source-results]) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #app-view :is(.campus-register,.planning-table-wrap,.slot-table-scroll,[data-source-results]) tbody{display:block}
+ #app-view :is(.campus-register,.planning-table-wrap,.slot-table-scroll,[data-source-results]) tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .85rem;padding:.7rem;border-bottom:1px solid var(--line)}
+ #app-view .campus-register tbody tr[hidden]{display:none}
+ #app-view :is(.campus-register,.planning-table-wrap,.slot-table-scroll,[data-source-results]) tbody :is(td,th){display:block;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:.2rem .35rem}
+ #app-view :is(.campus-register,.planning-table-wrap,.slot-table-scroll,[data-source-results]) td:has(:is(.slot-row-actions,.planning-actions)){width:100%}
+ #app-view td[data-col]::before{content:attr(data-col);display:block;text-transform:capitalize;color:var(--muted);font-size:.72rem}
+ #app-view :is(.slot-row-actions,.planning-actions){flex-wrap:wrap;justify-content:flex-start}
+}
+</style>
 </head>
   <body class="min-h-screen bg-slate-100 text-slate-900">
     <main id="login-view" class="grid min-h-screen place-items-center p-4">
@@ -883,7 +922,7 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
   <div class="main">
     <header class="topbar"><div class="top-left">
       <button type="button" class="top-btn mobile-menu mobile-brand-toggle" id="mobile-menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="app-sidebar" title="Open navigation"><svg class="logo-svg" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#6D3BF5"/><rect x="9" y="11" width="24" height="22" rx="6" fill="white"/><rect x="13" y="17" width="6" height="5" rx="1.5" fill="#6D3BF5"/><rect x="22" y="17" width="6" height="5" rx="1.5" fill="#DDD1FF"/><rect x="13" y="25" width="6" height="4" rx="1.5" fill="#DDD1FF"/><rect x="22" y="25" width="6" height="4" rx="1.5" fill="#30A46C"/><path d="M15 8v6M27 8v6" stroke="white" stroke-width="2.8" stroke-linecap="round"/></svg></button>
-      <div class="breadcrumbs"><span class="rootcrumb">Workspace</span><span class="sep sep-first">/</span><span id="breadcrumb-group">Scheduling</span><span class="sep">/</span><strong id="breadcrumb-page">Weekly timetable</strong></div>
+      <div class="breadcrumbs"><span class="rootcrumb">Workspace</span><span class="sep sep-first">/</span><span id="breadcrumb-group">Scheduling</span><span class="sep" id="breadcrumb-group-divider">/</span><strong id="breadcrumb-page">Weekly timetable</strong></div>
     </div><div class="top-right">
       <div class="header-clock" id="header-clock" aria-label="Local time"></div>
       <button type="button" class="top-btn" id="notification-toggle" aria-haspopup="dialog" aria-expanded="false" aria-label="Notifications" title="Notifications" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="notification-count">0</span></button>
@@ -976,7 +1015,11 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
       function stage2aSyncPage() {
         const [title,description,group] = stage2aPages[activeView] || ['Workspace','Connected application','Workspace'];
         document.getElementById('breadcrumb-page').textContent = title;
-        document.getElementById('breadcrumb-group').textContent = group;
+        const breadcrumbGroup=document.getElementById('breadcrumb-group');
+        breadcrumbGroup.textContent = group;
+        breadcrumbGroup.hidden = group === 'Workspace';
+        const groupDivider=document.getElementById('breadcrumb-group-divider');
+        if(groupDivider)groupDivider.hidden=breadcrumbGroup.hidden;
         document.getElementById('shell-page-title').textContent = title;
         document.getElementById('shell-page-description').textContent = activeView === 'timetable' ? 'Review draft or official recurring weekly sessions by weekday, time, group, instructor and room.' : description;
         const buttons = document.getElementById('shell-page-actions');
@@ -1268,7 +1311,7 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
             { name: 'department', label: 'Department', type: 'text', required: true },
             { name: 'title', label: 'Title', type: 'text' },
           ],
-          columns: ['full_name', 'email', 'department', 'title', 'user_id'],
+          columns: ['full_name', 'email', 'department', 'title', 'is_active'],
         },
         slots: {
           title: 'Weekly time slots', endpoint: '/time-slots',
@@ -1519,21 +1562,6 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
           finally { delete form.dataset.busy; button.disabled = false; }
         });
       }
-      function renderInstructorActions() {
-        const fields = requestFields('/instructors/{instructor_id}', 'patch');
-        const content = document.getElementById('content');
-        if (!fields.is_active || !fields.confirm_deactivation) {
-          content.insertAdjacentHTML('beforeend', unsupported('Deactivation is not supported by this server.')); return;
-        }
-        const section = document.createElement('section'); section.className = 'mt-5 space-y-3';
-        for (const instructor of cachedData.instructors || []) {
-          const form = document.createElement('form');
-          form.className = 'flex items-center justify-between gap-3 rounded-lg bg-white p-3';
-          form.innerHTML = `<span>${escapeHtml(instructor.email)}</span><button class="rounded ${instructor.is_active === false ? 'bg-indigo-600' : 'bg-red-600'} px-3 py-2 text-white disabled:opacity-50" ${typeof instructor.is_active !== 'boolean' ? 'disabled' : ''}>${instructor.is_active === false ? 'Activate' : 'Deactivate'}</button>`;
-          bindInstructorDeactivation(form, instructor.id, instructor.is_active === false); section.append(form);
-        }
-        content.append(section);
-      }
       function requireActiveAssignment(group, instructor, course) {
         if (!course || course.is_active !== true) throw new Error('Cannot assign workload: the course is inactive or its status is unknown.');
         if (!group || group.is_active !== true) throw new Error('Cannot assign workload: the group is inactive or its status is unknown.');
@@ -1577,6 +1605,11 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
         const slots = data.slots.filter(slot => slot.day_of_week >= 1 && slot.day_of_week <= 6 && slot.is_active !== false);
         if (!slots.length) { container.innerHTML = unsupported('No available slots. Contact your administrator.'); return {hasChanges: () => false, isSaving: () => false}; }
         const limit = Math.min(data.max_unavailable_slots, slots.length - 1);
+        const scheduled=new Set((data.scheduled_slot_ids||[]).map(String));
+        const deadline=data.availability_deadline?new Date(data.availability_deadline):null;
+        const expired=()=>deadline&&Date.now()>=deadline.getTime();
+        const requirements=Object.entries(data.required_durations||{});
+        const duration=slot=>(clockSeconds(slot.end_time)-clockSeconds(slot.start_time))/60;
         slots.forEach(slot => validateSlot(slot, slots));
         const states = new Map(slots.map(slot => [String(slot.id), 'available']));
         for (const entry of data.entries) {
@@ -1593,38 +1626,52 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
         container.querySelector('h2').insertAdjacentHTML('afterend','<div class="availability-legend" aria-label="Availability legend"><span><b aria-hidden="true"></b>Available · can be scheduled</span><span class="legend-blocked"><b aria-hidden="true"></b>Unavailable · cannot be scheduled</span><span class="legend-preferred"><b aria-hidden="true"></b>Preferred · used when possible</span></div>');
         const feedback=document.createElement('p');feedback.className='availability-feedback';feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');
         const saveBar=document.createElement('div');saveBar.className='availability-save-bar';submit.before(saveBar);saveBar.append(submit);submit.className='btn primary';
+        const rules=document.createElement('p');rules.className='planning-helper';
+        rules.textContent=[
+          deadline?'Editing closes '+deadline.toLocaleString()+'.':'',
+          requirements.length?'Keep available: '+requirements.map(([minutes,count])=>count+' × '+minutes+' min').join(', ')+'.':'',
+          scheduled.size?'Assigned classes cannot be marked unavailable.':''
+        ].filter(Boolean).join(' ');
+        container.querySelector('[data-count]').before(rules);
         const saveHint=document.createElement('p');saveBar.append(saveHint);saveBar.after(feedback);
         const count = () => [...states.values()].filter(value => value === 'unavailable').length;
         const minutes = () => slots.reduce((sum, slot) => sum + (states.get(String(slot.id)) === 'unavailable' ? 0 : (clockSeconds(slot.end_time) - clockSeconds(slot.start_time)) / 60), 0);
+        const enoughByDuration=()=>requirements.every(([length,count])=>
+          slots.filter(slot=>duration(slot)===Number(length)&&states.get(String(slot.id))!=='unavailable').length>=count);
         const paint = () => {
           for (const button of buttons) {
             const value = states.get(button.dataset.slotId);
-            button.textContent = labels[value]; button.className = `w-full rounded p-3 focus:ring-2 ${colors[value]}`;
+            const assigned=scheduled.has(button.dataset.slotId);
+            button.textContent = labels[value]+(assigned?' · assigned':''); button.className = `w-full rounded p-3 focus:ring-2 ${colors[value]}`;
             button.dataset.availabilityState=value;
             const slot = slots.find(slot => String(slot.id) === button.dataset.slotId);
             button.setAttribute('aria-label', `${DAYS[slot.day_of_week]} ${slot.start_time}–${slot.end_time}: ${labels[value]}`);
-            button.disabled = saving;
+            button.disabled = saving||!!expired();
           }
-          container.querySelector('[data-count]').textContent = `Unavailable: ${count()} of ${limit}. Available minutes: ${minutes()}, minimum: ${data.min_available_minutes}. ${dirty ? 'There are unsaved changes.' : ''}`;
-          submit.disabled = saving || !dirty || count() > limit || minutes() < data.min_available_minutes;
+          container.querySelector('[data-count]').textContent = `Unavailable: ${count()} of ${limit}. Available minutes: ${minutes()}, minimum: ${data.min_available_minutes}. ${expired()?'The editing deadline has passed. ':''}${dirty ? 'There are unsaved changes.' : ''}`;
+          submit.disabled = saving || !!expired() || !dirty || count() > limit || minutes() < data.min_available_minutes || !enoughByDuration();
           submit.textContent=saving?'Saving…':'Save';saveHint.textContent=saving?'Please wait until saving finishes.':dirty?'Unsaved changes · save before leaving this page.':'No unsaved changes.';
         };
         buttons.forEach(button => button.addEventListener('click', () => {
-          if (saving) return;
+          if (saving||expired()) {paint();return;}
           try {
             const previous = states.get(button.dataset.slotId);
-            const next = nextAvailability(previous, count(), limit);
+            const next = previous==='available'&&scheduled.has(button.dataset.slotId)?'preferred':nextAvailability(previous, count(), limit);
             states.set(button.dataset.slotId, next);
             if (next === 'unavailable' && minutes() < data.min_available_minutes) {
               states.set(button.dataset.slotId, previous);
               throw new Error('Available time cannot be less than the required workload.');
+            }
+            if(next==='unavailable'&&!enoughByDuration()){
+              states.set(button.dataset.slotId,previous);
+              throw new Error('Keep enough available slots of each required duration.');
             }
             dirty = true; feedback.textContent='';paint();
           }
           catch (error) { feedback.className='availability-feedback error';feedback.textContent=error.message;showToast(error.message); }
         }));
         submit.addEventListener('click', async () => {
-          if (saving || !dirty || count() > limit || minutes() < data.min_available_minutes) return;
+          if (saving || expired() || !dirty || count() > limit || minutes() < data.min_available_minutes || !enoughByDuration()) {paint();return;}
           saving = true; paint();
           try {
             await save({entries:[...states].map(([time_slot_id,status]) => ({time_slot_id,status}))});
@@ -1707,14 +1754,7 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
         const notificationButton = document.getElementById('notification-toggle');
         notificationButton.hidden = !(['student','instructor'].includes(role) && supportsRoute('/planning/notifications','get'));
         notificationButton.onclick = () => toggleNotificationPanel(notificationButton);
-        const notificationSession = tokenFromStorage();
-        const count = document.getElementById('notification-count'); count.textContent='0'; count.hidden = false;
-        if (!notificationButton.hidden) api('/planning/notifications').then(rows => {
-          if(notificationSession!==tokenFromStorage())return;
-          const unread=rows.filter(row=>!row.read_at).length;
-          count.textContent=unread;count.hidden=false;
-          notificationButton.setAttribute('aria-label', 'Notifications'+(unread?' · '+unread+' unread':''));
-        }).catch(()=>{});
+        refreshNotificationCount();
         nav.innerHTML = html;
         nav.scrollTop = previousScroll;
         stage2aSyncPage();
@@ -1728,10 +1768,11 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
 
       function renderEntityTable(config, rows) {
         const users = config.endpoint === '/users';
-        const catalog = ['/courses','/rooms','/student-groups'].includes(config.endpoint);
+        const instructor = config.endpoint === '/instructors';
+        const catalog = instructor || ['/courses','/rooms','/student-groups'].includes(config.endpoint);
         const headers = config.columns.map(column => `<th class="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">${escapeHtml(column.replaceAll('_', ' '))}</th>`).join('') + (users || catalog ? '<th class="px-4 py-3 text-left text-xs text-slate-500">ACTIONS</th>' : '');
-        const body = rows.length ? rows.map(row => `<tr class="border-t border-slate-100">${config.columns.map(column => `<td class="max-w-xs break-words px-4 py-3 text-sm text-slate-700">${escapeHtml(formatValue(row[column], column))}</td>`).join('')}${users ? `<td class="px-4 py-3"><div class="slot-row-actions"><button type="button" class="edit-action" data-edit-user="${escapeHtml(row.id)}" aria-label="Edit ${escapeHtml(row.email)}">Edit</button>${row.role === 'admin' ? '' : `<button type="button" class="delete-action" data-delete-user="${escapeHtml(row.id)}" aria-label="Delete ${escapeHtml(row.email)}">Delete</button>`}</div></td>` : catalog ? `<td class="px-4 py-3"><div class="slot-row-actions"><button type="button" class="edit-action" data-edit-record="${escapeHtml(row.id)}">Edit</button><button type="button" class="delete-action" data-delete-record="${escapeHtml(row.id)}">Delete</button></div></td>` : ''}</tr>`).join('') : `<tr><td colspan="${config.columns.length + (users || catalog ? 1 : 0)}" class="px-4 py-8 text-center text-sm text-slate-500"><div class="campus-catalog-empty"><strong>No records yet.</strong><p>Add your first record using the form above. It will appear here after a successful save.</p></div></td></tr>`;
-        return `<section class="campus-register"><div class="campus-register-heading"><h3>Saved ${escapeHtml(config.title.toLowerCase())}</h3><span>${rows.length} ${rows.length === 1 ? 'record' : 'records'}</span></div><div class="overflow-x-auto rounded-xl bg-white shadow-sm"><table class="min-w-full"><caption class="sr-only">${escapeHtml(config.title)} records</caption><thead class="bg-slate-50"><tr>${headers}</tr></thead><tbody>${body}</tbody></table></div></section>`;
+        const body = rows.length ? rows.map(row => `<tr class="border-t border-slate-100">${config.columns.map(column => `<td data-col="${escapeHtml(column.replaceAll('_',' '))}" class="max-w-xs break-words px-4 py-3 text-sm text-slate-700">${escapeHtml(formatValue(row[column], column))}</td>`).join('')}${users ? `<td class="px-4 py-3"><div class="slot-row-actions"><button type="button" class="edit-action" data-edit-user="${escapeHtml(row.id)}" aria-label="Edit ${escapeHtml(row.email)}">Edit</button>${row.role === 'admin' ? '' : `<button type="button" class="delete-action" data-delete-user="${escapeHtml(row.id)}" aria-label="Delete ${escapeHtml(row.email)}">Delete</button>`}</div></td>` : catalog ? `<td class="px-4 py-3"><div class="slot-row-actions"><button type="button" class="edit-action" data-edit-record="${escapeHtml(row.id)}">Edit</button>${instructor?`<form data-instructor-status="${escapeHtml(row.id)}"><button type="submit" class="edit-action" ${typeof row.is_active==='boolean'?'':'disabled'}>${row.is_active===false?'Activate':'Deactivate'}</button></form>`:`<button type="button" class="delete-action" data-delete-record="${escapeHtml(row.id)}">Delete</button>`}</div></td>` : ''}</tr>`).join('') : `<tr><td colspan="${config.columns.length + (users || catalog ? 1 : 0)}" class="px-4 py-8 text-center text-sm text-slate-500"><div class="campus-catalog-empty"><strong>No records yet.</strong><p>Add your first record using the form above. It will appear here after a successful save.</p></div></td></tr>`;
+        return `<section class="campus-register"><div class="campus-register-heading"><h3>Saved ${escapeHtml(config.title.toLowerCase())}</h3><span>${rows.length} ${rows.length === 1 ? 'record' : 'records'}</span></div>${rows.length?'<label class="planning-field catalog-search">Find records<input type="search" data-catalog-search placeholder="Search by name, code or building"></label><p data-catalog-search-status role="status" class="catalog-search-status" hidden></p>':''}<div class="overflow-x-auto rounded-xl bg-white shadow-sm"><table class="min-w-full"><caption class="sr-only">${escapeHtml(config.title)} records</caption><thead class="bg-slate-50"><tr>${headers}</tr></thead><tbody>${body}</tbody></table></div></section>`;
       }
 
       function fieldMarkup(field) {
@@ -1740,14 +1781,14 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
         if (field.type === 'instructor-user') {
           const linked = new Set((cachedData.instructors || []).map(row => row.user_id));
           const users = (cachedData.users || []).filter(user => user.role === 'instructor' && !linked.has(user.id));
-          return `<label class="block text-sm font-medium">Instructor account<select name="user_id" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"><option value="">${users.length ? 'Select an instructor by email' : 'No unlinked instructor accounts'}</option>${users.map(user => `<option value="${escapeHtml(user.id)}">${escapeHtml(user.email)}</option>`).join('')}</select><span class="mt-1 block text-xs text-slate-500">${users.length ? 'The correct user ID is selected automatically.' : 'Create a user with role instructor in Users first. Accounts with an existing profile are excluded.'}</span></label>`;
+          return `<label class="block text-sm font-medium">Instructor account<select name="user_id" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"><option value="">${users.length ? 'Select an instructor by email' : 'No unlinked instructor accounts'}</option>${users.map(user => `<option value="${escapeHtml(user.id)}">${escapeHtml(user.email)}</option>`).join('')}</select><span class="mt-1 block text-xs text-slate-500">${users.length ? 'Choose the account for this profile.' : 'Create a user with role instructor in Users first. Accounts with an existing profile are excluded.'}</span></label>`;
         }
         const min = field.min !== undefined ? `min="${field.min}"` : '';
         const max = field.max !== undefined ? `max="${field.max}"` : '';
         if (field.type === 'checkbox') return `<label class="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium"><input name="${field.name}" type="checkbox" ${field.checked ? 'checked' : ''} /> ${field.label}</label>`;
         if (field.type === 'select') {
           const options = field.options.map(value => `<option value="${value}">${field.name === 'day_of_week' ? DAYS[value] : value}</option>`).join('');
-          return `<label class="block text-sm font-medium">${field.label}<select name="${field.name}" ${required} class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">${options}</select></label>`;
+          return `<label class="block text-sm font-medium">${field.label}<select name="${field.name}" ${required} class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">${required?'<option value="">Choose an option</option>':''}${options}</select></label>`;
         }
         const textFields = ['name', 'code', 'department', 'title', 'building', 'description'];
         const kind = field.validation || (field.name === 'academic_year' ? 'year' : field.type === 'number' ? 'integer' : field.type === 'time' ? 'time' : textFields.includes(field.name) ? 'text' : '');
@@ -1903,16 +1944,19 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
       function openCatalogDialog(key,config,id,deleting) {
         if(tokenPayload?.role!=='admin'||document.getElementById('catalog-dialog'))return;
         const row=(cachedData[key]||[]).find(item=>item.id===id);if(!row)return;
-        const label={courses:'course',rooms:'room',groups:'student group'}[key];
+        const label={courses:'course',rooms:'room',groups:'student group',instructors:'instructor profile'}[key];
         const importedRoom=key==='rooms'&&row.is_imported;
-        const editFields=importedRoom?config.fields.filter(field=>!['name','building'].includes(field.name)):config.fields;
-        const roomIdentity=importedRoom?'<p class="dialog-description">'+escapeHtml(row.name)+' · '+escapeHtml(row.building)+' (PDF)</p>':'';
+        const editFields=key==='instructors'?[...config.fields.filter(field=>field.name!=='user_id'),
+          {name:'is_active',label:'Active for scheduling',type:'checkbox'},
+          {name:'max_weekly_minutes',label:'Weekly limit, minutes',type:'number',min:1,max:10080,required:true}
+        ]:importedRoom?config.fields.filter(field=>!['name','building'].includes(field.name)):config.fields;
+        const roomIdentity=key==='instructors'?'<p class="dialog-description">'+escapeHtml(row.email)+'</p>':importedRoom?'<p class="dialog-description">'+escapeHtml(row.name)+' · '+escapeHtml(row.building)+' (PDF)</p>':'';
         const dialog=document.createElement('dialog');dialog.id='catalog-dialog';dialog.className='slot-dialog';dialog.setAttribute('aria-labelledby','catalog-title');
         dialog.innerHTML=`<form><span class="eyebrow">MANAGE YOUR CAMPUS</span><h2 id="catalog-title">${deleting?'Delete':'Edit'} ${label}${deleting?'?':''}</h2><p class="dialog-description">${deleting?`Delete ${escapeHtml(row.code||row.name)}? This cannot be undone. Records used by a schedule or teaching load cannot be deleted.`:'Update the details below and save your changes.'}</p>${deleting?'':`<div class="dialog-fields">${roomIdentity}${editFields.map(fieldMarkup).join('')}</div>`}<p data-catalog-error role="alert" class="slot-dialog-error" hidden></p><div class="dialog-actions"><button type="button" data-cancel class="secondary-action">Cancel</button><button type="submit" class="${deleting?'danger-action':'primary-action'}">${deleting?'Delete':'Save changes'}</button></div></form>`;
         document.body.append(dialog);
         const form=dialog.querySelector('form'),cancel=dialog.querySelector('[data-cancel]'),submit=form.querySelector('[type=submit]'),errorBox=dialog.querySelector('[data-catalog-error]');let busy=false;
         if(!deleting){
-          for(const field of editFields){const input=form.elements[field.name];if(field.type==='checkbox')input.checked=row[field.name]!==false;else input.value=row[field.name]??(field.name==='code'?row.name:'')??'';}
+          for(const field of editFields){const input=form.elements[field.name];if(field.type==='checkbox')input.checked=row[field.name]!==false;else input.value=row[field.name]??(field.name==='code'?row.name:field.name==='max_weekly_minutes'?row.max_hours*60:'')??'';}
           if(importedRoom){
             const type=form.elements.room_type, capacity=form.elements.capacity;
             type.insertAdjacentHTML('afterbegin','<option value="">Choose room type</option>');
@@ -1933,8 +1977,23 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
           try{
             const payload={};
             if(!deleting)for(const field of editFields){const input=form.elements[field.name];payload[field.name]=field.type==='features'?input.value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean):field.type==='checkbox'?input.checked:field.type==='number'?Number(input.value):input.value||null;}
-            if(!deleting&&key==='groups')validateGroup(payload,(await api(config.endpoint)).filter(item=>item.id!==id),groupYearSupported());
-            const result=await api(`${config.endpoint}/${encodeURIComponent(id)}`,deleting?{method:'DELETE'}:{method:'PATCH',body:JSON.stringify(payload)});
+            if(!deleting&&key==='groups'){
+              validateGroup(payload,(await api(config.endpoint)).filter(item=>item.id!==id),groupYearSupported());
+              if(payload.student_count!==row.student_count&&supportsRoute('/planning/draft-impact','post')){
+                const impact=await p45post('/planning/draft-impact',{group:{group_id:id,student_count:payload.student_count}});
+                if(impact.conflicts.length&&!confirm('Changing this group affects the draft:\n'+draftImpactText(impact)+'\n\nSave the group change?'))return;
+              }
+            }
+            if(key==='instructors'&&!payload.full_name)delete payload.full_name;
+            const endpoint=`${config.endpoint}/${encodeURIComponent(id)}`;
+            const send=()=>api(endpoint,deleting?{method:'DELETE'}:{method:'PATCH',body:JSON.stringify(payload)});
+            let result;
+            try{result=await send();}catch(error){
+              if(key!=='instructors'||payload.is_active!==false||!needsDeactivationConfirmation(error))throw error;
+              if(!await askDeactivation())return;
+              payload.confirm_deactivation=true;
+              result=await send();
+            }
             cachedData[key]=deleting?cachedData[key].filter(item=>item.id!==id):cachedData[key].map(item=>item.id===id?result:item);
             if(!deleting)cachedData.schedules=(cachedData.schedules||[]).map(item=>{
               if(key==='courses'&&item.course_id===id)return {...item,course_code:result.code,course_name:result.name};
@@ -1968,17 +2027,29 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
         `;
         if (key === 'slots') { renderBulkBuilder(); setupSlotActions(); return; }
         if (key === 'users') {setupUserActions();appendStudentLinks();}
-        if (['courses','rooms','groups'].includes(key)) {
+        if (['courses','rooms','groups','instructors'].includes(key)) {
           document.querySelectorAll('[data-edit-record]').forEach(button=>button.onclick=()=>openCatalogDialog(key,config,button.dataset.editRecord,false));
           document.querySelectorAll('[data-delete-record]').forEach(button=>button.onclick=()=>openCatalogDialog(key,config,button.dataset.deleteRecord,true));
         }
         if (key === 'rooms') setupRoomForm(document.getElementById('entity-form'));
         if (key === 'instructors') {
-          renderInstructorActions();
+          document.querySelectorAll('[data-instructor-status]').forEach(form=>{
+            const row=rows.find(item=>item.id===form.dataset.instructorStatus);
+            bindInstructorDeactivation(form,row.id,row.is_active===false);
+          });
           const form = document.getElementById('entity-form');
           form.querySelector('button').disabled = form.elements.user_id.options.length === 1;
         }
         if (key === 'groups' && !groupYearSupported()) document.getElementById('content').insertAdjacentHTML('beforeend', unsupported('This server supports unique group names but does not support academic years yet.'));
+        const search=document.querySelector('[data-catalog-search]');
+        if(search)search.oninput=()=>{
+          const query=search.value.trim().toLocaleLowerCase(),status=document.querySelector('[data-catalog-search-status]');
+          const entries=[...document.querySelectorAll('.campus-register tbody tr')];
+          for(const row of entries)row.hidden=!row.textContent.toLocaleLowerCase().includes(query);
+          const count=entries.filter(row=>!row.hidden).length;
+          status.hidden=!query;
+          status.textContent=count?`${count} matching records`:'No records match this search.';
+        };
         bindInputValidation(document.getElementById('entity-form'));
         document.getElementById('entity-form').addEventListener('submit', async event => {
           event.preventDefault();
@@ -2017,56 +2088,52 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
       }
 
       function renderLegacyGenerateView() {
-        document.getElementById('content').innerHTML = `
-          <div class="max-w-3xl"><h2 class="text-2xl font-bold">Generate automatic timetable</h2><p class="mt-1 text-sm text-slate-600">Enter one assignment per line: course UUID, group UUID, instructor UUID, sessions per week.</p>
-          <form id="generate-form" class="mt-6 space-y-4 rounded-xl bg-white p-5 shadow-sm">
-            <label class="block text-sm font-medium">Assignments<textarea name="assignments" rows="8" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm" placeholder="course-id,group-id,instructor-id,1"></textarea></label>
-            <label class="flex items-center gap-2 text-sm font-medium"><input name="replace_existing" type="checkbox" /> Replace all existing schedule entries</label>
-            <p class="text-sm text-slate-600">Generation saves classes immediately. This is not a preview. Replacing entries deletes the current schedule; no saved version or undo is available.</p>
-            <button class="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700">Generate automatic timetable</button>
-          </form>
-          <pre id="generation-result" class="mt-5 hidden overflow-x-auto rounded-xl bg-slate-900 p-4 text-sm text-slate-100"></pre></div>`;
-        document.getElementById('generate-form').addEventListener('submit', async event => {
-          event.preventDefault();
-          const form = event.currentTarget;
-          if (form.dataset.busy) return;
-          const session = tokenFromStorage();
-          const replaceExisting = form.replace_existing.checked;
-          const submit = form.querySelector('button');
-          form.dataset.busy = '1';
-          submit.disabled = true;
-          try {
-            const assignments = form.assignments.value.trim().split(/\n+/).map((line, index) => {
-              const values = line.split(',').map(value => value.trim());
-              if (values.length !== 4 || values.some(value => !value)) throw new Error(`Line ${index + 1} must contain four comma-separated values.`);
-              if (!/^[0-9]+$/.test(values[3]) || !Number.isSafeInteger(Number(values[3])) || Number(values[3]) < 1 || Number(values[3]) > 14) throw new Error(`Row ${index + 1}: class count must be a whole number from 1 to 14.`);
-              return { course_id: values[0], group_id: values[1], instructor_id: values[2], sessions_per_week: Number(values[3]) };
-            });
-            await refreshData(['groups', 'instructors', 'courses']);
-            for (const assignment of assignments) {
-              const group = cachedData.groups.find(row => row.id === assignment.group_id);
-              const instructor = cachedData.instructors.find(row => row.id === assignment.instructor_id);
-              const course = cachedData.courses.find(row => row.id === assignment.course_id);
-              if (!group || !instructor || !course) throw new Error('Course, group or instructor not found.');
-              if ([group, instructor, course].some(row => row.is_active === false)) throw new Error('Cannot assign a class to an inactive course, group or instructor.');
-              if (supportsRoute(SPRINT2_API.loads, 'post')) requireActiveAssignment(group, instructor, course);
-            }
-            if (replaceExisting) {
-              await refreshData(['schedules']);
-              if (!window.confirm(`Replace all ${cachedData.schedules.length} current schedule entries? Generation saves immediately and has no undo. Other administrators may have changed the schedule since this count was loaded.`)) return;
-            }
-            if (!session || session !== tokenFromStorage() || tokenPayload?.role !== 'admin') throw new Error('Your session has changed. Sign in again.');
-            const result = await api('/schedules/generate', { method: 'POST', body: JSON.stringify({ assignments, replace_existing: replaceExisting }) });
-            const output = document.getElementById('generation-result');
-            if (activeView === 'generate' && session === tokenFromStorage() && output) {
-              output.textContent = JSON.stringify(result, null, 2);
-              output.classList.remove('hidden');
-            }
-            showNotice(`${result.generated_count} schedule entries generated.`);
-            await refreshData(['slots', 'schedules']);
-          } catch (error) { showNotice(error.message, 'error'); }
-          finally { delete form.dataset.busy; submit.disabled = false; }
-        });
+        document.getElementById('content').innerHTML = unsupported('Timetable generation requires the current planning API. Update the server to use the assignment picker.');
+      }
+
+      const longSelects = new WeakMap();
+      function enhanceLongSelect(select) {
+        const options=[...select.options];
+        let state=longSelects.get(select);
+        if(options.length<12&&!state)return;
+        if(!state) {
+          const search=document.createElement('input');
+          search.type='search';search.className='catalog-select-search';search.placeholder='Filter options';
+          const label=select.parentElement;
+          search.setAttribute('aria-label','Filter '+(select.labels[0]?.firstChild?.textContent?.trim()||'options'));
+          if(label?.tagName==='LABEL'){
+            const field=document.createElement('div');field.className='catalog-select-field';
+            label.before(field);field.append(label,search);
+          }else select.after(search);
+          state={search};longSelects.set(select,state);
+          search.addEventListener('input',()=>{
+            const query=search.value.trim().toLocaleLowerCase();
+            for(const option of select.options)option.hidden=!!option.value&&!option.selected&&!option.textContent.toLocaleLowerCase().includes(query);
+          });
+        }
+        if(state.first===options[0]&&state.length===options.length)return;
+        state.first=options[0];state.length=options.length;
+        state.search.hidden=options.length<12||select.disabled;
+        state.search.value='';
+        for(const option of options)option.hidden=false;
+      }
+      const catalogSelectSelector='select[name="course_id"],select[name="group_id"],select[name="room_id"],select[name="instructor_id"],select[name="user_id"],select[data-plan-filter],select[data-s7-filter],select[data-s7-room],select[data-section-group]';
+      if(typeof MutationObserver!=='undefined')new MutationObserver(records=>{
+        for(const record of records)for(const node of record.addedNodes){
+          if(node.nodeType!==1)continue;
+          if(node.matches(catalogSelectSelector))enhanceLongSelect(node);
+          if(node.matches('option')&&node.parentElement?.matches(catalogSelectSelector))enhanceLongSelect(node.parentElement);
+          node.querySelectorAll(catalogSelectSelector).forEach(enhanceLongSelect);
+        }
+      }).observe(document.body,{childList:true,subtree:true});
+      function roomOptionLabel(room){
+        return [room.name,room.building,room.capacity==null?'Capacity not configured':room.capacity+' seats'].filter(Boolean).join(' · ');
+      }
+      function durationOptions(selected=''){
+        const durations=[...new Set((cachedData.slots||[]).filter(slot=>slot.is_active!==false&&slot.day_of_week<=6)
+          .map(slot=>(clockSeconds(slot.end_time)-clockSeconds(slot.start_time))/60))].filter(value=>Number.isInteger(value)&&value>0).sort((a,b)=>a-b);
+        return '<option value="">'+(selected&&!durations.includes(Number(selected))?'Saved duration unavailable · choose another':'Choose an available duration')+'</option>'+
+          durations.map(minutes=>p45option(minutes,minutes+' min',selected)).join('');
       }
 
       function roomNumbers(type, building) {
@@ -2075,8 +2142,8 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
       }
       function setupRoomForm(form, initial=null) {
         const type=form.elements.room_type,building=form.elements.building,name=form.elements.name,capacity=form.elements.capacity;
-        const setNumbers=()=>{const previous=name.value;name.innerHTML=roomNumbers(type.value,building.value).map(code=>`<option value="${code}">${code}</option>`).join('');if([...name.options].some(option=>option.value===previous))name.value=previous;};
-        const setType=()=>{const previous=building.value;const blocks=type.value==='lecture'?['A','B','C','D']:['D','E','F','G','H','I'];building.innerHTML=blocks.map(block=>`<option value="${block}">Block ${block}</option>`).join('');if(blocks.includes(previous))building.value=previous;capacity.min=type.value==='lecture'?'1':'5';capacity.max=type.value==='lecture'?'70':'25';capacity.value=capacity.max;capacity.dataset.validationMessage=`Capacity must be a whole number from ${capacity.min} to ${capacity.max}.`;capacity.setCustomValidity('');setNumbers();validateInput(capacity,POSITIVE_INTEGER_PATTERN);};
+        const setNumbers=()=>{const previous=name.value;name.innerHTML='<option value="">Choose a room number</option>'+(type.value&&building.value?roomNumbers(type.value,building.value):[]).map(code=>`<option value="${code}">${code}</option>`).join('');if([...name.options].some(option=>option.value===previous))name.value=previous;};
+        const setType=()=>{const previous=building.value;const blocks=type.value==='lecture'?['A','B','C','D']:['D','E','F','G','H','I'];building.innerHTML='<option value="">Choose a building</option>'+(type.value?blocks:[]).map(block=>`<option value="${block}">Block ${block}</option>`).join('');if(blocks.includes(previous))building.value=previous;capacity.min=type.value==='lecture'?'1':'5';capacity.max=type.value==='lecture'?'70':'25';capacity.dataset.validationMessage=`Capacity must be a whole number from ${capacity.min} to ${capacity.max}.`;capacity.setCustomValidity('');setNumbers();validateInput(capacity,POSITIVE_INTEGER_PATTERN);};
         type.addEventListener('change',setType);building.addEventListener('change',setNumbers);setType();
         if(initial){
           if(initial.room_type){type.value=initial.room_type;setType();building.value=initial.building;setNumbers();name.value=initial.name;}
@@ -2121,7 +2188,7 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
             select('course_id','Course',cachedData.courses,row=>`${row.code} — ${row.name}`)+
             select('group_id','Group',cachedData.groups,row=>`${row.code||row.name} · ${row.academic_year} · ${row.student_count} students`)+
             select('instructor_id','Instructor',cachedData.instructors,row=>row.full_name||row.email)+
-            select('room_id','Room',cachedData.rooms,row=>`${row.name} · ${row.room_type||row.building} · ${row.capacity==null?'Capacity not configured':row.capacity+' seats'}`)+
+            select('room_id','Room',cachedData.rooms,roomOptionLabel)+
             `<label>Day<select data-schedule-day required class="block w-full rounded border p-2"><option value="">Select day</option>${DAYS.slice(1,7).map((day,index)=>`<option value="${index+1}">${day}</option>`).join('')}</select></label>` + select('time_slot_id','Time',[],row=>row.id);
           setupScheduleDayPicker(form, cachedData.slots, existing?.time_slot_id);
           if(existing)for(const name of ['course_id','group_id','instructor_id','room_id','time_slot_id'])form.elements[name].value=existing[name];
@@ -2156,7 +2223,11 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
         return d;
       };
       const stage2aDate = day => {const d=stage2aWeekStart();d.setDate(d.getDate()+day);return d;};
-      const stage2aShownDays = () => stage2aCalendar.view==='day'?[stage2aCalendar.day]:[0,1,2,3,4,...(stage2aCalendar.sat?[5]:[]),...(stage2aCalendar.sun?[6]:[])];
+      const stage2aWeekDays = () => [0,1,2,3,4,...(stage2aCalendar.sat?[5]:[]),...(stage2aCalendar.sun?[6]:[])];
+      const stage2aShownDays = () => {
+        const days=stage2aWeekDays();
+        return stage2aCalendar.view==='day'?[days.includes(stage2aCalendar.day)?stage2aCalendar.day:days[0]]:days;
+      };
       const stage2aDateLabel = day => stage2aDate(day).toLocaleDateString('en-US',{month:'short',day:'numeric'});
       function stage2aCalendarControl(action,label,icon='') {
         return `<button type="button" class="btn sm" data-calendar-action="${action}">${icon?stage2aIcon(icon):''}${label}</button>`;
@@ -2166,8 +2237,8 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
         return `<div class="filter-pop" role="dialog" aria-label="Filter timetable"><h3>Filter sessions</h3><p class="muted">Filters match existing sessions loaded from the API.</p><form id="live-filter-form"><div class="form-group"><label for="live-filter-key">Filter by</label><select id="live-filter-key" class="field"><option value="group">Group</option><option value="instructor">Instructor</option><option value="course">Course</option><option value="room">Room</option></select></div><div class="form-group"><label for="live-filter-value">Filter value</label><input id="live-filter-value" class="field" autocomplete="off" maxlength="80" required placeholder="Enter a matching value"></div><div class="pop-actions"><button class="btn sm" type="button" data-calendar-action="close-filter">Cancel</button><button class="btn sm primary" type="submit">Add filter</button></div></form></div>`;
       }
       function stage2aLiveCalendar(slots,schedules) {
-        const cal=stage2aCalendar,days=activeView==='timetable'&&supportsRoute('/planning/timetable','get')&&cal.view==='week'?[0,1,2,3,4,5,...(cal.sun?[6]:[])]:stage2aShownDays();
-        const dateHeading=cal.view==='day'?stage2aDate(cal.day).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):`${stage2aDateLabel(0)} – ${stage2aDate(6).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`;
+        const cal=stage2aCalendar,days=stage2aShownDays();
+        const dateHeading=cal.view==='day'?stage2aDate(days[0]).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):`${stage2aDateLabel(0)} – ${stage2aDate(days.at(-1)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`;
         const fmt=(d)=>stage2aDate(d).toLocaleDateString('en-US',{month:'short',day:'numeric'});
         const columns=`grid-template-columns:88px repeat(${days.length},minmax(0,1fr));`;
         const headers=days.map(d=>`<div class="cal-day-head ${stage2aDate(d).toDateString()===new Date().toDateString()?'today':''}"><b>${DAYS[d+1].slice(0,3).toUpperCase()}</b><span>${fmt(d)}</span></div>`).join('');
@@ -2336,16 +2407,17 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
       async function renderConflicts() {
         const content=document.getElementById('content'),version=++conflictReadVersion,session=tokenFromStorage();
         const current=()=>version===conflictReadVersion&&activeView==='conflicts'&&session===tokenFromStorage()&&tokenPayload?.role==='admin';
-        content.innerHTML=campusLoadingMarkup('Checking room capacity and overlapping resources…');
+        content.innerHTML=campusLoadingMarkup('Checking the draft against publication rules…');
         try {
           const result=await api('/schedules/conflicts');if(!current())return;
+          const affectedClasses=result.classes||cachedData.schedules||[];
           const guidance={room_double_booking:['Room used twice','Move one class to a different time or an available room.'],instructor_double_booking:['Instructor overlap','Move one class to a time when this instructor is free.'],group_double_booking:['Student group overlap','Move one class so this group can attend both sessions.'],room_capacity_violation:['Room is too small','Choose a room with enough seats for the group.']};
           const cards=result.conflicts.map(conflict=>{
             const [title,next]=guidance[conflict.type]||[conflict.type.replaceAll('_',' '),'Review the affected classes and correct the reported constraint.'];
-            const classes=conflict.schedule_ids.map(id=>{const row=(cachedData.schedules||[]).find(r=>String(r.id)===String(id));return row?`${row.course_code||row.course_name} · ${row.group_name} · ${DAYS[row.day_of_week]} ${formatTime(row.start_time)}–${formatTime(row.end_time)} · Room ${row.room_name}`:'Class ID: '+id;});
+            const classes=conflict.schedule_ids.map(id=>{const row=affectedClasses.find(r=>String(r.id)===String(id));return row?`${row.course_code||row.course_name} · ${row.group_name} · ${DAYS[row.day_of_week]} ${formatTime(row.start_time)}–${formatTime(row.end_time)} · Room ${row.room_name}`:'Class ID: '+id;});
             return `<article class="campus-conflict"><h3>${escapeHtml(title)}</h3><p>${escapeHtml(conflict.detail)}</p><ul aria-label="Affected classes">${classes.map(label=>`<li>${escapeHtml(label)}</li>`).join('')}</ul><p class="campus-next-step"><strong>Next step:</strong> ${escapeHtml(next)}</p></article>`;
           }).join('');
-          content.innerHTML=`<section class="planning-banner"><div><span class="eyebrow">DRAFT HEALTH CHECK</span><h2>${cards?"Resolve conflicts before publishing":"Conflict check complete"}</h2><p>This check reads the working schedule for room capacity and overlapping rooms, instructors and groups. It does not publish or change classes.</p></div><div class="planning-banner-icon">${stage2aIcon('shield')}</div></section><div class="campus-conflict-summary"><span class="planning-badge">${result.conflicts.length} conflicts reported</span><button class="btn" id="conflict-refresh">Check again</button><button class="btn ${cards?'primary':''}" id="conflict-timetable">${cards?'Open draft to fix conflicts':'Review working draft'}</button>${!cards&&supportsRoute('/planning/publish','post')?'<button class="btn primary" id="conflict-publish">Continue to publication</button>':''}</div>${cards?'<div class="campus-conflict-list">'+cards+'</div>':'<section class="campus-conflict-empty" role="status"><h3>No timetable conflicts were found.</h3><p>No capacity or resource-overlap issues were reported by this check. Publication performs additional validation, including availability and workload.</p></section>'}`;
+          content.innerHTML=`<section class="planning-banner"><div><span class="eyebrow">DRAFT HEALTH CHECK</span><h2>${cards?"Resolve conflicts before publishing":"Conflict check complete"}</h2><p>This view applies the same rules used at publication.</p></div><div class="planning-banner-icon">${stage2aIcon('shield')}</div></section><div class="campus-conflict-summary"><span class="planning-badge">${result.conflicts.length} conflicts reported</span><button class="btn" id="conflict-refresh">Check again</button><button class="btn ${cards?'primary':''}" id="conflict-timetable">${cards?'Open draft to fix conflicts':'Review working draft'}</button>${!cards&&supportsRoute('/planning/publish','post')?'<button class="btn primary" id="conflict-publish">Continue to publication</button>':''}</div>${cards?'<div class="campus-conflict-list">'+cards+'</div>':'<section class="campus-conflict-empty" role="status"><h3>No timetable conflicts were found.</h3><p>The working draft passed all checks required for publication.</p></section>'}`;
           content.querySelector('#conflict-refresh').onclick=()=>renderConflicts();
           content.querySelector('#conflict-publish')?.addEventListener('click',()=>p45publish(message=>{planningSource='draft';stage2aNavigate('timetable');showNotice(message);}));
           content.querySelector('#conflict-timetable').onclick=()=>{planningSource='draft';stage2aNavigate('timetable');};
@@ -2480,13 +2552,13 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
           function showEvents(){
             const events=eventsForMonth().filter(event=>selectedDay===null||event.day===selectedDay);
             calendar.querySelector('#overview-date-status').innerHTML=events.length
-              ? '<h4>'+ (selectedDay===null?'Upcoming this month':'Events on day '+selectedDay)+'</h4>'+events.map(event=>`<div class="overview-event" data-tone="${event.tone}"><strong>${event.type} · ${event.title}</strong><small>${p45esc(event.course.course_code)} · ${new Date(month.getFullYear(),month.getMonth(),event.day).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small></div>`).join('')
+              ? '<h4>'+ (selectedDay===null?'Upcoming this month':'Events on day '+selectedDay)+'</h4>'+events.map(event=>`<div class="overview-event" data-tone="${event.tone}"><strong>Demo · ${event.type} · ${event.title}</strong><small>${p45esc(event.course.course_code)} · ${new Date(month.getFullYear(),month.getMonth(),event.day).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small></div>`).join('')
               : '<p>'+ (status.demo_assessments?'No demo events for this selection.':'Assessment events are not connected yet.')+'</p>';
           }
           function draw(){
             const offset=(month.getDay()+6)%7;
             const days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
-            calendar.innerHTML=`<h3>Assessments ${status.demo_assessments?'<small class="overview-demo-label">Demo</small>':''}</h3><div class="overview-month"><button class="btn sm" data-month="-1" aria-label="Previous month">‹</button><strong>${month.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</strong><button class="btn sm" data-month="1" aria-label="Next month">›</button></div><div class="overview-days">${['M','T','W','T','F','S','S'].map(d=>`<span>${d}</span>`).join('')}${'<span></span>'.repeat(offset)}${Array.from({length:days},(_,i)=>`<button type="button" data-overview-day="${i+1}" data-tone="${eventsForMonth().find(event=>event.day===i+1)?.tone||''}" ${month.getFullYear()===now.getFullYear()&&month.getMonth()===now.getMonth()&&i+1===now.getDate()?'aria-current="date"':''} aria-pressed="false">${i+1}</button>`).join('')}</div><div class="overview-legend"><span>Quiz</span><span>Midterm</span><span>Assignment</span></div><div id="overview-date-status" aria-live="polite"></div>`;
+            calendar.innerHTML=`<h3>Assessments ${status.demo_assessments?'<small class="overview-demo-label">Demo data</small>':''}</h3><div class="overview-month"><button class="btn sm" data-month="-1" aria-label="Previous month">‹</button><strong>${month.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</strong><button class="btn sm" data-month="1" aria-label="Next month">›</button></div><div class="overview-days">${['M','T','W','T','F','S','S'].map(d=>`<span>${d}</span>`).join('')}${'<span></span>'.repeat(offset)}${Array.from({length:days},(_,i)=>`<button type="button" data-overview-day="${i+1}" data-tone="${eventsForMonth().find(event=>event.day===i+1)?.tone||''}" ${month.getFullYear()===now.getFullYear()&&month.getMonth()===now.getMonth()&&i+1===now.getDate()?'aria-current="date"':''} aria-pressed="false">${i+1}</button>`).join('')}</div><div class="overview-legend"><span>Quiz</span><span>Midterm</span><span>Assignment</span></div><div id="overview-date-status" aria-live="polite"></div>`;
             calendar.querySelectorAll('[data-month]').forEach(button=>button.onclick=()=>{const direction=button.dataset.month;month.setMonth(month.getMonth()+Number(direction));selectedDay=null;draw();calendar.querySelector('[data-month="'+direction+'"]').focus();});
             calendar.querySelectorAll('[data-overview-day]').forEach(button=>button.onclick=()=>{calendar.querySelectorAll('[data-overview-day]').forEach(day=>day.setAttribute('aria-pressed',String(day===button)));selectedDay=Number(button.dataset.overviewDay);showEvents();});
             showEvents();
@@ -2609,8 +2681,6 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
         if (availabilityController?.hasChanges() && !window.confirm('Availability changes have not been saved. Sign out?')) return;
         logout();
       });
-/* Sprint 4–5: live draft/publication workflow. Uses the existing theme tokens. */
-/* Sprint 7 functional UI. Prepared separately for approved visual integration. */
 let s7Source = 'university';
 let s7Week = '';
 let s7Room = '';
@@ -2629,12 +2699,18 @@ const s7Minutes = value => {const total=Math.max(0,Number(value)||0);return `${M
 const s7Date = value => value ? new Date(value).toLocaleString() : 'Not recorded';
 const s7LocalDate = value => {const d=new Date(value);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 function s7Monday(value) {const d=value?new Date(value+'T12:00:00'):new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return s7LocalDate(d);}
-function s7Query(){const query=new URLSearchParams({source:s7Source});if(s7Week)query.set('week_start',s7Week);return query;}
+let s7AnalyticsFilters={group_id:'',course_id:'',instructor_id:''};
+function s7Query(view){
+  const query=new URLSearchParams({source:s7Source});
+  if(s7Week&&s7Source!=='university')query.set('week_start',s7Week);
+  if(view==='insights')for(const [field,value] of Object.entries(s7AnalyticsFilters))if(value)query.set(field,value);
+  return query;
+}
 function s7Toolbar(view){
-  return `<section class="s7-toolbar" aria-label="Reporting selection"><div class="s7-source" role="group" aria-label="Timetable source"><button class="btn" data-s7-source="university" aria-pressed="${s7Source==='university'}">University PDF</button><button class="btn" data-s7-source="draft" aria-pressed="${s7Source==='draft'}">Working draft</button><button class="btn" data-s7-source="published" aria-pressed="${s7Source==='published'}">Published</button></div><label class="s7-week-label">Week of <input type="date" data-s7-week ${s7Source==='university'?'disabled':''} value="${s7Esc(s7Week)}"></label><button class="btn" data-s7-this-week ${s7Source==='university'?'disabled':''}>This week</button><button class="btn" data-s7-refresh>${stage2aIcon('refresh')}Refresh</button><p class="s7-source-note">${s7Source==='university'?'Complete imported university schedule. Sections are not student cohorts. Group links and room capacities are not provided in the PDF.':s7Source==='draft'?'Working draft · changes are not official until publication.':'Official published timetable.'} ${s7Source==='university'?'Recurring weekly source; exact term dates are not provided.':s7Week?'Selected week only.':'All recurring weekly classes in the teaching period.'}</p></section>`;
+  return `<section class="s7-toolbar" aria-label="Reporting selection"><div class="s7-source" role="group" aria-label="Timetable source"><button class="btn" data-s7-source="university" aria-pressed="${s7Source==='university'}">Imported timetable</button><button class="btn" data-s7-source="draft" aria-pressed="${s7Source==='draft'}">Working draft</button><button class="btn" data-s7-source="published" aria-pressed="${s7Source==='published'}">Published</button></div><label class="s7-week-label">Week of <input type="date" data-s7-week ${s7Source==='university'?'disabled':''} value="${s7Esc(s7Week)}"></label><button class="btn" data-s7-this-week ${s7Source==='university'?'disabled':''}>This week</button><button class="btn" data-s7-refresh>${stage2aIcon('refresh')}Refresh</button><p class="s7-source-note">${s7Source==='university'&&view==='room-availability'?'Room bookings recorded in the imported university timetable.':s7Source==='university'&&view==='workload'?'Read-only timetable imported from the university PDF.':s7Source==='university'?'Complete imported university schedule. Sections are not student cohorts. Group links and room capacities are not provided in the PDF.':s7Source==='draft'?'Working draft · changes are not official until publication.':'Official published timetable.'} ${s7Source==='university'?'Recurring weekly source; exact term dates are not provided.':s7Week?'Selected week only.':'All recurring weekly classes in the teaching period.'}</p></section>`;
 }
 function s7Empty(title,description){return `<section class="s7-empty" role="status">${stage2aIcon('calendar')}<h3>${s7Esc(title)}</h3><p>${s7Esc(description)}</p></section>`;}
-function s7Header(view){const labels={insights:['Timetable insights','Counts and teaching activity from your selected timetable.'],workload:['Instructor workload','Scheduled classes and teaching time, with zero-load instructors included.'],'room-availability':['Room availability','Find occupied and free university time slots.'],history:['Change history','A recorded account of timetable changes, including who changed them and when.']};const [title,description]=labels[view]||labels.insights;return `<header class="s7-heading"><div><span class="eyebrow">ACADEMIC WORKSPACE</span><h2>${title}</h2><p>${description}</p></div></header>`;}
+function s7Header(view){const labels={insights:['Timetable insights','Counts and teaching activity from your selected timetable.'],workload:['Instructor workload','See who is scheduled and how much they teach in the selected timetable.'],'room-availability':['Room availability','Find occupied and free university time slots.'],history:['Change history','A recorded account of timetable changes, including who changed them and when.']};const [title,description]=labels[view]||labels.insights;return `<header class="s7-heading"><div><span class="eyebrow">ACADEMIC WORKSPACE</span><h2>${title}</h2><p>${description}</p></div></header>`;}
 async function renderInsights(view) {
   const content=document.getElementById('content');
   const session=tokenFromStorage();
@@ -2644,18 +2720,22 @@ async function renderInsights(view) {
   content.classList.add('s7-view');
   try {
     if(tokenPayload?.role==='coordinator' && view!=='workload')throw new Error('Your coordinator account has access to instructor workload only.');
-    let data,rooms=[];
-    const query=s7Query();
+    let data,otherWorkload=null,rooms=[];
+    const query=s7Query(view);
     if(view==='room-availability'){
       rooms=await api('/rooms');if(!current())return;
-      if(!rooms.some(room=>String(room.id)===s7Room)){
-        const summary=await api('/insights/statistics?'+query);if(!current())return;
-        s7Room=String(summary.by_room[0]?.room_id||rooms[0]?.id||'');
-      }
+      if(!rooms.some(room=>String(room.id)===s7Room))s7Room='';
       data=s7Room?await api('/insights/rooms/'+encodeURIComponent(s7Room)+'/availability?'+query):null;
     }else if(view==='history'){
       const historyQuery=new URLSearchParams({limit:'25',offset:String(s7HistoryOffset)});if(s7HistoryAction)historyQuery.set('action',s7HistoryAction);
       data=await api('/insights/history?'+historyQuery);
+    }else if(view==='workload'&&s7Source!=='university'){
+      const otherQuery=new URLSearchParams(query);
+      otherQuery.set('source',s7Source==='draft'?'published':'draft');
+      [data,otherWorkload]=await Promise.all([
+        api('/insights/workload?'+query),
+        api('/insights/workload?'+otherQuery).catch(()=>null)
+      ]);
     }else data=await api('/insights/'+(view==='workload'?'workload':'statistics')+'?'+query);
     if(!current())return;
     content.innerHTML=s7Header(view)+(view==='history'?'':s7Toolbar(view))+'<div class="s7-body"></div>';
@@ -2664,22 +2744,59 @@ async function renderInsights(view) {
       const totals=data.totals;
       const metric=(number,label,icon,note)=>`<article class="s7-metric"><span class="s7-metric-icon">${stage2aIcon(icon)}</span><strong>${s7Esc(number)}</strong><h3>${label}</h3><p>${s7Esc(note)}</p></article>`;
       const max=Math.max(1,...data.by_day.map(day=>Number(day.sessions)));
-      body.innerHTML=`<div class="s7-metrics">${metric(totals.sessions,s7Source==='university'?'Section meetings':'Scheduled classes','calendar',s7Minutes(totals.scheduled_minutes)+(s7Source==='university'?' section teaching time':' teaching time'))}${metric(totals.groups??'—','Student groups','users',s7Source==='university'?totals.linked_sections+' of '+totals.sections+' sections linked to active groups':'Distinct groups in selected timetable')}${metric(totals.rooms,'Rooms in use','building','Distinct rooms with scheduled classes')}${metric(totals.instructors,'Instructors teaching','person','Distinct instructors with classes')}</div>${totals.sessions?`<div class="s7-two-column"><section class="s7-panel"><div class="s7-panel-title"><h3>Classes by weekday</h3><span>Scheduled sessions</span></div><div class="s7-bars" role="img" aria-label="Classes by day: ${s7Esc(data.by_day.map(day=>s7Day(day.day_of_week)+' '+day.sessions).join(', '))}">${data.by_day.map(day=>`<div class="s7-bar-column"><strong>${day.sessions}</strong><div class="s7-bar-track"><span class="s7-bar" style="height:${Math.round(Number(day.sessions)/max*100)}%"></span></div><span>${s7Esc(s7Day(day.day_of_week).slice(0,3))}</span></div>`).join('')}</div><p class="s7-helper">${s7Source==='university'?'Counts measure section meetings. Shared classes may contain several sections; workload counts a shared teacher block once.':'Class counts measure sessions. Teaching time uses each session’s actual duration.'}</p></section><section class="s7-panel"><div class="s7-panel-title"><h3>Courses in this timetable</h3><span>${data.by_course.length} courses</span></div><ul class="s7-course-list" tabindex="0" aria-label="Courses in selected timetable">${data.by_course.map(row=>`<li><div><strong>${s7Esc(row.course_code)}</strong><span>${s7Esc(row.course_name)}</span></div><b>${row.sessions}<small> classes</small></b></li>`).join('')}</ul></section></div>`:s7Empty('No scheduled classes','Add classes to the working draft or choose another timetable source or week. Totals above correctly show zero.')}`;
+      const fields=[
+        ['group_id','Group',cachedData.groups||[],r=>(r.code||r.name)+(r.academic_year?' · '+r.academic_year:'')],
+        ['course_id','Course',cachedData.courses||[],r=>r.code+' · '+r.name],
+        ['instructor_id','Instructor',cachedData.instructors||[],r=>r.full_name||r.email]
+      ];
+      const selectedCourse=(cachedData.courses||[]).find(course=>course.id===s7AnalyticsFilters.course_id);
+      const filters=`<section class="s7-panel s7-filter-panel" aria-label="Filter analytics">${fields.map(([field,label,rows,describe])=>`<label class="planning-field">${label}<select data-s7-filter="${field}" ${field==='course_id'&&selectedCourse?'aria-describedby="s7-current-course"':''}><option value="">All ${label.toLowerCase()}s</option>${rows.map(row=>p45option(row.id,field==='course_id'&&row.id===selectedCourse?.id?row.code:describe(row),s7AnalyticsFilters[field])).join('')}</select></label>`).join('')}<div class="planning-actions">${selectedCourse?`<p class="s7-selection-name" id="s7-current-course">${s7Esc(selectedCourse.name)}</p>`:''}<button class="btn" data-s7-clear>Clear filters</button><button class="btn primary" data-s7-export ${totals.sessions?'':'disabled'}>${stage2aIcon('download')}Export selection</button></div></section>`;
+      body.innerHTML=filters+`<div class="s7-metrics">${metric(totals.sessions,s7Source==='university'?'Section meetings':'Scheduled classes','calendar',s7Minutes(totals.scheduled_minutes)+(s7Source==='university'?' section teaching time':' teaching time'))}${metric(totals.groups??'—','Student groups','users',s7Source==='university'?totals.linked_sections+' of '+totals.sections+' sections linked to active groups':'Distinct groups in selected timetable')}${metric(totals.rooms,'Rooms in use','building','Distinct rooms with scheduled classes')}${metric(totals.instructors,'Instructors teaching','person','Distinct instructors with classes')}</div>${totals.sessions?`<div class="s7-two-column"><section class="s7-panel"><div class="s7-panel-title"><h3>Classes by weekday</h3><span>Scheduled sessions</span></div><div class="s7-bars" role="img" aria-label="Classes by day: ${s7Esc(data.by_day.map(day=>s7Day(day.day_of_week)+' '+day.sessions).join(', '))}">${data.by_day.map(day=>`<div class="s7-bar-column"><strong>${day.sessions}</strong><div class="s7-bar-track"><span class="s7-bar" style="height:${Math.round(Number(day.sessions)/max*100)}%"></span></div><span>${s7Esc(s7Day(day.day_of_week).slice(0,3))}</span></div>`).join('')}</div><p class="s7-helper">${s7Source==='university'?'Counts measure section meetings. Shared classes may contain several sections; workload counts a shared teacher block once.':'Class counts measure sessions. Teaching time uses each session’s actual duration.'}</p></section><section class="s7-panel"><div class="s7-panel-title"><h3>Courses in this timetable</h3><span>${data.by_course.length} courses</span></div><ul class="s7-course-list" tabindex="0" aria-label="Courses in selected timetable">${data.by_course.map(row=>`<li><div><strong>${s7Esc(row.course_code)}</strong><span>${s7Esc(row.course_name)}</span></div><b>${row.sessions}<small> classes</small></b></li>`).join('')}</ul></section></div>`:s7Empty('No matching classes','Try clearing a filter, choosing another source or linking PDF sections to groups.')}`;
+      body.querySelectorAll('[data-s7-filter]').forEach(select=>select.onchange=()=>{s7AnalyticsFilters[select.dataset.s7Filter]=select.value;renderInsights(view);});
+      body.querySelector('[data-s7-clear]').onclick=()=>{s7AnalyticsFilters={group_id:'',course_id:'',instructor_id:''};renderInsights(view);};
+      body.querySelector('[data-s7-export]').onclick=event=>openTimetableExport(event.currentTarget,{
+        params:query,count:totals.sessions,label:content.querySelector('[data-s7-source][aria-pressed="true"]')?.textContent
+      });
     }else if(view==='workload'){
-      const totals=data.totals;
-      body.innerHTML=`<div class="s7-workload-summary"><p><strong>${totals.instructors}</strong> instructors</p><p><strong>${totals.sessions}</strong> classes</p><p><strong>${s7Esc(s7Minutes(totals.scheduled_minutes))}</strong> teaching time</p><label>Find instructor<input type="search" data-s7-workload-search placeholder="Name, email or department" autocomplete="off"></label></div><p class="s7-helper">Weekly utilization compares teaching minutes with application limits, which are not supplied by the PDF. Shared teacher blocks are counted once. Planning assignments without a scheduled class are not counted.</p><div data-s7-workload-results></div>`;
+      const imported=data.source==='university';
+      const title={university:'Imported timetable workload',draft:'Working draft workload',published:'Published workload'}[data.source];
+      const teaching=data.instructors.filter(row=>row.session_count>0).length;
+      let detail=imported?'Teaching time in the original PDF.':'';
+      if(otherWorkload){
+        const loads=report=>new Map(report.instructors.filter(row=>row.session_count>0).map(row=>
+          [row.instructor_id,[row.session_count,row.scheduled_minutes,row.course_count,row.group_count].join('|')]));
+        const currentLoad=loads(data),otherLoad=loads(otherWorkload);
+        const changed=[...new Set([...currentLoad.keys(),...otherLoad.keys()])].filter(id=>currentLoad.get(id)!==otherLoad.get(id)).length;
+        const otherLabel=data.source==='draft'?'the published timetable':'the working draft';
+        detail=changed?`${changed} ${changed===1?'instructor has':'instructors have'} different reported workload compared with ${otherLabel}.`:`Reported teaching load matches ${otherLabel}.`;
+      }
+      body.innerHTML=`<div class="s7-workload-title"><h3>${title}</h3><p role="status">${s7Esc(detail)}</p></div>
+        <div class="s7-workload-summary"><p><strong>${teaching}</strong> instructors with classes</p><p><strong>${data.totals.sessions}</strong> classes</p><p><strong>${s7Esc(s7Minutes(data.totals.scheduled_minutes))}</strong> teaching time</p><label>Find instructor<input type="search" data-s7-workload-search placeholder="Name, email or department" autocomplete="off"></label></div>
+        <div class="s7-workload-controls"><p class="s7-helper">${imported?'Shared classes taught to multiple sections are counted once per instructor. The PDF supplies teaching time and sections.':`${teaching} of ${data.totals.instructors} listed instructors have classes. Utilization compares scheduled time with each instructor’s configured weekly limit.`}</p>
+        ${imported?'':'<label class="planning-check"><input type="checkbox" data-s7-workload-all> Include instructors without classes</label>'}</div><div data-s7-workload-results></div>`;
       const results=body.querySelector('[data-s7-workload-results]');
-      const draw=search=>{
-        const rows=data.instructors.filter(row=>((row.name||'')+' '+row.email+' '+row.department).toLocaleLowerCase().includes(search.toLocaleLowerCase()));
-        results.innerHTML=rows.length?`<div class="s7-table-scroll" tabindex="0" role="region" aria-label="Scrollable timetable data"><table class="s7-table"><caption class="s7-sr-only">Instructor workload for the selected timetable</caption><thead><tr><th scope="col">Instructor</th><th scope="col">Classes</th><th scope="col">Teaching time</th><th scope="col">Weekly limit</th><th scope="col">Utilization</th><th scope="col">Groups / courses</th></tr></thead><tbody>${rows.map(row=>`<tr><th scope="row"><strong>${s7Esc(row.name||row.email)}</strong><small>${s7Esc(row.department)}${row.is_active?'':' · inactive / historical'}</small></th><td>${row.session_count}</td><td>${s7Esc(s7Minutes(row.scheduled_minutes))}</td><td>${row.weekly_limit_minutes==null?'Not available':s7Esc(s7Minutes(row.weekly_limit_minutes))}</td><td>${row.utilization_percent==null?'Not available':`<span class="s7-utilization${row.utilization_percent>100?' s7-utilization-over':''}">${s7Esc(row.utilization_percent)}%</span><progress max="100" value="${Math.min(Number(row.utilization_percent),100)}" aria-label="${s7Esc(row.email)} weekly utilization"></progress>`}</td><td>${row.group_count} ${s7Source==='university'?'sections':'groups'} · ${row.course_count} courses</td></tr>`).join('')}</tbody></table></div>`:s7Empty('No matching instructors','Try a different name, email or department.');
-      };draw('');body.querySelector('[data-s7-workload-search]').oninput=event=>draw(event.target.value);
+      const search=body.querySelector('[data-s7-workload-search]');
+      const includeAll=body.querySelector('[data-s7-workload-all]');
+      const draw=()=>{
+        const query=search.value.trim().toLocaleLowerCase();
+        const rows=data.instructors.filter(row=>(includeAll?.checked||row.session_count>0)&&[row.name,row.email,row.department].join(' ').toLocaleLowerCase().includes(query));
+        const limitColumns=imported?'':'<th scope="col">Weekly limit</th><th scope="col">Utilization</th>';
+        results.innerHTML=rows.length?`<div class="s7-table-scroll" tabindex="0" role="region" aria-label="Scrollable timetable data"><table class="s7-table"><caption class="s7-sr-only">${title}</caption><thead><tr><th scope="col">Instructor</th><th scope="col">Classes</th><th scope="col">Teaching time</th>${limitColumns}<th scope="col">${imported?'Sections':'Groups'} / courses</th></tr></thead><tbody>${rows.map(row=>{
+          const utilization=row.utilization_percent==null?'Not available':`<span class="s7-utilization${row.utilization_percent>100?' s7-utilization-over':''}">${s7Esc(row.utilization_percent)}%</span><progress max="100" value="${Math.min(Number(row.utilization_percent),100)}" aria-label="${s7Esc(row.name||row.email)} weekly utilization"></progress>`;
+          const limits=imported?'':`<td>${row.weekly_limit_minutes==null?'Not available':s7Esc(s7Minutes(row.weekly_limit_minutes))}</td><td>${utilization}</td>`;
+          return `<tr><th scope="row"><strong>${s7Esc(row.name||row.email)}</strong><small>${s7Esc(row.department)}${row.is_active?'':' · inactive / historical'}</small></th><td>${row.session_count}</td><td>${s7Esc(s7Minutes(row.scheduled_minutes))}</td>${limits}<td>${row.group_count} ${imported?(row.group_count===1?'section':'sections'):(row.group_count===1?'group':'groups')} · ${row.course_count} ${row.course_count===1?'course':'courses'}</td></tr>`;
+        }).join('')}</tbody></table></div>`:s7Empty(query?'No matching instructors':'No instructors with scheduled classes',query?'Try a different name, email or department.':'Choose another timetable or week to see scheduled teaching.');
+      };
+      search.oninput=draw;
+      if(includeAll)includeAll.onchange=draw;
+      draw();
     }else if(view==='room-availability'){
-      const picker=`<label class="s7-room-picker">Room <select data-s7-room>${rooms.map(room=>`<option value="${s7Esc(room.id)}" ${String(room.id)===s7Room?'selected':''}>${s7Esc(room.name)} · ${s7Esc(room.building)}${room.is_active?'':' · inactive'}</option>`).join('')}</select></label>`;
-      if(!data)body.innerHTML=picker+s7Empty('No rooms available','Create a room in the campus directory before checking availability.');
+      const picker=`<label class="s7-room-picker">Room <select data-s7-room><option value="">Choose a room</option>${rooms.map(room=>`<option value="${s7Esc(room.id)}" ${String(room.id)===s7Room?'selected':''}>${s7Esc(roomOptionLabel(room))}${room.is_active?'':' · inactive'}</option>`).join('')}</select></label>`;
+      if(!data)body.innerHTML=picker+(rooms.length?s7Empty('Choose a room','Select a room to see its bookings and availability.') : s7Empty('No rooms available','Create a room in the campus directory before checking availability.'));
       else{
         const windows=[...new Map(data.slots.map(slot=>[slot.start_time+'|'+slot.end_time,{start:slot.start_time,end:slot.end_time}])).values()].sort((a,b)=>a.start.localeCompare(b.start));
         const hasSunday=data.slots.some(slot=>Number(slot.day_of_week)===7);const days=hasSunday?[1,2,3,4,5,6,7]:[1,2,3,4,5,6];
-        body.innerHTML=`<section class="s7-room-toolbar">${picker}<div><strong>${s7Esc(data.room.name)}</strong><p>${s7Esc(data.room.building)} · ${data.room.capacity==null?'Capacity not provided':data.room.capacity+' seats'}${data.room.is_active?'':' · inactive room'}</p></div><span class="s7-legend s7-free">Free</span><span class="s7-legend s7-occupied">Occupied</span></section><div class="s7-room-summary"><span>${data.totals.sessions} classes</span><span>${data.totals.free_slots} free configured slots</span><span>${data.totals.occupied_slots} occupied slots</span></div><p class="s7-helper">Availability is calculated from ${s7Source==='university'?'the complete imported PDF':s7Source==='draft'?'the working draft':'the official publication'}. Free means no scheduled overlap in a configured university slot. Unconfigured time is not shown as available.</p>${windows.length?`<div class="s7-table-scroll" tabindex="0" role="region" aria-label="Scrollable timetable data"><table class="s7-room-grid"><caption class="s7-sr-only">Weekly availability for room ${s7Esc(data.room.name)}</caption><thead><tr><th scope="col">Time</th>${days.map(day=>`<th scope="col">${s7Esc(s7Day(day))}</th>`).join('')}</tr></thead><tbody>${windows.map(window=>`<tr><th scope="row">${s7Esc(formatTime(window.start))}<small>${s7Esc(formatTime(window.end))}</small></th>${days.map(day=>{const slots=data.slots.filter(slot=>Number(slot.day_of_week)===day&&slot.start_time===window.start&&slot.end_time===window.end);return `<td>${slots.length?slots.map(slot=>`<div class="s7-room-slot s7-${slot.status}">${slot.status==='free'?'<strong>Free</strong>':slot.sessions.map(row=>`<article><strong>${s7Esc(row.course_code)}</strong><span>${s7Esc(row.group_name)}</span><small>${s7Esc(formatTime(row.start_time))}–${s7Esc(formatTime(row.end_time))}</small></article>`).join('')}${slot.configured?'':'<small>Archived time slot</small>'}</div>`).join(''):'<span class="s7-unconfigured">Not configured</span>'}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`:s7Empty('No university slots configured','There are no configured time intervals or published room sessions to display.')}`;
+        body.innerHTML=`<section class="s7-room-toolbar">${picker}<div><strong>${s7Esc(data.room.name)}</strong><p>${s7Esc(data.room.building)} · ${data.room.capacity==null?'Capacity not provided':data.room.capacity+' seats'}${data.room.bookable?'':' · unavailable for booking'}</p>${data.room.components?.length?`<p>Physical rooms: ${data.room.components.map(r=>s7Esc(r.name)).join(' · ')}</p>`:''}</div><span class="s7-legend s7-free">Free</span><span class="s7-legend s7-occupied">Occupied</span><span class="s7-legend s7-unavailable">Unavailable for booking</span></section><div class="s7-room-summary"><span>${data.totals.sessions} classes</span><span>${data.totals.free_slots} free configured slots</span><span>${data.totals.occupied_slots} occupied slots</span><span>${data.totals.unavailable_slots??0} unavailable slots</span></div><p class="s7-helper">Availability is calculated from ${s7Source==='university'?'the complete imported PDF':s7Source==='draft'?'the working draft':'the official publication'}. ${s7Source==='university'?'Free means no booking appears in the imported timetable for that room and slot.':'Free means the room can be booked and has no overlapping class.'} Inactive rooms and rooms with missing booking details are unavailable.</p>${windows.length?`<div class="s7-table-scroll" tabindex="0" role="region" aria-label="Scrollable timetable data"><table class="s7-room-grid"><caption class="s7-sr-only">Weekly availability for room ${s7Esc(data.room.name)}</caption><thead><tr><th scope="col">Time</th>${days.map(day=>`<th scope="col">${s7Esc(s7Day(day))}</th>`).join('')}</tr></thead><tbody>${windows.map(window=>`<tr><th scope="row">${s7Esc(formatTime(window.start))}<small>${s7Esc(formatTime(window.end))}</small></th>${days.map(day=>{const slots=data.slots.filter(slot=>Number(slot.day_of_week)===day&&slot.start_time===window.start&&slot.end_time===window.end);return `<td>${slots.length?slots.map(slot=>`<div class="s7-room-slot s7-${slot.status}">${slot.status==='free'?'<strong>Free</strong>':slot.status==='unavailable'?'<strong>Unavailable</strong>':slot.sessions.map(row=>`<article><strong>${s7Esc(row.course_code)}</strong><span>${s7Esc(row.group_name)}</span><small>${s7Esc(formatTime(row.start_time))}–${s7Esc(formatTime(row.end_time))}</small></article>`).join('')}${slot.configured?'':'<small>Archived time slot</small>'}</div>`).join(''):'<span class="s7-unconfigured">Not configured</span>'}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`:s7Empty('No university slots configured','There are no configured time intervals or published room sessions to display.')}`;
       }
       body.querySelector('[data-s7-room]')?.addEventListener('change',event=>{s7Room=event.target.value;renderInsights(view);});
     }else if(view==='history'){
@@ -2725,20 +2842,24 @@ function s7OpenHistoryEvent(event,trigger){
   dialog.innerHTML=`<header class="s7-dialog-heading"><div><span class="eyebrow">CHANGE DETAILS</span><h2 id="s7-history-title">${s7Esc(S7_ACTIONS[event.action]||event.action)}</h2></div><button class="btn" data-close>Close</button></header><p>${s7Esc(event.actor_email||'System / import')} · ${s7Esc(s7Date(event.occurred_at))}</p><div class="s7-history-comparison"><section><h3>Before</h3>${s7ReadableSnapshot(event.before)}</section><section><h3>After</h3>${s7ReadableSnapshot(event.after)}</section></div>`;
   document.body.append(dialog);dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{dialog.remove();if(trigger?.isConnected)trigger.focus();},{once:true});dialog.showModal();dialog.querySelector('[data-close]').focus();
 }
-function openTimetableExport(trigger){
+function openTimetableExport(trigger,selection){
   if(document.getElementById('s7-export-dialog'))return;
-  const source=tokenPayload?.role==='admin'?planningSource:'published';
+  const source=selection?.params.get('source')||(tokenPayload?.role==='admin'?planningSource:'published');
   const session=tokenFromStorage();
-  const params=new URLSearchParams({source,week_start:s7LocalDate(stage2aWeekStart())});
-  for(const [key,field] of Object.entries({group:'group_id',room:'room_id',instructor:'instructor_id',course:'course_id',q:'q'}))if(planningFilter[key])params.set(field,planningFilter[key]);
-  // This matches stage2aLiveCalendar: week view always shows Monday–Saturday,
-  // plus optional Sunday; the day view shows only the selected weekday.
-  const days=stage2aCalendar.view==='day'?[stage2aCalendar.day+1]:[1,2,3,4,5,6,...(stage2aCalendar.sun?[7]:[])];
-  if(stage2aCalendar.view==='day')params.set('day_of_week',String(stage2aCalendar.day+1));
-  params.set('visible_days',days.join(','));
-  const visible=planningRows.filter(row=>days.includes(Number(row.day_of_week))&&Object.entries({group:'group_id',room:'room_id',instructor:'instructor_id',course:'course_id'}).every(([key,field])=>!planningFilter[key]||String(row[field])===String(planningFilter[key]))&&(!planningFilter.q||[row.course_code,row.course_name,row.group_name,row.room_name,row.instructor_email,row.instructor_name].join(' ').toLocaleLowerCase().includes(planningFilter.q.toLocaleLowerCase())));
+  const params=selection?new URLSearchParams(selection.params):new URLSearchParams({source,week_start:s7LocalDate(stage2aWeekStart())});
+  let count=selection?.count;
+  if(!selection){
+    const fields={group:'group_id',room:'room_id',instructor:'instructor_id',course:'course_id',q:'q'};
+    for(const [key,field] of Object.entries(fields))if(planningFilter[key])params.set(field,planningFilter[key]);
+    const days=stage2aShownDays().map(day=>day+1);
+    if(stage2aCalendar.view==='day')params.set('day_of_week',String(days[0]));
+    params.set('visible_days',days.join(','));
+    count=planningRows.filter(row=>days.includes(Number(row.day_of_week))&&Object.entries(fields).every(([key,field])=>key==='q'||!planningFilter[key]||String(row[field])===String(planningFilter[key]))&&(!planningFilter.q||[row.course_code,row.course_name,row.group_name,row.section_code,row.room_name,row.instructor_email,row.instructor_name].join(' ').toLocaleLowerCase().includes(planningFilter.q.toLocaleLowerCase()))).length;
+  }
+  const label=selection?.label||(source==='draft'?'Working draft':'Official published timetable');
+  const week=params.get('week_start');
   const dialog=document.createElement('dialog');dialog.id='s7-export-dialog';dialog.className='planning-dialog s7-export-dialog';dialog.setAttribute('aria-labelledby','s7-export-title');
-  dialog.innerHTML=`<span class="eyebrow">EXPORT TIMETABLE</span><h2 id="s7-export-title">Keep a copy of this view</h2><p>${source==='draft'?'Working draft':'Official published timetable'} · week of ${s7Esc(params.get('week_start'))} · ${visible.length} displayed classes</p><p class="s7-helper">Your selected group, instructor, course, room, search and visible days are included. Personal exports contain only your authorized timetable. Files use a readable light layout.</p><label class="planning-field">File format<select data-s7-export-format><option value="pdf">PDF · ready to read or print</option><option value="xlsx">Excel · structured timetable</option></select></label><p data-s7-export-status role="status" tabindex="-1"></p><div class="planning-actions"><button class="btn" data-close>Cancel</button><button class="btn primary" data-download>Download file</button></div>`;
+  dialog.innerHTML=`<span class="eyebrow">EXPORT TIMETABLE</span><h2 id="s7-export-title">Keep a copy of this view</h2><p>${s7Esc(label)}${week?' · week of '+s7Esc(week):''} · ${count} displayed classes</p><p class="s7-helper">The file uses the source and filters you selected. Personal exports contain only your authorized timetable.</p><label class="planning-field">File format<select data-s7-export-format><option value="pdf">PDF · ready to read or print</option><option value="xlsx">Excel · structured timetable</option></select></label><p data-s7-export-status role="status" tabindex="-1"></p><div class="planning-actions"><button class="btn" data-close>Cancel</button><button class="btn primary" data-download>Download file</button></div>`;
   document.body.append(dialog);let busy=false;
   dialog.oncancel=event=>{if(busy)event.preventDefault();};
   dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{dialog.remove();if(trigger?.isConnected)trigger.focus();},{once:true});dialog.showModal();dialog.querySelector('[data-s7-export-format]').focus();
@@ -2750,7 +2871,7 @@ function openTimetableExport(trigger){
       if(session!==tokenFromStorage())throw new Error('Your session changed. Sign in again before exporting.');
       if(!response.ok){let detail='Export failed. Please try again.';try{const body=await response.json();if(typeof body.detail==='string')detail=body.detail;}catch(_){}if(response.status===401){logout();throw new Error('Your session expired. Sign in again.');}throw new Error(detail);}
       const blob=await response.blob();if(!dialog.open||session!==tokenFromStorage())return;
-      const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`timetable-${source}-${params.get('week_start')}.${format}`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+      const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`timetable-${source}${week?'-'+week:''}.${format}`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
       status.textContent='File downloaded. Your timetable has not changed.';status.focus();
     }catch(error){if(dialog.open){status.textContent=p45error(error);status.className='planning-notice error';status.focus();}}
     finally{busy=false;controls.forEach(control=>control.disabled=false);}
@@ -2763,6 +2884,16 @@ const p45post=(path,body,method='POST')=>api(path,{method,body:JSON.stringify(bo
 const p45option=(value,text,selected='')=>`<option value="${p45esc(value)}" ${String(value)===String(selected)?'selected':''}>${p45esc(text)}</option>`;
 function p45error(error){return [typeof error.detail==='string'?error.detail:error.detail?.message||error.message,...(error.detail?.conflicts||[]).map(x=>x.detail),...(error.detail?.unscheduled||[]).map(x=>x.reason||JSON.stringify(x))].join('\n');}
 function p45notice(text,type='success'){const el=document.getElementById('planning-notice');if(el){el.hidden=false;el.className='planning-notice '+type;el.textContent=text;}else showNotice(text,type);}
+function draftImpactText({classes=[],conflicts=[]}){
+ const rows=new Map(classes.map(row=>[String(row.id),row]));
+ return conflicts.slice(0,12).map(issue=>{
+  const labels=issue.schedule_ids.map(id=>{
+   const row=rows.get(String(id));
+   return row?row.course_code+' · '+row.group_name+' · '+sprint6Placement(row):'Class';
+  });
+  return (labels.length?labels.join(' / ')+': ':'')+issue.detail;
+ }).join('\n')+(conflicts.length>12?'\n… '+(conflicts.length-12)+' more issues.':'');
+}
 function p45date(value){return value?new Date(value).toLocaleString():'Not published yet';}
 function p45opts(rows,id,label){return [...new Map(rows.map(r=>[String(r[id]),label==='instructor_name'?(r.instructor_name||r.instructor_email):r[label]])).entries()].map(([v,t])=>p45option(v,t)).join('');}
 async function renderPersonalTimetable(){return renderTimetable();}
@@ -2813,7 +2944,7 @@ async function renderPlanningTimetable(){
   content.innerHTML=`<section class="planning-banner"><div><span class="eyebrow">${published?'OFFICIAL TIMETABLE':'WORKING DRAFT'}</span><h2>${published?'Your week, clearly planned.':'Build. Review. Publish.'}</h2><p>${p45esc(roleNote)}</p><span class="planning-badge">${status.published_version?'Published version '+status.published_version+' · '+p45date(status.published_at):'No official version published yet'}</span></div><div class="planning-banner-icon">${stage2aIcon('calendar')}</div></section>
   <div id="planning-notice" role="status" hidden></div>
   <div class="planning-toolbar">${admin?`<div class="segmented"><button data-plan-source="draft" aria-pressed="${!published}" class="${!published?'selected':''}">Draft</button><button data-plan-source="published" aria-pressed="${published}" class="${published?'selected':''}">Published</button></div><button class="btn primary" id="plan-publish">Publish draft</button>${!published?'<button class="btn" id="add-manual-class">Add class</button><button class="btn" id="plan-generate">Generate draft</button>':''}`:'<span class="planning-badge">Published · read only</span>'}<button class="btn" id="plan-refresh">Refresh</button><span class="planning-count">${rows.length} classes · ${new Set(rows.map(r=>r.room_id)).size} rooms</span></div>
-  <section class="planning-card planning-filters" aria-label="Search and filter timetable"><label>Search<input id="plan-search" type="search" placeholder="Course, room, group or instructor" value="${p45esc(planningFilter.q)}"></label>${[['group','Group','group_id','group_name'],['instructor','Instructor','instructor_id','instructor_name'],['course','Course','course_id','course_name'],['room','Room','room_id','room_name']].map(([key,title,id,label])=>`<label>${title}<select data-plan-filter="${key}"><option value="">All ${title.toLowerCase()}s</option>${p45opts(rows,id,label)}</select></label>`).join('')}<button class="btn" id="plan-clear">Clear filters</button></section>
+  <section class="planning-card planning-filters" aria-label="Search and filter timetable"><label>Search<input id="plan-search" type="search" placeholder="Course, section, room or instructor" value="${p45esc(planningFilter.q)}"></label>${[['group','Cohort','group_id','group_name'],['instructor','Instructor','instructor_id','instructor_name'],['course','Course','course_id','course_name'],['room','Room','room_id','room_name']].map(([key,title,id,label])=>`<label>${title}<select data-plan-filter="${key}"><option value="">All ${title.toLowerCase()}s</option>${p45opts(rows,id,label)}</select></label>`).join('')}<button class="btn" id="plan-clear">Clear filters</button></section>
   <div class="campus-active-filters" id="plan-active-filters" role="group" aria-label="Active timetable filters"></div><p class="planning-helper" id="plan-match" aria-live="polite"></p><div id="plan-calendar"></div><section id="plan-list" class="planning-card"></section>`;
   content.querySelectorAll('[data-plan-source]').forEach(b=>b.onclick=()=>{planningSource=b.dataset.planSource;planningFilter={q:'',group:'',instructor:'',course:'',room:''};renderTimetable();});
   content.querySelector('#plan-refresh').onclick=()=>renderTimetable();
@@ -2844,8 +2975,9 @@ async function renderPlanningTimetable(){
 function drawPlanningCalendar(){
  const admin=tokenPayload?.role==='admin',draft=admin&&planningSource==='draft';
  const keys={group:'group_id',instructor:'instructor_id',course:'course_id',room:'room_id'};
- const filteredRows=planningRows.filter(r=>Object.entries(keys).every(([key,id])=>!planningFilter[key]||r[id]===planningFilter[key])&&(!planningFilter.q||[r.course_code,r.course_name,r.group_name,r.room_name,r.instructor_email,r.instructor_name].join(' ').toLowerCase().includes(planningFilter.q.toLowerCase())));
- const rows=stage2aCalendar.view==='day'?filteredRows.filter(r=>Number(r.day_of_week)===stage2aCalendar.day+1):filteredRows;
+ const filteredRows=planningRows.filter(r=>Object.entries(keys).every(([key,id])=>!planningFilter[key]||r[id]===planningFilter[key])&&(!planningFilter.q||[r.course_code,r.course_name,r.group_name,r.section_code,r.room_name,r.instructor_email,r.instructor_name].join(' ').toLowerCase().includes(planningFilter.q.toLowerCase())));
+ const visibleDays=new Set(stage2aShownDays().map(day=>day+1));
+ const rows=filteredRows.filter(r=>visibleDays.has(Number(r.day_of_week)));
  const assignedSlots=draft?(cachedData.slots||[]):[...new Map(planningRows.map(r=>[r.time_slot_id,{id:r.time_slot_id,day_of_week:r.day_of_week,start_time:r.start_time,end_time:r.end_time,is_active:true}])).values()];
  const windows=(planningStatus.time_windows||[]).flatMap((window,index)=>
    stage2aShownDays().map(day=>({...window,id:'window-'+index+'-'+day,day_of_week:day+1,is_active:true,gridOnly:true})));
@@ -2866,18 +2998,18 @@ function drawPlanningCalendar(){
  }
  const calendar=document.getElementById('plan-calendar');calendar.classList.toggle('planning-week',stage2aCalendar.view==='week');
  // Mobile agenda is derived only from the same authorized, filtered rows as the grid.
- const agendaRows=rows.filter(r=>Number(r.day_of_week)<=6||(Number(r.day_of_week)===6?stage2aCalendar.sat:stage2aCalendar.sun)).slice().sort((a,b)=>Number(a.day_of_week)-Number(b.day_of_week)||String(a.start_time).localeCompare(String(b.start_time))||String(a.course_code).localeCompare(String(b.course_code)));
+ const agendaRows=rows.slice().sort((a,b)=>Number(a.day_of_week)-Number(b.day_of_week)||String(a.start_time).localeCompare(String(b.start_time))||String(a.course_code).localeCompare(String(b.course_code)));
  if(rows.length){
   const agenda=document.createElement('div');agenda.className='campus-agenda';agenda.setAttribute('aria-label','Timetable agenda');
-  agenda.innerHTML=[...new Set(agendaRows.map(r=>Number(r.day_of_week)))].map(day=>`<section class="campus-agenda-day"><h3>${p45esc(DAYS[day])}<span>${agendaRows.filter(r=>Number(r.day_of_week)===day).length} classes</span></h3>${agendaRows.filter(r=>Number(r.day_of_week)===day).map(r=>`<article class="campus-agenda-class"><div class="campus-agenda-time">${p45esc(formatTime(r.start_time))}<small>${p45esc(formatTime(r.end_time))}</small></div><div class="campus-agenda-detail"><strong>${p45esc(r.course_code)}</strong><p>${p45esc(r.course_name)}</p><p>${p45esc(r.group_name)} · Room ${p45esc(r.room_name)}</p><p>${p45esc(r.instructor_name||r.instructor_email)}</p>${r.is_locked?'<span class="campus-agenda-label">Locked placement</span>':''}</div></article>`).join('')}</section>`).join('')||'<div class="planning-empty"><h3>No classes on visible days</h3><p>Enable Saturday or Sunday in calendar settings to show weekend classes.</p></div>';
+  agenda.innerHTML=[...new Set(agendaRows.map(r=>Number(r.day_of_week)))].map(day=>`<section class="campus-agenda-day"><h3>${p45esc(DAYS[day])}<span>${agendaRows.filter(r=>Number(r.day_of_week)===day).length} classes</span></h3>${agendaRows.filter(r=>Number(r.day_of_week)===day).map(r=>`<article class="campus-agenda-class"><div class="campus-agenda-time">${p45esc(formatTime(r.start_time))}<small>${p45esc(formatTime(r.end_time))}</small></div><div class="campus-agenda-detail"><strong>${p45esc(r.course_code)}</strong><p>${p45esc(r.course_name)}</p><p>${p45esc(r.section_code||r.group_name)} · Room ${p45esc(r.room_name)}</p><p>${p45esc(r.instructor_name||r.instructor_email)}</p>${r.is_locked?'<span class="campus-agenda-label">Locked placement</span>':''}</div></article>`).join('')}</section>`).join('')||'<div class="planning-empty"><h3>No classes on visible days</h3><p>Enable Saturday or Sunday in calendar settings to show weekend classes.</p></div>';
   calendar.querySelector('.cal-area').append(agenda);
   agenda.querySelectorAll('.campus-agenda-detail').forEach((detail,index)=>{const button=document.createElement('button');button.type='button';button.className='btn sm campus-details-button';button.textContent='Details';button.setAttribute('aria-label','View details for '+agendaRows[index].course_code);button.onclick=()=>openPlanningSessionDetails(agendaRows[index].id,button);detail.append(button);});
  }
  calendar.querySelectorAll('[data-session-id]').forEach(article=>{
   const row=rows.find(r=>String(r.id)===article.dataset.sessionId);if(!row)return;
   const button=document.createElement('button');button.type='button';button.className='live-session';button.dataset.sessionId=row.id;button.dataset.courseTone=String([...String(row.course_id||row.course_code)].reduce((n,c)=>n+c.charCodeAt(0),0)%3);
-  button.setAttribute('aria-label',`View ${row.course_code} · ${DAYS[row.day_of_week]} ${formatTime(row.start_time)} · ${row.group_name} · Room ${row.room_name}`);
-  button.innerHTML=`<span class="campus-grid-course"><strong>${p45esc(row.course_code||row.course_name)}</strong><span> · ${p45esc(row.group_name)}</span></span><span class="campus-grid-room">${p45esc(row.room_name)}</span>${row.is_locked?'<span class="campus-locked-label">Locked</span>':''}`;
+  button.setAttribute('aria-label',`View ${row.course_code} · ${DAYS[row.day_of_week]} ${formatTime(row.start_time)} · ${row.section_code?'Section '+row.section_code:row.group_name} · Room ${row.room_name}`);
+  button.innerHTML=`<span class="campus-grid-course"><strong>${p45esc(row.course_code||row.course_name)}</strong><span> ${row.section_code?'['+p45esc(row.section_code)+']':'· '+p45esc(row.group_name)}</span></span><span class="campus-grid-room">${p45esc(row.room_name)}</span>${row.is_locked?'<span class="campus-locked-label">Locked</span>':''}`;
   button.classList.toggle('is-locked',!!row.is_locked);
   button.onclick=()=>openPlanningSessionDetails(row.id,button);article.replaceWith(button);
  });
@@ -2887,18 +3019,24 @@ function drawPlanningCalendar(){
   const c=stage2aCalendar,a=b.dataset.calendarAction;
   if(a==='week'||a==='day')c.view=a;
   if(a==='today'){c.weekOffset=0;c.day=(new Date().getDay()+6)%7;}
-  if(a==='prev'||a==='next'){const d=a==='next'?1:-1;if(c.view==='week')c.weekOffset+=d;else{c.day+=d;if(c.day<0){c.day=6;c.weekOffset--;}if(c.day>6){c.day=0;c.weekOffset++;}}}
+  if(a==='prev'||a==='next'){const d=a==='next'?1:-1;if(c.view==='week')c.weekOffset+=d;else{
+    const days=stage2aWeekDays(),index=days.indexOf(stage2aShownDays()[0])+d;
+    if(index<0)c.weekOffset--;
+    if(index>=days.length)c.weekOffset++;
+    c.day=days[(index+days.length)%days.length];
+  }}
   if(a==='settings')c.settingsOpen=!c.settingsOpen;
   if(['next','prev','today'].includes(a))renderPlanningTimetable().then(()=>document.querySelector('[data-calendar-action="'+a+'"]')?.focus());else drawPlanningCalendar();
  });
  calendar.querySelector('#show-saturday')?.addEventListener('change',e=>{stage2aCalendar.sat=e.target.checked;drawPlanningCalendar();});
  calendar.querySelector('#show-sunday')?.addEventListener('change',e=>{stage2aCalendar.sun=e.target.checked;drawPlanningCalendar();});
- const list=document.getElementById('plan-list');list.innerHTML=`<div class="planning-section-title"><h3>${draft?'Draft classes':'Official classes'}</h3><span>${rows.length} shown</span></div><div class="planning-table-wrap"><table class="planning-table"><thead><tr><th>Course</th><th>Group / instructor</th><th>Day & time</th><th>Room</th>${draft?'<th>Actions</th>':''}</tr></thead><tbody>${rows.map(r=>`<tr><td><strong>${p45esc(r.course_code)}</strong><small>${p45esc(r.course_name)}</small></td><td>${p45esc(r.group_name)}<small>${p45esc(r.instructor_name||r.instructor_email)}</small></td><td>${DAYS[r.day_of_week]}<small>${formatTime(r.start_time)}–${formatTime(r.end_time)}</small></td><td>${p45esc(r.room_name)}</td>${draft?`<td><div class="planning-actions"><button class="btn sm" data-plan-lock="${r.id}" data-locked="${r.is_locked}">${r.is_locked?'Unlock':'Lock'}</button><button class="btn sm" data-edit-schedule="${r.id}" ${r.is_locked?'disabled':''}>Edit</button><button class="btn sm" data-plan-delete="${r.id}" ${r.is_locked?'disabled':''}>Delete</button></div></td>`:''}</tr>`).join('')||`<tr><td colspan="5" class="planning-empty">No classes match these filters.</td></tr>`}</tbody></table></div>`;
+ const list=document.getElementById('plan-list');list.innerHTML=`<div class="planning-section-title"><h3>${draft?'Draft classes':'Official classes'}</h3><span>${rows.length} shown</span></div><div class="planning-table-wrap"><table class="planning-table"><thead><tr><th>Course</th><th>Group or section / instructor</th><th>Day & time</th><th>Room</th>${draft?'<th>Actions</th>':''}</tr></thead><tbody>${rows.map(r=>`<tr><td data-col="Course"><strong>${p45esc(r.course_code)}</strong><small>${p45esc(r.course_name)}</small></td><td data-col="Group or section / instructor">${p45esc(r.section_code||r.group_name)}<small>${p45esc(r.instructor_name||r.instructor_email)}</small></td><td data-col="Day &amp; time">${DAYS[r.day_of_week]}<small>${formatTime(r.start_time)}–${formatTime(r.end_time)}</small></td><td data-col="Room">${p45esc(r.room_name)}</td>${draft?`<td><div class="planning-actions"><button class="btn sm" data-plan-lock="${r.id}" data-locked="${r.is_locked}">${r.is_locked?'Unlock':'Lock'}</button><button class="btn sm" data-edit-schedule="${r.id}" ${r.is_locked?'disabled':''}>Edit</button><button class="btn sm" data-plan-delete="${r.id}" ${r.is_locked?'disabled':''}>Delete</button></div></td>`:''}</tr>`).join('')||`<tr><td colspan="5" class="planning-empty">No classes match these filters.</td></tr>`}</tbody></table></div>`;
  list.querySelectorAll('[data-plan-lock]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await p45post('/planning/locks/'+b.dataset.planLock,{locked:b.dataset.locked!=='true'},'PUT');await renderTimetable();}catch(e){p45notice(e.message,'error');b.disabled=false;}});
  list.querySelectorAll('[data-edit-schedule]').forEach(b=>b.onclick=()=>openScheduleEditor(b.dataset.editSchedule));
  list.querySelectorAll('[data-plan-delete]').forEach(b=>b.onclick=()=>openScheduleDeleteModal([b.dataset.planDelete]));
 }
 function sprint6Placement(row) {
+  if(!row)return '—';
   return `${DAYS[row.day_of_week]} ${formatTime(row.start_time)}–${formatTime(row.end_time)} · ${row.room_name}`;
 }
 
@@ -2920,21 +3058,37 @@ function addChangeRequestForm(dialog, row) {
         fields.innerHTML=`<p class="planning-notice error" role="alert" tabindex="-1">${options.locked?'This class is locked. Ask an administrator to unlock it before requesting a change.':'You already have a pending request for this class. Wait for the administrator’s decision before sending another request.'}</p>`;
         open.hidden=true;fields.firstElementChild.focus();return;
       }
+      if(!options.slots.length){
+        fields.textContent='No free placement fits this lesson in the current draft. Ask the administrator to review availability.';
+        return;
+      }
       fields.innerHTML = `<form>
         <label class="planning-field">Proposed day<select data-request-day required><option value="">Choose a day</option>${[...new Set(options.slots.map(slot=>Number(slot.day_of_week)))].map(day=>`<option value="${day}">${p45esc(DAYS[day])}</option>`).join('')}</select></label>
         <label class="planning-field">Proposed time<select name="time_slot_id" required disabled><option value="">Choose a day first</option></select></label>
-        <label class="planning-field">Proposed room<select name="room_id" required>
-          ${options.rooms.map(room => p45option(room.id, room.name, row.room_id)).join('')}
-        </select></label>
+        <label class="planning-field">Proposed room<select name="room_id" required disabled><option value="">Choose a time first</option></select></label>
         <label class="planning-field">Reason<textarea name="reason" required maxlength="600" rows="3"></textarea></label>
-        <p class="planning-helper">This sends a request for review. Your published class stays in place until a new timetable is published.</p>
+        <p class="planning-helper">Slots match the lesson duration, instructor availability and current draft. Rooms are filtered by capacity and occupancy.</p>
         <p role="status" data-request-status></p>
         <button type="submit" class="btn primary">Send request</button>
       </form>`;
       open.hidden = true;
       const form = fields.querySelector('form');
       const daySelect=form.querySelector('[data-request-day]');
-      daySelect.onchange=()=>{const slots=options.slots.filter(slot=>Number(slot.day_of_week)===Number(daySelect.value));form.elements.time_slot_id.innerHTML='<option value="">Choose a time</option>'+slots.map(slot=>p45option(slot.id,formatTime(slot.start_time)+'–'+formatTime(slot.end_time),'')).join('');form.elements.time_slot_id.disabled=!daySelect.value;};
+      const timeSelect=form.elements.time_slot_id, roomSelect=form.elements.room_id;
+      const resetRooms=()=>{
+        const selected=options.slots.find(slot=>slot.id===timeSelect.value);
+        const suitable=selected?options.rooms.filter(room=>selected.room_ids.includes(room.id)):[];
+        roomSelect.innerHTML='<option value="">'+(selected?'Choose a room':'Choose a time first')+'</option>'+suitable.map(room=>p45option(room.id,roomOptionLabel(room))).join('');
+        roomSelect.disabled=!suitable.length;
+        enhanceLongSelect(roomSelect);
+      };
+      daySelect.onchange=()=>{
+        const slots=options.slots.filter(slot=>Number(slot.day_of_week)===Number(daySelect.value));
+        timeSelect.innerHTML='<option value="">Choose a time</option>'+slots.map(slot=>p45option(slot.id,formatTime(slot.start_time)+'–'+formatTime(slot.end_time))).join('');
+        timeSelect.disabled=!slots.length;
+        resetRooms();
+      };
+      timeSelect.onchange=resetRooms;
       daySelect.focus();
       form.onsubmit = async event => {
         event.preventDefault();
@@ -2959,6 +3113,7 @@ function addChangeRequestForm(dialog, row) {
   };
 }
 
+let sprint6RequestFilter='all';
 async function renderSprint6(view) {
   const content = document.getElementById('content');
   const session = tokenFromStorage();
@@ -2976,7 +3131,7 @@ async function renderSprint6(view) {
       versions: 'Save the current draft or inspect a previous version before restoring it.'
     }[view];
     const item = row => {
-      if (view === 'requests') return `<article class="planning-card sprint6-item">
+      if (view === 'requests') return `<article class="planning-card sprint6-item" data-request-priority="${['pending','ready_to_publish'].includes(row.workflow_status||row.status)?'open':'closed'}">
         <div class="sprint6-item-head"><h3>${p45esc(row.original.course_code)} · ${p45esc(row.original.course_name)}</h3><span class="planning-badge request-status request-status-${p45esc(row.workflow_status||row.status)}">${p45esc(({pending:'Pending approval',ready_to_publish:'Approved · awaiting publication',published:'Published · completed',draft_changed:'Approved · draft changed',rejected:'Rejected'})[row.workflow_status||row.status]||row.status)}</span></div>
         <dl class="request-detail-grid"><div class="request-detail-panel"><dt>Published</dt><dd>${p45esc(sprint6Placement(row.original))}</dd></div><div class="request-detail-panel request-detail-proposed"><dt>Requested</dt><dd>${p45esc(sprint6Placement(row.proposed))}</dd></div><div class="request-detail-panel request-detail-description"><dt>Description</dt><dd>${p45esc(row.reason)}</dd></div></dl>
         <p class="planning-notice error sprint6-request-error" role="alert" tabindex="-1" hidden></p>${row.decision_note?`<p>Decision note · ${p45esc(row.decision_note)}</p>`:''}
@@ -2985,18 +3140,31 @@ async function renderSprint6(view) {
         ${admin && row.status==='approved' && row.can_publish!==false?'<div class="planning-actions"><p class="planning-helper">Approval changes the working draft. Notifications are sent when the changed draft is published.</p><button class="btn primary" data-publish-request>Publish current draft</button></div>':''}
       </article>`;
       if (view === 'notifications') return `<article class="planning-card sprint6-item">
-        <div class="sprint6-item-head"><h3>${p45esc(row.details.course_code)} moved</h3><span class="planning-badge">${row.read_at?'Read':'New'}</span></div>
+        <div class="sprint6-item-head"><h3>${p45esc(notificationTitle(row))}</h3><span class="planning-badge">${row.read_at?'Read':'New'}</span></div>
         <dl><div><dt>Before</dt><dd>${p45esc(sprint6Placement(row.details.before))}</dd></div><div><dt>After</dt><dd>${p45esc(sprint6Placement(row.details.after))}</dd></div></dl>
         <p>Published version ${p45esc(row.publication_id)}</p>
         ${row.read_at?'':`<button class="btn" data-read="${row.id}">Mark as read</button>`}
       </article>`;
-      return `<article class="planning-card sprint6-item version-history-card" data-version-date="${p45esc(row.created_at)}"><div class="sprint6-item-head"><h3>Version ${p45esc(row.id)} · ${p45esc(row.kind)}</h3><span class="planning-badge">${p45esc(row.class_count)} classes</span></div><p>${p45esc(p45date(row.created_at))}</p><button class="btn" data-preview="${row.id}" aria-expanded="false">Preview version</button><div data-version-preview hidden></div><div class="sprint6-version-footer"><p data-restore-status role="status"></p><button class="btn primary" data-restore="${row.id}">Restore</button></div></article>`;
+      return `<article class="planning-card sprint6-item version-history-card" data-version-date="${p45esc(row.created_at)}"><div class="sprint6-item-head"><h3>Version ${p45esc(row.id)} · ${p45esc(row.kind)}</h3><span class="planning-badge">${p45esc(row.class_count)} classes</span></div><p>${p45esc(p45date(row.created_at))}</p><button class="btn" data-preview="${row.id}" aria-expanded="false">Preview version</button><div data-version-preview hidden></div><div class="sprint6-version-footer"><p data-restore-status role="status" tabindex="-1"></p><button class="btn primary" data-restore="${row.id}">Restore</button></div></article>`;
     };
     content.innerHTML = `<section class="planning-card sprint6-heading"><p>${intro}</p>
       ${view==='versions'?`<div class="version-history-toolbar"><div><span class="eyebrow">VERSION HISTORY</span><h2>Saved versions</h2></div><button class="btn primary" id="sprint6-save">Save current draft</button></div><div class="version-history-filters" role="group" aria-label="Filter versions"><button class="btn" data-version-filter="latest" aria-pressed="true">Latest</button><button class="btn" data-version-filter="today" aria-pressed="false">Today</button><button class="btn" data-version-filter="yesterday" aria-pressed="false">Yesterday</button><label class="version-history-date">Date <select aria-label="Choose version date" data-version-date-filter><option value="">Choose date</option></select></label><span class="planning-helper" data-version-count></span></div>`:''}
       ${view==='requests'&&!admin?'<button class="btn" id="sprint6-timetable">Open my timetable</button>':''}
+      ${view==='requests'?'<label class="planning-field">Show requests<select data-request-filter><option value="all">All requests</option><option value="open">Open requests</option><option value="closed">History</option></select></label>':''}
       <p id="sprint6-status" role="status"></p></section>
       <div class="sprint6-items">${rows.length?rows.map(item).join(''):'<section class="planning-card"><p>No '+view+' yet.</p></section>'}</div>`;
+    const requestFilter=content.querySelector('[data-request-filter]');
+    if(requestFilter){
+      const filterRequests=()=>{
+        sprint6RequestFilter=requestFilter.value;
+        const requests=[...content.querySelectorAll('[data-request-priority]')];
+        requests.forEach(row=>row.hidden=sprint6RequestFilter!=='all'&&row.dataset.requestPriority!==sprint6RequestFilter);
+        content.querySelector('#sprint6-status').textContent=requests.length&&!requests.some(row=>!row.hidden)?'No requests match this filter.':'';
+      };
+      requestFilter.value=sprint6RequestFilter;
+      requestFilter.onchange=filterRequests;
+      filterRequests();
+    }
     if(view==='versions'){
       content.classList.add('version-history-view');
       const dateKey=date=>{const d=new Date(date);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
@@ -3023,8 +3191,8 @@ async function renderSprint6(view) {
         button.disabled = true;
         try { await handler(button); }
         catch (error) {
-          const inline=button.closest('.sprint6-item')?.querySelector('.sprint6-request-error');
-          if(inline){inline.hidden=false;inline.textContent=p45error(error);inline.focus();}
+          const inline=button.closest('.sprint6-item')?.querySelector('.sprint6-request-error,[data-restore-status]');
+          if(inline){inline.hidden=false;inline.classList.add('error');inline.textContent=p45error(error);inline.focus();}
           else showStatus(p45error(error));
         }
         finally { button.disabled = false; }
@@ -3048,9 +3216,13 @@ async function renderSprint6(view) {
       if (current()) await renderSprint6(view);
     });
     bind('[data-restore]', async button => {
-      if (!window.confirm('Replace the working draft with this version? The official timetable stays unchanged.')) return;
-      const result=await p45post(path+'/'+button.dataset.restore+'/restore',{confirm:true});
-      if(current())button.closest('.sprint6-item').querySelector('[data-restore-status]').textContent=`Restored ${result.restored_count} classes to the working draft. Official publication unchanged.`;
+      const id=button.dataset.restore;
+      const status=button.closest('.sprint6-item').querySelector('[data-restore-status]');
+      status.textContent='Checking saved placements…';
+      status.classList.remove('error');
+      const preview=await api(path+'/'+id+'/restore-preview');
+      if(!current())return;
+      openRestorePreview(id,preview,button,current);
     });
     bind('[data-preview]', async button => {
       const panel=button.closest('.sprint6-item').querySelector('[data-version-preview]');
@@ -3070,6 +3242,62 @@ async function renderSprint6(view) {
   }
 }
 
+function openRestorePreview(id,preview,trigger,current){
+ const dialog=document.createElement('dialog');
+ dialog.className='planning-dialog';dialog.setAttribute('aria-label','Restore preview');
+ const status=trigger.closest('.sprint6-item').querySelector('[data-restore-status]');
+ const warnings=preview.warnings.map(row=>`<li><strong>${p45esc(row.course_code)} · ${p45esc(row.group_name)}</strong>
+   <div>Saved: ${p45esc(sprint6Placement(row.before))}</div><div>Will restore: ${p45esc(sprint6Placement(row.after))}</div></li>`);
+ const errors=preview.errors.map(error=>`<li>${p45esc(error)}</li>`);
+ dialog.innerHTML=`<h2>Restore version ${p45esc(id)}</h2><p>${preview.classes.length} classes in the resulting working draft. The current teaching period, rules and publication continue to apply.</p>
+   ${warnings.length?'<h3>Placement differences</h3><ul class="sprint6-preview">'+warnings.join('')+'</ul>':''}
+   ${errors.length?'<h3>Restore blocked</h3><ul class="sprint6-preview">'+errors.join('')+'</ul>':''}
+   <details><summary>Resulting classes</summary><ul class="sprint6-preview">${preview.classes.map(row=>`<li>${p45esc(row.course_code)} · ${p45esc(row.group_name)} · ${p45esc(sprint6Placement(row))}</li>`).join('')}</ul></details>
+   <div class="planning-actions"><button class="btn" data-close-restore>Cancel</button>${errors.length?'':'<button class="btn primary" data-confirm-restore>Restore draft</button>'}</div>`;
+ document.body.append(dialog);
+ const close=dialog.querySelector('[data-close-restore]');
+ close.onclick=()=>dialog.close();
+ dialog.addEventListener('close',()=>{dialog.remove();if(trigger.isConnected)trigger.focus();},{once:true});
+ const apply=dialog.querySelector('[data-confirm-restore]');
+ let restoring=false;
+ dialog.oncancel=event=>{if(restoring)event.preventDefault();};
+ status.textContent=errors.length?preview.errors[0]:'';
+ status.classList.toggle('error',errors.length>0);
+ if(apply)apply.onclick=async()=>{
+  if(restoring)return;
+  restoring=true;
+  apply.disabled=true;close.disabled=true;
+  apply.textContent='Restoring…';
+  try{
+    const result=await p45post('/planning/versions/'+id+'/restore',{confirm:true,preview_token:preview.preview_token});
+    if(current())status.textContent=`Restored ${result.restored_count} classes to the working draft.`;
+  }catch(error){if(current()){status.classList.add('error');status.textContent=p45error(error);}}
+  finally{dialog.close();}
+ };
+ dialog.showModal();close.focus();
+}
+function notificationTitle(row){
+ const kind={moved:'moved',removed:'removed',added:'added'};
+ return row.details.course_code+' '+(kind[row.details.kind]||'moved');
+}
+function setNotificationCount(rows){
+ const unread=rows.filter(row=>!row.read_at).length;
+ const count=document.getElementById('notification-count'),trigger=document.getElementById('notification-toggle');
+ count.textContent=unread;
+ trigger.setAttribute('aria-label','Notifications'+(unread?' · '+unread+' unread':''));
+}
+let notificationReadVersion=0;
+async function refreshNotificationCount(){
+ const trigger=document.getElementById('notification-toggle'),session=tokenFromStorage();
+ if(!session||!trigger||trigger.hidden||!['student','instructor'].includes(tokenPayload?.role))return;
+ const version=++notificationReadVersion;
+ try{
+  const rows=await api('/planning/notifications');
+  if(version===notificationReadVersion&&session===tokenFromStorage())setNotificationCount(rows);
+ }catch(_){}
+}
+globalThis.addEventListener?.('focus',refreshNotificationCount);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNotificationCount();});
 async function toggleNotificationPanel(trigger){
  let panel=document.getElementById('notification-panel');
  if(panel?.matches(':popover-open')){panel.hidePopover();return;}
@@ -3083,8 +3311,8 @@ async function toggleNotificationPanel(trigger){
  try{
   const rows=await api('/planning/notifications');if(session!==tokenFromStorage()){panel.hidePopover();return;}
   const render=()=>{
-   const unread=rows.filter(row=>!row.read_at).length;const count=document.getElementById('notification-count');count.textContent=unread;count.hidden=false;
-   panel.querySelector('[data-notification-body]').innerHTML=rows.length?rows.map(row=>`<article class="notification-panel-item"><div><h3>${p45esc(row.details.course_code)} moved</h3><span class="planning-badge">${row.read_at?'Read':'New'}</span></div><p><strong>Before</strong> ${p45esc(sprint6Placement(row.details.before))}</p><p><strong>After</strong> ${p45esc(sprint6Placement(row.details.after))}</p>${row.read_at?'':`<button class="btn sm" data-notification-read="${row.id}">Mark as read</button>`}</article>`).join(''):'<div class="notification-empty"><strong>You’re all caught up</strong><p>No timetable notifications yet.</p></div>';
+   notificationReadVersion++;setNotificationCount(rows);
+   panel.querySelector('[data-notification-body]').innerHTML=rows.length?rows.map(row=>`<article class="notification-panel-item"><div><h3>${p45esc(notificationTitle(row))}</h3><span class="planning-badge">${row.read_at?'Read':'New'}</span></div><p><strong>Before</strong> ${p45esc(sprint6Placement(row.details.before))}</p><p><strong>After</strong> ${p45esc(sprint6Placement(row.details.after))}</p>${row.read_at?'':`<button class="btn sm" data-notification-read="${row.id}">Mark as read</button>`}</article>`).join(''):'<div class="notification-empty"><strong>You’re all caught up</strong><p>No timetable notifications yet.</p></div>';
    panel.querySelectorAll('[data-notification-read]').forEach(button=>button.onclick=async()=>{button.disabled=true;try{await p45post('/planning/notifications/'+button.dataset.notificationRead+'/read',{},'PUT');if(session!==tokenFromStorage()){panel.hidePopover();return;}rows.find(row=>String(row.id)===button.dataset.notificationRead).read_at=new Date().toISOString();render();panel.querySelector('[data-close-notifications]').focus();}catch(error){button.disabled=false;showToast(p45error(error));}});
   };render();
  }catch(error){if(session===tokenFromStorage())panel.querySelector('[data-notification-body]').textContent=p45error(error);}
@@ -3106,7 +3334,7 @@ async function renderUniversityData(){
   const data=await api('/university/catalog');if(!current())return;
   const people=[...new Map(data.meetings.map(r=>[r.instructor_id,{id:r.instructor_id,name:r.instructor_name}])).values()];
   const courses=[...new Map(data.meetings.map(r=>[r.course_id,{id:r.course_id,code:r.course_code,name:r.course_name}])).values()];
-  content.innerHTML=`<header class="s7-heading"><div><span class="eyebrow">COMPLETE DOCUMENT IMPORT</span><h2>University data</h2><p>${s7Esc(data.source_name)} · ${s7Esc(data.term)} · ${data.summary.pages} pages retained in the database</p></div></header><section class="s7-panel"><div class="s7-panel-title"><h3>${data.summary.courses} courses · ${data.summary.instructors} instructors · ${data.summary.rooms} room labels</h3></div><p>${data.summary.sections} source sections · ${data.summary.meetings} section meetings. Your personal timetable is kept separately.</p><p class="planning-notice">The PDF has no student cohort roster or room capacities. Sections are stored separately from student groups. Create real groups, then link their source sections below. Unknown room capacities must be configured before automatic scheduling.</p><div class="planning-actions"><button class="btn" data-open-groups>Student groups</button><button class="btn" data-open-rooms>Configure rooms</button><button class="btn" data-open-generator>Generate timetable</button></div></section><section class="s7-panel" style="margin-top:16px"><div class="planning-actions" data-source-tabs>${['Courses','Instructors','Sections','Rooms','Meetings'].map(t=>`<button class="btn" data-source-tab="${t}">${t}</button>`).join('')}</div><label class="planning-field" style="margin-top:12px">Search<input type="search" data-source-search placeholder="Course, section, instructor or room"></label><p data-source-status role="status"></p><div data-source-results></div><div class="planning-actions" style="margin-top:14px"><button class="btn" data-source-prev>Previous</button><span data-source-count></span><button class="btn" data-source-next>Next</button></div></section>`;
+  content.innerHTML=`<header class="s7-heading"><div><span class="eyebrow">COMPLETE DOCUMENT IMPORT</span><h2>University data</h2><p>${s7Esc(data.source_name)} · ${s7Esc(data.term)} · ${data.summary.pages} pages retained in the database</p></div></header>${data.snapshot_needs_verification?'<p class="planning-notice" role="status">This snapshot predates the source verification upgrade. Reconcile it against the original PDF before relying on exact times and labels.</p>':''}<section class="s7-panel"><div class="s7-panel-title"><h3>${data.summary.courses} courses · ${data.summary.instructors} instructors · ${data.summary.rooms} room labels</h3></div><p>${data.summary.sections} source sections · ${data.summary.meetings} section meetings. Your personal timetable is kept separately.</p><p class="planning-notice">The PDF has no student cohort roster or room capacities. Sections are stored separately from student groups. Create real groups, then link their source sections below. Unknown room capacities must be configured before automatic scheduling.</p><div class="planning-actions"><button class="btn" data-open-groups>Student groups</button><button class="btn" data-open-rooms>Configure rooms</button><button class="btn" data-open-generator>Generate timetable</button></div></section><section class="s7-panel" style="margin-top:16px"><div class="planning-actions" data-source-tabs>${['Courses','Instructors','Sections','Rooms','Meetings'].map(t=>`<button class="btn" data-source-tab="${t}">${t}</button>`).join('')}</div><label class="planning-field" style="margin-top:12px">Search<input type="search" data-source-search placeholder="Course, section, instructor or room"></label><p data-source-status role="status"></p><div data-source-results></div><div class="planning-actions" style="margin-top:14px"><button class="btn" data-source-prev>Previous</button><span data-source-count></span><button class="btn" data-source-next>Next</button></div></section>`;
   content.querySelector('[data-open-groups]').onclick=()=>stage2aNavigate('groups');content.querySelector('[data-open-generator]').onclick=()=>stage2aNavigate('generate');
   content.querySelector('[data-open-rooms]').onclick=()=>stage2aNavigate('rooms');
   let tab='Sections',page=0;const search=content.querySelector('[data-source-search]'),results=content.querySelector('[data-source-results]');
@@ -3120,32 +3348,69 @@ async function renderUniversityData(){
    else if(tab==='Instructors'){headers=['Instructor'];body=list.map(r=>`<tr><td>${s7Esc(r.name)}</td></tr>`);}
    else if(tab==='Rooms'){headers=['Room','Building','Configured capacity'];body=list.map(r=>`<tr><td>${s7Esc(r.name)}</td><td>${s7Esc(r.building)}</td><td>${r.capacity==null?'Not provided':s7Esc(r.capacity)}</td></tr>`);}
    else if(tab==='Meetings'){headers=['Course / section','Instructor','Day / time','Room','PDF page'];body=list.map(r=>`<tr><td>${s7Esc(r.course_code)} [${s7Esc(r.section_code)}]</td><td>${s7Esc(r.instructor_name)}</td><td>${s7Esc(DAYS[r.day_of_week])} ${s7Esc(formatTime(r.start_time))}–${s7Esc(formatTime(r.end_time))}</td><td>${s7Esc(r.room_name)}</td><td>${r.source_page}</td></tr>`);}
-   else{headers=['Course / section','Instructor','Meetings','Student group','Action'];body=list.map(r=>`<tr data-source-section="${r.id}"><td><strong>${s7Esc(r.course_code)} [${s7Esc(r.code)}]</strong><small>${s7Esc(r.course_name)}</small></td><td><select data-section-teacher>${r.instructor_ids.map(id=>`<option value="${id}">${s7Esc(teacherName(id))}</option>`).join('')}</select></td><td>${r.sessions_per_week}</td><td><select data-section-group><option value="">Choose a real group</option>${data.groups.map(g=>p45option(g.id,g.name+' · '+g.academic_year,r.group_ids.length===1?r.group_ids[0]:'')).join('')}</select><small data-linked-groups>${r.group_ids.length?'Linked: '+s7Esc(data.groups.filter(g=>r.group_ids.includes(g.id)).map(g=>g.name).join(', ')||'inactive group'):'No group linked'}</small></td><td><div class="planning-actions"><button class="btn" data-link-source-group>Link group</button><button class="btn primary" data-add-source-load>Add teaching load</button></div></td></tr>`);}
+   else{
+    headers=['Course / section','Instructor workload','Student group','Actions'];
+    body=list.map(section=>{
+     const groupTitle=id=>{
+      const group=data.groups.find(item=>item.id===id);
+      return group?group.name+' · '+group.academic_year:'Inactive group';
+     };
+     const workload=(section.teachers||[]).map(t=>`<li><strong>${s7Esc(teacherName(t.instructor_id))}</strong><small>${t.sessions} classes · ${s7Esc(s7Minutes(t.minutes))} per week</small></li>`).join('');
+     const links=section.group_ids.map(id=>`<li><span>${s7Esc(groupTitle(id))}</span> <button class="btn sm" data-unlink-source-group="${id}">Unlink group</button></li>`).join('');
+     const loads=(section.loads||[]).map(load=>`<li><span>${s7Esc(teacherName(load.instructor_id))} · ${s7Esc(load.group_name)}${load.is_active?'':' · inactive'}</span> <button class="btn sm" data-remove-source-load="${load.id}">Remove load</button></li>`).join('');
+     return `<tr data-source-section="${section.id}"><td><strong>${s7Esc(section.course_code)} [${s7Esc(section.code)}]</strong><small>${s7Esc(section.course_name)}</small></td>
+       <td><ul>${workload}</ul>${section.shared_meetings?'<small>Shared class: review the PDF before adding loads.</small>':''}</td><td><select data-section-group aria-label="Student group"><option value="">Choose a real group</option>${data.groups.map(g=>p45option(g.id,groupTitle(g.id),section.group_ids.length===1?section.group_ids[0]:'')).join('')}</select>
+       ${links?`<details><summary>Linked groups (${section.group_ids.length})</summary><ul>${links}</ul></details>`:'<small>No group linked</small>'}</td>
+       <td><div class="planning-actions"><button class="btn" data-link-source-group>Link group</button><button class="btn primary" data-add-source-load ${section.shared_meetings?'disabled':''}>Add section loads</button></div>
+       ${loads?`<details><summary>Saved loads (${section.loads.length})</summary><ul>${loads}</ul></details>`:''}</td></tr>`;
+    });
+   }
    results.innerHTML=`<div class="s7-table-scroll" tabindex="0"><table class="s7-table"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${body.join('')||'<tr><td colspan="5">No matching records</td></tr>'}</tbody></table></div>`;
    content.querySelector('[data-source-count]').textContent=`${count? page*25+1:0}–${Math.min((page+1)*25,count)} of ${count}`;content.querySelector('[data-source-prev]').disabled=page===0;content.querySelector('[data-source-next]').disabled=(page+1)*25>=count;
-   results.querySelectorAll('[data-add-source-load],[data-link-source-group]').forEach(button=>{
+   results.querySelectorAll('[data-add-source-load],[data-link-source-group],[data-unlink-source-group],[data-remove-source-load]').forEach(button=>{
     button.onclick=async()=>{
-     const row=button.closest('tr'), groupId=row.querySelector('[data-section-group]').value;
+     const row=button.closest('tr'),select=row.querySelector('[data-section-group]');
      const feedback=content.querySelector('[data-source-status]');
-     if(!groupId){feedback.textContent='Choose a real student group first.';row.querySelector('[data-section-group]').focus();return;}
      const section=data.sections.find(item=>item.id===row.dataset.sourceSection);
      const path='/university/sections/'+section.id;
-     const createLoad=button.hasAttribute('data-add-source-load');
-     row.querySelectorAll('button').forEach(control=>control.disabled=true);
+     const unlink=button.dataset.unlinkSourceGroup,remove=button.dataset.removeSourceLoad;
+     const createLoad=button.hasAttribute('data-add-source-load'),groupId=unlink||select.value;
+     if(!groupId&&!remove){feedback.textContent='Choose a real student group first.';select.focus();return;}
+     if(unlink&&!confirm('Unlink this group and remove its loads from this section? Review the working draft afterwards.'))return;
+     if(remove&&!confirm('Remove this instructor’s load? Review the working draft afterwards.'))return;
+     const controls=[...row.querySelectorAll('button:not(:disabled)')];
+     controls.forEach(control=>control.disabled=true);
      try{
-      if(createLoad){
-       await p45post(path+'/teaching-load',{group_id:groupId,instructor_id:row.querySelector('[data-section-teacher]').value});
+      let message;
+      if(unlink){
+       await api(path+'/group/'+unlink,{method:'DELETE'});
+       section.group_ids=section.group_ids.filter(id=>id!==unlink);
+       section.loads=section.loads.filter(load=>load.group_id!==unlink);
+       message='Group unlinked and its source loads removed. Review the working draft.';
+      }else if(remove){
+       await api('/teaching-loads/'+remove,{method:'DELETE'});
+       section.loads=section.loads.filter(load=>load.id!==remove);
+       message='Teaching load removed. Review the working draft.';
       }else{
-       await p45post(path+'/group',{group_id:groupId},'PUT');
+       if(createLoad){
+        const {loads}=await p45post(path+'/teaching-load',{group_id:groupId});
+        const group=data.groups.find(item=>item.id===groupId);
+        for(const load of loads){
+         if(!section.loads.some(saved=>saved.id===load.id))section.loads.push({...load,group_name:group.name,academic_year:group.academic_year});
+        }
+        message='Section loads saved for all assigned instructors. Open Generate timetable.';
+       }else{
+        await p45post(path+'/group',{group_id:groupId},'PUT');
+        message='Group linked for statistics.';
+       }
+       if(!section.group_ids.includes(groupId))section.group_ids.push(groupId);
       }
       if(!current())return;
-      if(!section.group_ids.includes(groupId))section.group_ids.push(groupId);
-      row.querySelector('[data-linked-groups]').textContent='Linked: '+data.groups.filter(group=>section.group_ids.includes(group.id)).map(group=>group.name).join(', ');
-      feedback.textContent=createLoad
-       ?'Teaching load saved. Open Generate timetable, use Saved teaching loads, then review and publish the draft.'
-       :'Group linked for statistics. Add a teaching load to use this section in generation.';
+      draw();
+      feedback.textContent=message;
+      results.querySelector('[data-source-section="'+section.id+'"] [data-section-group]')?.focus();
      }catch(error){if(current())feedback.textContent=p45error(error);}
-     finally{row.querySelectorAll('button').forEach(control=>control.disabled=false);}
+     finally{controls.forEach(control=>control.disabled=false);}
     };
    });
   }
@@ -3158,7 +3423,7 @@ function openPlanningSessionDetails(id,trigger){
  const row=planningRows.find(r=>String(r.id)===String(id));if(!row)return;
  const official=tokenPayload?.role!=='admin'||planningSource==='published';
  const dialog=document.createElement('dialog');dialog.id='planning-session-dialog';dialog.className='campus-session-dialog';dialog.setAttribute('aria-labelledby','planning-session-title');dialog.setAttribute('aria-describedby','planning-session-description');
- const facts=[['Day',DAYS[row.day_of_week]],['Time',formatTime(row.start_time)+'–'+formatTime(row.end_time)],['Group',row.group_name],['Room',row.room_name],['Instructor',row.instructor_name||row.instructor_email],['Schedule',official?'Official publication':row.is_locked?'Working draft · Locked placement':'Working draft']];
+ const facts=[['Day',DAYS[row.day_of_week]],['Time',formatTime(row.start_time)+'–'+formatTime(row.end_time)],[row.section_code?'Section':'Group',row.section_code||row.group_name],['Room',row.room_name],['Instructor',row.instructor_name||row.instructor_email],['Schedule',official?'Official publication':row.is_locked?'Working draft · Locked placement':'Working draft']];
  dialog.innerHTML=`<span class="eyebrow">CLASS DETAILS</span><h2 id="planning-session-title">${p45esc(row.course_code)}</h2><p id="planning-session-description">${p45esc(row.course_name)}</p><dl class="campus-session-facts">${facts.map(([label,value])=>`<div><dt>${p45esc(label)}</dt><dd>${p45esc(value||'Not specified')}</dd></div>`).join('')}</dl><div class="planning-actions"><button type="button" class="btn primary" autofocus>Close details</button></div>`;
  document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{dialog.remove();if(trigger?.isConnected)trigger.focus();},{once:true});dialog.showModal();
  if(tokenPayload?.role==='instructor'&&supportsRoute('/planning/change-options/{schedule_id}','get')) addChangeRequestForm(dialog,row);
@@ -3166,7 +3431,40 @@ function openPlanningSessionDetails(id,trigger){
 function p45publish(onPublished){
  if(document.getElementById('planning-publish-dialog'))return;
  const trigger=document.activeElement;
- const dialog=document.createElement('dialog');dialog.id='planning-publish-dialog';dialog.setAttribute('aria-label','Publish timetable');dialog.className='planning-dialog';dialog.innerHTML=`<span class="eyebrow">OFFICIAL TIMETABLE</span><h2>Publish the current draft?</h2><p>The server will check rooms, availability, overlaps and workload limits. Students and instructors will receive this version. Later draft edits will not change it.</p><p class="planning-notice error" data-error hidden></p><div class="planning-actions"><button class="btn" data-cancel>Cancel</button><button class="btn primary" data-confirm>Validate & publish</button></div>`;document.body.append(dialog);dialog.showModal();dialog.querySelector('[data-cancel]').focus();let busy=false;dialog.oncancel=e=>{if(busy)e.preventDefault();};dialog.addEventListener('close',()=>{dialog.remove();if(trigger?.isConnected)trigger.focus();});dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();dialog.querySelector('[data-confirm]').onclick=async()=>{if(busy)return;busy=true;dialog.querySelectorAll('button').forEach(b=>b.disabled=true);try{const r=await p45post('/planning/publish',{confirm:true});dialog.close();const message=`Version ${r.version} published · ${r.published_count} classes. Personal timetables are now updated.`;if(typeof onPublished==='function'){onPublished(message);}else{await renderTimetable();p45notice(message);}}catch(e){const el=dialog.querySelector('[data-error]');el.hidden=false;el.textContent=p45error(e);}finally{busy=false;dialog.querySelectorAll('button').forEach(b=>b.disabled=false);}};
+ const dialog=document.createElement('dialog');
+ dialog.id='planning-publish-dialog';
+ dialog.setAttribute('aria-label','Publish timetable');
+ dialog.className='planning-dialog';
+ dialog.innerHTML=`<span class="eyebrow">OFFICIAL TIMETABLE</span><h2>Publish the current draft?</h2><p>The server will check rooms, availability, overlaps and workload limits. Students and instructors will receive this version. Later draft edits will not change it.</p><p class="planning-notice error" data-error role="alert" hidden></p><div class="planning-actions"><button class="btn" data-cancel>Cancel</button><button class="btn primary" data-confirm>Validate & publish</button></div>`;
+ const cancel=dialog.querySelector('[data-cancel]'),confirm=dialog.querySelector('[data-confirm]');
+ const error=dialog.querySelector('[data-error]');
+ let publishing=false;
+ dialog.oncancel=event=>{if(publishing)event.preventDefault();};
+ dialog.addEventListener('close',()=>{dialog.remove();if(trigger?.isConnected)trigger.focus();});
+ cancel.onclick=()=>dialog.close();
+ confirm.onclick=async()=>{
+  if(publishing)return;
+  publishing=true;
+  cancel.disabled=confirm.disabled=true;
+  confirm.textContent='Publishing…';
+  error.hidden=true;
+  let result;
+  try{result=await p45post('/planning/publish',{confirm:true});}
+  catch(failure){
+   error.textContent=p45error(failure);error.hidden=false;
+   publishing=false;
+   cancel.disabled=confirm.disabled=false;
+   confirm.textContent='Validate & publish';
+   return;
+  }
+  dialog.close();
+  const message=`Version ${result.version} published · ${result.published_count} classes. Personal timetables are now updated.`;
+  if(typeof onPublished==='function')await onPublished(message);
+  else{await renderTimetable();p45notice(message);}
+ };
+ document.body.append(dialog);
+ dialog.showModal();
+ cancel.focus();
 }
 
 function campusGenerationLayout(content,status,loads,term){
@@ -3217,30 +3515,93 @@ async function renderPlanningGenerateView(){
  <section class="planning-card"><span class="eyebrow">02 / SOFT PREFERENCES</span><h3>Shape the teaching week</h3><form id="plan-preferences"><label class="planning-check"><input type="checkbox" name="avoid_early" ${prefs.avoid_early?'checked':''}> Avoid early classes when possible</label><label class="planning-field">Preferred start time<input type="time" name="earliest_preferred" required value="${prefs.earliest_preferred.slice(0,5)}"></label><label class="planning-check"><input type="checkbox" name="minimize_gaps" ${prefs.minimize_gaps?'checked':''}> Minimize gaps within a teaching day</label><label class="planning-check"><input type="checkbox" name="balance_days" ${prefs.balance_days?'checked':''}> Spread classes across weekdays</label><label class="planning-field">Preferred maximum classes per group per day<input type="number" name="max_classes_per_day" required min="1" max="14" value="${prefs.max_classes_per_day}"></label><details><summary>Preference weights</summary><div class="planning-rule-grid">${[['early_weight','Early classes'],['gap_weight','Gaps'],['balance_weight','Day balance'],['daily_weight','Daily load']].map(([name,label])=>`<label class="planning-field">${label}<input type="number" name="${name}" min="0" max="10" required value="${prefs[name]}"></label>`).join('')}</div></details><p class="planning-helper">Soft preferences never override hard rules. The basic solver uses ranked choices; it does not guarantee a globally optimal timetable.</p><div class="planning-actions"><button class="btn" type="submit">Save preferences</button><button class="btn" type="button" id="plan-defaults">Restore defaults</button></div></form></section></div>
  <section class="planning-card"><h3>Teaching period</h3><form id="plan-term"><label class="planning-field">First teaching date<input type="date" name="start" value="${term.start||''}"></label><label class="planning-field">Last teaching date<input type="date" name="end" value="${term.end||''}"></label><p>Leave dates empty for an unbounded recurring timetable. Publication saves its own copy of these dates.</p><button class="btn" type="submit">Save teaching period</button></form></section><section class="planning-card"><span class="eyebrow">03 / HARD ROOM RULES</span><h3>The right room for every course</h3><p class="planning-helper">Each course requires a lecture or practical room. Capacity must also fit the group. Unclassified rooms are excluded.</p><div class="planning-rule-grid">${rules.map(r=>`<label class="planning-field">${p45esc(r.code)} · ${p45esc(r.name)}<select data-course-rule="${r.course_id}">${p45option('','Use teaching delivery mode',r.room_type||'')}${p45option('practical','Practical',r.room_type)}${p45option('lecture','Lecture',r.room_type)}</select><span>Required laboratory features (comma separated)</span><input data-rule-features="${r.course_id}" value="${p45esc((r.required_features||[]).join(', '))}" placeholder="computer-lab, chemical-lab"></label>`).join('')||'<p>Create a course first.</p>'}</div><button class="btn" id="plan-save-rules">Save room requirements</button></section>
  <section class="planning-card"><div class="planning-section-title"><h3>Drafts & publications</h3><span>Latest 12 versions</span></div><div class="planning-table-wrap"><table class="planning-table"><thead><tr><th>Version</th><th>State</th><th>Created</th><th>Classes</th></tr></thead><tbody>${status.versions.map(v=>`<tr><td>v${v.id}</td><td><span class="planning-badge">${v.kind}</span></td><td>${p45date(v.created_at)}</td><td>${v.class_count}</td></tr>`).join('')||'<tr><td colspan="4">No generated or published versions yet.</td></tr>'}</tbody></table></div></section>`;
- const termForm=content.querySelector('#plan-term');termForm.onsubmit=async e=>{e.preventDefault();const button=termForm.querySelector('button');button.disabled=true;try{await p45post('/planning/term',{start:termForm.start.value||null,end:termForm.end.value||null},'PUT');const savedPeriod=content.querySelector('#generator-period-summary');if(savedPeriod)savedPeriod.textContent=termForm.start.value||termForm.end.value?(termForm.start.value||'No start date')+' — '+(termForm.end.value||'No end date'):'No date limits';p45notice('Teaching period saved.');}catch(error){p45notice(p45error(error),'error');}finally{button.disabled=false;}};
+ const termForm=content.querySelector('#plan-term');termForm.onsubmit=async e=>{e.preventDefault();const button=termForm.querySelector('button');button.disabled=true;try{const selected={start:termForm.start.value||null,end:termForm.end.value||null};await p45post('/planning/term',selected,'PUT');Object.assign(term,selected);const savedPeriod=content.querySelector('#generator-period-summary');if(savedPeriod)savedPeriod.textContent=termForm.start.value||termForm.end.value?(termForm.start.value||'No start date')+' — '+(termForm.end.value||'No end date'):'No date limits';p45notice('Teaching period saved.');}catch(error){p45notice(p45error(error),'error');}finally{button.disabled=false;}};
  const form=content.querySelector('#plan-preferences');
  const readPrefs=()=>({avoid_early:form.avoid_early.checked,earliest_preferred:form.earliest_preferred.value,minimize_gaps:form.minimize_gaps.checked,balance_days:form.balance_days.checked,max_classes_per_day:Number(form.max_classes_per_day.value),early_weight:Number(form.early_weight.value),gap_weight:Number(form.gap_weight.value),balance_weight:Number(form.balance_weight.value),daily_weight:Number(form.daily_weight.value)});
- form.onsubmit=async e=>{e.preventDefault();if(form.dataset.busy)return;form.dataset.busy='1';const submit=form.querySelector('[type=submit]');submit.disabled=true;try{await p45post('/planning/settings',readPrefs(),'PUT');p45notice('Generation preferences saved.');}catch(err){p45notice(p45error(err),'error');}finally{delete form.dataset.busy;submit.disabled=false;}};
+ let savedPrefs=JSON.stringify(readPrefs());
+ form.onsubmit=async e=>{e.preventDefault();if(form.dataset.busy)return;form.dataset.busy='1';const submit=form.querySelector('[type=submit]');submit.disabled=true;try{const selected=readPrefs();await p45post('/planning/settings',selected,'PUT');savedPrefs=JSON.stringify(selected);p45notice('Generation preferences saved.');}catch(err){p45notice(p45error(err),'error');}finally{delete form.dataset.busy;submit.disabled=false;}};
  content.querySelector('#plan-defaults').onclick=async()=>{try{await p45post('/planning/settings',{avoid_early:false,earliest_preferred:'09:00',minimize_gaps:true,balance_days:true,max_classes_per_day:4,early_weight:2,gap_weight:3,balance_weight:1,daily_weight:2},'PUT');await renderGenerateView();p45notice('Default preferences restored and saved.');}catch(e){p45notice(e.message,'error');}};
- const saveRules=()=>Promise.all([...content.querySelectorAll('[data-course-rule]')].map(el=>el.value?p45post('/planning/course-rules/'+el.dataset.courseRule,{room_type:el.value,required_features:content.querySelector('[data-rule-features="'+el.dataset.courseRule+'"]').value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)},'PUT'):api('/planning/course-rules/'+el.dataset.courseRule,{method:'DELETE'})));
- content.querySelector('#plan-save-rules').onclick=async()=>{try{await saveRules();p45notice('Room requirements saved.');}catch(e){p45notice(e.message,'error');}};
- function addRow(){const row=document.createElement('div');row.className='planning-assignment';row.innerHTML=`<label>Course<select name="course_id">${(cachedData.courses||[]).filter(r=>r.is_active).map(r=>p45option(r.id,r.code+' · '+r.name)).join('')}</select></label><label>Group<select name="group_id">${(cachedData.groups||[]).filter(r=>r.is_active).map(r=>p45option(r.id,(r.code||r.name)+(r.academic_year?' · '+r.academic_year:''))).join('')}</select></label><label>Instructor<select name="instructor_id">${(cachedData.instructors||[]).filter(r=>r.is_active).map(r=>p45option(r.id,r.full_name||r.email)).join('')}</select></label><label>Classes / week<input type="number" name="sessions_per_week" min="1" max="14" value="1"></label><label>Minutes<input type="number" name="session_minutes" min="1" max="1440" value="50"></label><button class="btn sm" data-remove>Remove</button>`;row.querySelector('[data-remove]').onclick=()=>row.remove();content.querySelector('#plan-assignment-rows').append(row);}
+ const ruleInputs=[...content.querySelectorAll('[data-course-rule]')];
+ const readRule=input=>{
+  const raw=content.querySelector('[data-rule-features="'+input.dataset.courseRule+'"]').value;
+  const features=[...new Set(raw.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean))].sort();
+  return {room_type:input.value,required_features:features};
+ };
+ const savedRules=new Map(ruleInputs.map(input=>[input.dataset.courseRule,JSON.stringify(readRule(input))]));
+ const ruleEdits=()=>ruleInputs.filter(input=>savedRules.get(input.dataset.courseRule)!==JSON.stringify(readRule(input)));
+ const rulesButton=content.querySelector('#plan-save-rules');
+ rulesButton.onclick=async()=>{
+  rulesButton.disabled=true;
+  try{
+   const edits=ruleEdits();
+   if(!edits.length){p45notice('Room requirements are already saved.');return;}
+   const changes=Object.fromEntries(edits.map(input=>{
+    const rule=readRule(input);
+    if(!rule.room_type&&rule.required_features.length)throw Error('Choose a room type before saving required laboratory features.');
+    return [input.dataset.courseRule,rule.room_type?rule:null];
+   }));
+   const impact=await p45post('/planning/draft-impact',{rules:changes});
+   if(impact.conflicts.length&&!confirm('Changing room rules affects these classes:\n'+draftImpactText(impact)+'\n\nSave the room rules?'))return;
+   if(activeView!=='generate'||version!==planningLoadId||session!==tokenFromStorage())return;
+   await p45post('/planning/course-rules',changes,'PUT');
+   for(const input of edits){
+    const saved=changes[input.dataset.courseRule]||{room_type:'',required_features:[]};
+    savedRules.set(input.dataset.courseRule,JSON.stringify(saved));
+   }
+   p45notice('Room requirements saved.');
+  }catch(e){p45notice(p45error(e),'error');}
+  finally{rulesButton.disabled=false;}
+ };
+ function addRow(){const row=document.createElement('div');row.className='planning-assignment';row.innerHTML=`<label>Course<select name="course_id" required><option value="">Choose a course</option>${(cachedData.courses||[]).filter(r=>r.is_active).map(r=>p45option(r.id,r.code+' · '+r.name)).join('')}</select></label><label>Group<select name="group_id" required><option value="">Choose a group</option>${(cachedData.groups||[]).filter(r=>r.is_active).map(r=>p45option(r.id,(r.code||r.name)+(r.academic_year?' · '+r.academic_year:''))).join('')}</select></label><label>Instructor<select name="instructor_id" required><option value="">Choose an instructor</option>${(cachedData.instructors||[]).filter(r=>r.is_active).map(r=>p45option(r.id,r.full_name||r.email)).join('')}</select></label><label>Classes / week<input type="number" name="sessions_per_week" min="1" max="14" value="1"></label><label>Minutes<select name="session_minutes" required>${durationOptions()}</select></label><button class="btn sm" data-remove>Remove</button>`;row.querySelector('[data-remove]').onclick=()=>row.remove();content.querySelector('#plan-assignment-rows').append(row);}
  content.querySelector('#plan-add-assignment').onclick=addRow;
  content.querySelector('#plan-assignment-source').onchange=e=>{const manual=e.target.value==='manual';content.querySelector('#plan-append-option').hidden=manual;content.querySelector('#plan-assignment-rows').hidden=!manual;content.querySelector('#plan-add-assignment').hidden=!manual;if(manual&&!content.querySelector('.planning-assignment'))addRow();};
  content.querySelector('#plan-review').onclick=()=>{planningSource='draft';stage2aNavigate('timetable');};
  content.querySelector('#plan-run').onclick=async e=>{const button=e.currentTarget;if(button.dataset.busy)return;button.dataset.busy='1';button.disabled=true;button.textContent='Building draft…';content.querySelector('#plan-progress-bar').hidden=false;content.querySelector('#plan-progress').textContent='Checking requirements and finding hard-valid placements…';try{
   if(!form.reportValidity())return;
+  const prefsChanged=JSON.stringify(readPrefs())!==savedPrefs;
+  if(prefsChanged||ruleEdits().length){
+   content.querySelector('[data-generator-step="'+(prefsChanged?2:1)+'"]').click();
+   throw Error('Save your changes before generating. Generation uses saved preferences and room rules.');
+  }
+  if((termForm.start.value||null)!==term.start||(termForm.end.value||null)!==term.end){
+   content.querySelector('[data-generator-step="1"]').click();
+   throw Error('Save the teaching period before generating.');
+  }
   let assignments=null;
   if(content.querySelector('#plan-assignment-source').value==='manual'){
-   assignments=[...content.querySelectorAll('.planning-assignment')].map(row=>Object.fromEntries([...row.querySelectorAll('[name]')].map(el=>[el.name,el.type==='number'?Number(el.value):el.value])));
+   assignments=[...content.querySelectorAll('.planning-assignment')].map(row=>Object.fromEntries([...row.querySelectorAll('[name]')].map(el=>[el.name,['session_minutes','sessions_per_week'].includes(el.name)?Number(el.value):el.value])));
    if(!assignments.length)throw Error('Add at least one assignment.');
+   if(assignments.some(row=>!row.course_id||!row.group_id||!row.instructor_id||!row.session_minutes||!Number.isInteger(row.sessions_per_week)||row.sessions_per_week<1||row.sessions_per_week>14)){
+    content.querySelector('[data-generator-step="0"]').click();
+    throw Error('Choose a course, group, instructor and duration for every assignment. Enter 1–14 classes per week.');
+   }
   }
   const appendMissing=assignments===null&&content.querySelector('#plan-append-missing').checked;
+  const payload={assignments,replace_existing:!appendMissing,...(appendMissing?{append_missing:true}:{})};
+  if(supportsRoute('/planning/generate/check','post')){
+   const preview=await p45post('/planning/generate/check',payload);
+   if(activeView!=='generate'||version!==planningLoadId||session!==tokenFromStorage())return;
+   if(preview.conflicts.length){
+    const notice=document.getElementById('planning-notice');
+    notice.className='planning-notice error';notice.hidden=false;
+    notice.textContent='Retained classes block generation. Review these classes in the draft:';
+    const list=document.createElement('ul');
+    for(const line of draftImpactText(preview).split('\n')){
+     const item=document.createElement('li');item.textContent=line;list.append(item);
+    }
+    notice.append(list);
+    if(!appendMissing&&assignments===null){
+     const hint=document.createElement('p');
+     hint.textContent='If the locks belong to other assignments, try Add missing classes.';
+     notice.append(hint);
+    }
+    notice.tabIndex=-1;notice.focus();return;
+   }
+  }
   const question=appendMissing?'Add missing classes to the working draft? Review and publish the draft to update personal timetables.':'Rebuild the working draft? Unlocked draft classes are replaced. Locked classes and the official publication stay unchanged.';
   if(!confirm(question))return;
   if(session!==tokenFromStorage())throw Error('Your session has changed. Sign in again.');
-  await p45post('/planning/settings',readPrefs(),'PUT');await saveRules();
-  const result=await p45post('/planning/generate',{assignments,replace_existing:!appendMissing,...(appendMissing?{append_missing:true}:{})});
+  const result=await p45post('/planning/generate',payload);
   await refreshData(['schedules','slots']);await renderGenerateView();p45notice(`Draft updated: ${result.generated_count} new classes. Locked classes were retained. Quality score: ${result.quality.score}/100 (heuristic). ${result.log.join(' · ')}. ${result.quality.penalty>0?'Some soft preferences could not be met; all hard rules passed.':''} Review the draft before publishing.`);
  }catch(err){p45notice(p45error(err),'error');}finally{delete button.dataset.busy;button.disabled=false;button.textContent=content.querySelector('#plan-append-missing')?.checked&&content.querySelector('#plan-assignment-source')?.value==='loads'?'Add missing classes':'Generate updated draft';if(content.querySelector('#plan-progress-bar'))content.querySelector('#plan-progress-bar').hidden=true;if(content.querySelector('#plan-progress'))content.querySelector('#plan-progress').textContent='';}};
  campusGenerationLayout(content,status,loads,term);
@@ -3249,21 +3610,43 @@ async function renderPlanningGenerateView(){
 async function appendStudentLinks(){
  if(!supportsRoute('/planning/student-links','get'))return;
  try{const [students,groups]=await Promise.all([api('/planning/student-links'),api('/student-groups')]);if(activeView!=='users'||tokenPayload?.role!=='admin')return;
- document.getElementById('student-group-access')?.remove();const section=document.createElement('section');section.id='student-group-access';section.className='planning-card';section.innerHTML=`<span class="eyebrow">PERSONAL TIMETABLE ACCESS</span><h3>Connect students to their groups</h3><p class="planning-helper">Only administrators can assign a group. Students see only that group in the published timetable.</p>${students.map(s=>`<form class="planning-link-form" data-student="${s.user_id}"><label>${p45esc(s.email)}<select name="group_id" required><option value="">Choose a group</option>${groups.filter(g=>g.is_active).map(g=>p45option(g.id,(g.code||g.name)+(g.academic_year?' · '+g.academic_year:''),s.group_id)).join('')}</select></label><button class="btn" type="submit">Save group</button><span role="status"></span></form>`).join('')||'<p>Create an account with the student role above to link a group.</p>'}`;document.getElementById('content').append(section);
- section.querySelectorAll('form').forEach(form=>form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector('button'),status=form.querySelector('[role=status]');button.disabled=true;try{await p45post('/planning/student-links/'+form.dataset.student,{group_id:form.group_id.value},'PUT');status.textContent='Group saved';}catch(err){status.textContent=err.message;}finally{button.disabled=false;}});
+ document.getElementById('student-group-access')?.remove();const section=document.createElement('section');section.id='student-group-access';section.className='planning-card';section.innerHTML=`<span class="eyebrow">PERSONAL TIMETABLE ACCESS</span><h3>Connect students to their groups</h3><p class="planning-helper">Only administrators can assign a group. Students see only that group in the published timetable.</p>${students.map(s=>`<form class="planning-link-form" data-student="${s.user_id}"><label>${p45esc(s.email)}<select name="group_id" required><option value="">Choose a group</option>${groups.filter(g=>g.is_active).map(g=>p45option(g.id,(g.code||g.name)+(g.academic_year?' · '+g.academic_year:''),s.group_id)).join('')}</select></label><div class="planning-actions"><button class="btn" type="submit">Save group</button><button class="btn" type="button" data-unlink ${s.group_id?'':'disabled'}>Unlink</button></div><span role="status"></span></form>`).join('')||'<p>Create an account with the student role above to link a group.</p>'}`;document.getElementById('content').append(section);
+ section.querySelectorAll('form').forEach(form=>{
+  const save=form.querySelector('[type=submit]'),unlink=form.querySelector('[data-unlink]'),status=form.querySelector('[role=status]');
+  const change=async remove=>{
+   const wasLinked=!unlink.disabled;
+   save.disabled=unlink.disabled=true;
+   try{
+    const endpoint='/planning/student-links/'+form.dataset.student;
+    if(remove){await api(endpoint,{method:'DELETE'});form.elements.group_id.value='';}
+    else await p45post(endpoint,{group_id:form.elements.group_id.value},'PUT');
+    status.textContent=remove?'Group unlinked. Personal access has been removed.':'Group saved';
+    unlink.disabled=remove;
+   }catch(error){status.textContent=p45error(error);unlink.disabled=!wasLinked;}
+   finally{save.disabled=false;}
+  };
+  form.onsubmit=event=>{event.preventDefault();if(!save.disabled&&form.reportValidity())change(false);};
+  unlink.onclick=()=>{if(confirm('Remove this student’s access to their group timetable?'))change(true);};
+ });
  }catch(e){showNotice(e.message,'error');}
 }
 async function renderPlanningLoads(){
  const content=document.getElementById('content');content.innerHTML=campusLoadingMarkup('Loading teaching loads…');
  try{const loads=await api('/teaching-loads');if(activeView!=='loads')return;
- const options=(rows,label)=>rows.filter(r=>r.is_active!==false).map(r=>p45option(r.id,label(r))).join('');
- content.innerHTML=`<section class="planning-banner"><div><span class="eyebrow">ACADEMIC PLANNING</span><h2>Define the teaching week.</h2><p>Assign a course to a group and instructor. These saved requirements feed automatic generation.</p></div><div class="planning-banner-icon">${stage2aIcon('layers')}</div></section><div id="planning-notice" role="status" hidden></div><section class="planning-card"><h3 id="plan-load-heading">New teaching assignment</h3><form id="plan-load-form"><div class="planning-rule-grid"><label class="planning-field">Course<select name="course_id" required>${options(cachedData.courses,r=>r.code+' · '+r.name)}</select></label><label class="planning-field">Group<select name="group_id" required>${options(cachedData.groups,r=>r.code||r.name)}</select></label><label class="planning-field">Instructor<select name="instructor_id" required>${options(cachedData.instructors,r=>r.full_name||r.email)}</select></label><label class="planning-field">Delivery mode<select name="delivery_mode"><option value="lecture">Lecture</option><option value="practice">Practice</option><option value="lab">Laboratory</option></select></label><label class="planning-field">Class length, minutes<input name="session_minutes" type="number" min="1" max="1440" required value="50"></label><label class="planning-field">Classes per week<input name="sessions_per_week" type="number" min="1" max="14" required value="2"></label></div><div class="planning-actions"><button class="btn primary" type="submit">Save assignment</button><button class="btn" type="button" id="plan-load-cancel">Clear</button><button class="btn" type="button" id="plan-load-generate">Generate timetable</button></div></form></section><section class="planning-card"><h3>Saved assignments</h3><div class="planning-table-wrap"><table class="planning-table"><thead><tr><th>Course</th><th>Group</th><th>Instructor</th><th>Weekly load</th><th>Actions</th></tr></thead><tbody>${loads.map(r=>`<tr><td>${p45esc(cachedData.courses.find(c=>c.id===r.course_id)?.code||'Unknown')}</td><td>${p45esc(cachedData.groups.find(g=>g.id===r.group_id)?.name||'Unknown')}</td><td>${p45esc(cachedData.instructors.find(i=>i.id===r.instructor_id)?.full_name||cachedData.instructors.find(i=>i.id===r.instructor_id)?.email||'Unknown')}</td><td>${r.sessions_per_week} × ${r.session_minutes} min${r.is_active?'':' · inactive'}</td><td><div class="planning-actions"><button class="btn sm" data-load-edit="${r.id}">Edit</button><button class="btn sm" data-load-delete="${r.id}">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="5">No assignments yet.</td></tr>'}</tbody></table></div></section>`;
+ const options=(rows,label,placeholder)=>'<option value="">'+placeholder+'</option>'+rows.filter(r=>r.is_active!==false).map(r=>p45option(r.id,label(r))).join('');
+ content.innerHTML=`<section class="planning-banner"><div><span class="eyebrow">ACADEMIC PLANNING</span><h2>Define the teaching week.</h2><p>Assign a course to a group and instructor. These saved requirements feed automatic generation.</p></div><div class="planning-banner-icon">${stage2aIcon('layers')}</div></section><div id="planning-notice" role="status" hidden></div><section class="planning-card"><h3 id="plan-load-heading">New teaching assignment</h3><form id="plan-load-form"><div class="planning-rule-grid"><label class="planning-field">Course<select name="course_id" required>${options(cachedData.courses,r=>r.code+' · '+r.name,'Choose a course')}</select></label><label class="planning-field">Group<select name="group_id" required>${options(cachedData.groups,r=>(r.code||r.name)+(r.academic_year?' · '+r.academic_year:''),'Choose a group')}</select></label><label class="planning-field">Instructor<select name="instructor_id" required>${options(cachedData.instructors,r=>r.full_name||r.email,'Choose an instructor')}</select></label><label class="planning-field">Delivery mode<select name="delivery_mode" required><option value="">Choose a delivery mode</option><option value="lecture">Lecture</option><option value="practice">Practice</option><option value="lab">Laboratory</option></select></label><label class="planning-field">Class length, minutes<select name="session_minutes" required>${durationOptions()}</select></label><label class="planning-field">Classes per week<input name="sessions_per_week" type="number" min="1" max="14" required value="2"></label></div><div class="planning-actions"><button class="btn primary" type="submit">Save assignment</button><button class="btn" type="button" id="plan-load-cancel">Clear</button><button class="btn" type="button" id="plan-load-generate">Generate timetable</button></div></form></section><section class="planning-card"><h3>Saved assignments</h3><div class="planning-table-wrap"><table class="planning-table"><thead><tr><th>Course</th><th>Group</th><th>Instructor</th><th>Weekly load</th><th>Actions</th></tr></thead><tbody>${loads.map(r=>`<tr><td>${p45esc(cachedData.courses.find(c=>c.id===r.course_id)?.code||'Unknown')}</td><td>${p45esc(cachedData.groups.find(g=>g.id===r.group_id)?.name||'Unknown')}</td><td>${p45esc(cachedData.instructors.find(i=>i.id===r.instructor_id)?.full_name||cachedData.instructors.find(i=>i.id===r.instructor_id)?.email||'Unknown')}</td><td>${r.sessions_per_week} × ${r.session_minutes} min${r.is_active?'':' · inactive'}${r.source_section_id?'<small>University PDF section</small>':''}</td><td><div class="planning-actions">${r.source_section_id?'':`<button class="btn sm" data-load-edit="${r.id}">Edit</button>`}<button class="btn sm" data-load-delete="${r.id}">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="5">No assignments yet.</td></tr>'}</tbody></table></div></section>`;
  let editId=null;const form=content.querySelector('#plan-load-form');
- content.querySelector('#plan-load-cancel').onclick=()=>{editId=null;form.reset();content.querySelector('#plan-load-heading').textContent='New teaching assignment';};
+ content.querySelector('#plan-load-cancel').onclick=()=>{editId=null;form.elements.session_minutes.innerHTML=durationOptions();form.reset();content.querySelector('#plan-load-heading').textContent='New teaching assignment';};
  content.querySelector('#plan-load-generate').onclick=()=>stage2aNavigate('generate');
- content.querySelectorAll('[data-load-edit]').forEach(b=>b.onclick=()=>{const r=loads.find(x=>x.id===b.dataset.loadEdit);editId=r.id;for(const name of ['course_id','group_id','instructor_id','session_minutes','sessions_per_week','delivery_mode'])form.elements[name].value=r[name];content.querySelector('#plan-load-heading').textContent='Edit teaching assignment';form.scrollIntoView({behavior:'smooth',block:'center'});});
+ content.querySelectorAll('[data-load-edit]').forEach(b=>b.onclick=()=>{const r=loads.find(x=>x.id===b.dataset.loadEdit);editId=r.id;form.elements.session_minutes.innerHTML=durationOptions(r.session_minutes);for(const name of ['course_id','group_id','instructor_id','session_minutes','sessions_per_week','delivery_mode'])form.elements[name].value=r[name];content.querySelector('#plan-load-heading').textContent='Edit teaching assignment';form.scrollIntoView({behavior:'smooth',block:'center'});});
  form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('[type=submit]');b.disabled=true;try{const payload=Object.fromEntries(new FormData(form));payload.session_minutes=Number(payload.session_minutes);payload.sessions_per_week=Number(payload.sessions_per_week);const old=loads.find(l=>l.id===editId);payload.delivery_mode=form.elements.delivery_mode.value;payload.is_active=true;await p45post('/teaching-loads'+(editId?'/'+editId:''),payload,editId?'PUT':'POST');await renderLoads();p45notice('Assignment saved. Regenerate the draft to apply this change.');}catch(err){p45notice(p45error(err),'error');}finally{b.disabled=false;}};
- content.querySelectorAll('[data-load-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this teaching assignment? Existing draft and published classes remain until you regenerate.'))return;try{await api('/teaching-loads/'+b.dataset.loadDelete,{method:'DELETE'});await renderLoads();p45notice('Assignment removed. Regenerate to update the draft.');}catch(e){p45notice(e.message,'error');}});
+ content.querySelectorAll('[data-load-delete]').forEach(button=>button.onclick=async()=>{
+  if(button.disabled||!confirm('Delete this teaching assignment? Existing draft and published classes remain until you regenerate.'))return;
+  button.disabled=true;button.textContent='Deleting…';
+  try{await api('/teaching-loads/'+button.dataset.loadDelete,{method:'DELETE'});await renderLoads();p45notice('Assignment removed. Regenerate to update the draft.');}
+  catch(error){p45notice(p45error(error),'error');}
+  finally{button.disabled=false;button.textContent='Delete';}
+ });
  }catch(e){content.innerHTML=`<div class="planning-notice error">${p45esc(p45error(e))}</div>`;}
 }
 

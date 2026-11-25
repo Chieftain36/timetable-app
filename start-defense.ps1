@@ -4,16 +4,40 @@ param(
     [string]$PgBin = 'C:/Program Files/PostgreSQL/18/bin',
     [ValidateRange(1024,65535)][int]$Port = 8002,
     [switch]$CheckOnly,
-    [switch]$UpgradeRooms
+    [switch]$VerifyDemo,
+    [switch]$UpgradeRooms,
+    [switch]$UpgradeSectionLoads,
+    [switch]$UpgradeFinal,
+    [string]$OriginalPdf
 )
 
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 
+if ($VerifyDemo -and ($UpgradeRooms -or $UpgradeSectionLoads -or $UpgradeFinal -or $OriginalPdf)) {
+    throw 'Use -VerifyDemo separately from database upgrade flags.'
+}
+
+if ($VerifyDemo) {
+    if (-not $PythonPath) {
+        $PythonPath = if (Test-Path -LiteralPath 'test-results/demo-native-venv/Scripts/python.exe') {
+            'test-results/demo-native-venv/Scripts/python.exe'
+        } else { '.venv/Scripts/python.exe' }
+    }
+    if (-not (Test-Path -LiteralPath $PythonPath)) { throw 'Set -PythonPath to the Python environment for demo verification.' }
+    & $PythonPath -m tools.verify_demo --port $Port
+    exit $LASTEXITCODE
+}
+
 if (-not $PythonPath) {
     foreach ($candidate in @('.venv/Scripts/python.exe', 'test-results/demo-native-venv/Scripts/python.exe')) {
         if (Test-Path -LiteralPath $candidate) {
-            & $candidate -c 'import asyncpg, fastapi, uvicorn, pydantic' *> $null
+            try {
+                & $candidate -c 'import asyncpg, fastapi, uvicorn, pydantic' *> $null
+            } catch {
+                # Windows PowerShell 5.1 can turn stderr from a broken venv into a terminating error.
+                continue
+            }
             if ($LASTEXITCODE -eq 0) {
                 $PythonPath = $candidate
                 break
@@ -49,5 +73,8 @@ if (-not $env:JWT_SECRET_KEY) {
 $launchArgs = @('-m', 'tools.defense_runtime', '--database', $DatabaseName, '--port', $Port)
 if ($CheckOnly) { $launchArgs += '--check' }
 if ($UpgradeRooms) { $launchArgs += '--upgrade-rooms' }
+if ($UpgradeSectionLoads) { $launchArgs += '--upgrade-section-loads' }
+if ($UpgradeFinal) { $launchArgs += '--upgrade-final' }
+if ($OriginalPdf) { $launchArgs += @('--original-pdf', $OriginalPdf) }
 & $PythonPath @launchArgs
 if ($LASTEXITCODE -ne 0) { throw 'Defense startup check failed.' }

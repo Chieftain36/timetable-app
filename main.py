@@ -6,7 +6,7 @@ import audit_history
 import sprint7
 import university_data
 from datetime import datetime, timezone
-from collections.abc import AsyncIterator, Iterable
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Any
@@ -17,7 +17,6 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
 from fastapi.responses import FileResponse
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
-from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from auth import create_access_token, get_current_user, hash_password, require_roles, verify_password
@@ -54,7 +53,8 @@ from models import (
     UserRole,
     UserUpdate,
 )
-from scheduler import SchedulingError, detect_schedule_conflicts, generate_schedule_matrix
+from scheduler import _slots_overlap
+
 
 
 async def _bootstrap_admin(pool: asyncpg.Pool) -> None:
@@ -219,10 +219,10 @@ async def _delete_by_id(
 ) -> None:
     try:
         result = await connection.execute(f"DELETE FROM {table} WHERE id = $1", entity_id)
-    except asyncpg.ForeignKeyViolationError:
+    except (asyncpg.ForeignKeyViolationError, asyncpg.RestrictViolationError):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail=f"{entity_name} is referenced by a schedule and cannot be deleted",
+            detail=f"{entity_name} is referenced by another record and cannot be deleted",
         ) from None
     if result == "DELETE 0":
         raise _not_found(entity_name)
@@ -766,110 +766,25 @@ async def delete_time_slot(time_slot_id: UUID, _: AdminUser, connection: DbConne
     await _delete_by_id(connection, "time_slots", "Time slot", time_slot_id)
 
 
-async def _fetch_required_rows(
-    connection: asyncpg.Connection,
-    table: str,
-    columns: str,
-    entity_name: str,
-    identifiers: Iterable[UUID],
-) -> list[asyncpg.Record]:
-    requested_ids = list(set(identifiers))
-    records = await connection.fetch(
-        f"SELECT {columns} FROM {table} WHERE id = ANY($1::uuid[])",
-        requested_ids,
-    )
-    found_ids = {record["id"] for record in records}
-    missing = set(requested_ids) - found_ids
-    if missing:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"{entity_name} was not found: {', '.join(map(str, sorted(missing, key=str)))}",
-        )
-    return records
-
-
 @app.post(
     "/api/v1/schedules/generate",
     response_model=ScheduleGenerationResponse,
     status_code=status.HTTP_201_CREATED,
+    deprecated=True,
 )
 async def generate_schedules(
     request_data: ScheduleGenerationRequest,
-    _: AdminUser,
+    user: AdminUser,
     connection: DbConnection,
 ) -> ScheduleGenerationResponse:
-    groups = await connection.fetch("SELECT * FROM student_groups")
-    courses = {row["id"]: row for row in await connection.fetch("SELECT * FROM courses")}
-    instructors = await connection.fetch("SELECT * FROM instructors")
-    rooms = await connection.fetch("SELECT * FROM rooms")
-    time_slots = await connection.fetch("SELECT * FROM time_slots")
-    availability = await connection.fetch("SELECT * FROM instructor_availability")
-    if request_data.assignments is None:
-        requirement_rows = [dict(row) for row in await connection.fetch("SELECT * FROM teaching_loads") if row["is_active"]]
-    else:
-        requirement_rows = [assignment.model_dump() for assignment in request_data.assignments]
-    if not requirement_rows:
-        raise HTTPException(422, "No active teaching loads to generate a schedule")
-    for requirement in requirement_rows:
-        course = courses.get(requirement["course_id"])
-        if course is None:
-            raise _not_found("Course")
-        if not course["is_active"]:
-            raise HTTPException(409, "The course is inactive")
-        requirement["course_max_hours"] = course["max_hours"]
-    slots_by_id = {row["id"]: row for row in time_slots}
-    existing_entries = []
-    current_schedules = await connection.fetch("SELECT * FROM schedules")
-    if request_data.replace_existing and any(row.get("is_locked", False) for row in current_schedules):
-        raise HTTPException(409, "Use the planning generator to preserve locked classes")
-    if not request_data.replace_existing:
-        for row in current_schedules:
-            slot = slots_by_id[row["time_slot_id"]]
-            existing_entries.append({**dict(row), "day_of_week": slot["day_of_week"],
-                                     "start_time": slot["start_time"], "end_time": slot["end_time"]})
-
-    try:
-        generated = generate_schedule_matrix(
-            groups,
-            requirement_rows,
-            instructors,
-            rooms,
-            time_slots,
-            existing_entries,
-            availability,
-        )
-    except SchedulingError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=jsonable_encoder({"message": str(exc), "unscheduled": exc.unscheduled}),
-        ) from None
-
-    try:
-        async with connection.transaction():
-            if request_data.replace_existing:
-                await connection.execute("DELETE FROM schedules")
-            for entry in generated:
-                await connection.execute(
-                    """
-                    INSERT INTO schedules (course_id, room_id, instructor_id, group_id, time_slot_id)
-                    VALUES ($1, $2, $3, $4, $5)
-                    """,
-                    entry["course_id"],
-                    entry["room_id"],
-                    entry["instructor_id"],
-                    entry["group_id"],
-                    entry["time_slot_id"],
-                )
-    except asyncpg.UniqueViolationError:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="A concurrent schedule change created a resource conflict; retry generation",
-        ) from None
-
+    result = await planning.generate(
+        planning.PlanningGenerationRequest.model_validate(request_data.model_dump()), user, connection,
+    )
     return ScheduleGenerationResponse(
-        generated_count=len(generated),
+        generated_count=result["generated_count"],
         replace_existing=request_data.replace_existing,
-        entries=generated,
+        entries=result["entries"],
+        draft_version=result["draft_version"],
     )
 
 
@@ -968,18 +883,12 @@ async def list_schedule_conflicts(
     _: AdminUser,
     connection: DbConnection,
 ) -> ConflictResponse:
-    records = await connection.fetch(
-        """
-        SELECT s.id, s.course_id, s.room_id, s.instructor_id, s.group_id, s.time_slot_id,
-               r.capacity AS room_capacity, g.student_count,
-               t.day_of_week, t.start_time, t.end_time
-        FROM schedules AS s
-        JOIN rooms AS r ON r.id = s.room_id
-        JOIN student_groups AS g ON g.id = s.group_id
-        JOIN time_slots AS t ON t.id = s.time_slot_id
-        """
-    )
-    return ConflictResponse(conflicts=detect_schedule_conflicts(records))
+    await planning.ensure_ready(connection)
+    async with connection.transaction(isolation="repeatable_read", readonly=True):
+        conflicts = await planning.draft_conflicts(connection)
+        affected = {identifier for issue in conflicts for identifier in issue["schedule_ids"]}
+        classes = [row for row in await planning.all_draft(connection) if str(row["id"]) in affected] if affected else []
+        return ConflictResponse(conflicts=conflicts, classes=classes)
 
 
 async def _row(connection, table: str, identifier: UUID) -> dict:
@@ -1019,7 +928,17 @@ async def _availability(connection, instructor_id: UUID) -> AvailabilityRead:
              if row["is_active"] and row["day_of_week"] <= 6]
     records = await connection.fetch("SELECT * FROM instructor_availability WHERE instructor_id = $1", instructor_id)
     states = {row["time_slot_id"]: row["status"] for row in records}
+    loads = await connection.fetch("SELECT * FROM teaching_loads WHERE instructor_id = $1", instructor_id)
+    durations: dict[int, int] = {}
+    for load in loads:
+        if load["is_active"]:
+            duration = load["session_minutes"]
+            durations[duration] = durations.get(duration, 0) + load["sessions_per_week"]
+    scheduled = await connection.fetch("SELECT * FROM schedules WHERE instructor_id = $1", instructor_id)
     return AvailabilityRead(
+        availability_deadline=workload.availability_deadline,
+        scheduled_slot_ids=list({row["time_slot_id"] for row in scheduled}),
+        required_durations=durations,
         slots=slots,
         entries=[AvailabilityEntry(time_slot_id=row["id"], status=states.get(row["id"], "available")) for row in slots],
         max_unavailable_slots=min(workload.max_unavailable_slots, max(0, len(slots) - 1)),
@@ -1056,17 +975,10 @@ async def _save_availability(connection, instructor_id: UUID, payload: Availabil
         available_minutes = sum(_minutes(slot.model_dump()) for identifier, slot in slots.items() if identifier not in blocked)
         if available_minutes < matrix.min_available_minutes:
             raise HTTPException(422, "Insufficient available time for the teaching load")
-        loads = await connection.fetch("SELECT * FROM teaching_loads WHERE instructor_id = $1", instructor_id)
-        durations = {}
-        for load in loads:
-            if load["is_active"]:
-                duration = load["session_minutes"]
-                durations[duration] = durations.get(duration, 0) + load["sessions_per_week"]
-        for duration, count in durations.items():
+        for duration, count in matrix.required_durations.items():
             if sum(identifier not in blocked and _minutes(slot.model_dump()) == duration for identifier, slot in slots.items()) < count:
                 raise HTTPException(422, "Not enough available slots of the required duration")
-        scheduled = await connection.fetch("SELECT * FROM schedules WHERE instructor_id = $1", instructor_id)
-        if any(row["time_slot_id"] in blocked for row in scheduled):
+        if blocked.intersection(matrix.scheduled_slot_ids):
             raise HTTPException(409, "This slot already has a class; update the schedule first")
         await connection.execute("DELETE FROM instructor_availability WHERE instructor_id = $1", instructor_id)
         for identifier, state in states.items():
@@ -1165,8 +1077,14 @@ async def list_teaching_loads(_: AdminUser, connection: DbConnection, instructor
 
 @app.post("/api/v1/teaching-loads", response_model=TeachingLoadRead, status_code=201)
 async def create_teaching_load(payload: TeachingLoadCreate, _: AdminUser, connection: DbConnection):
+    return await save_teaching_load(connection, payload)
+
+
+async def save_teaching_load(connection, payload: TeachingLoadCreate, source_section_id: UUID | None = None):
     await _validate_teaching_load(connection, payload)
     data = payload.model_dump()
+    if source_section_id is not None:
+        data["source_section_id"] = source_section_id
     columns = ", ".join(data)
     parameters = ", ".join(f"${index}" for index in range(1, len(data) + 1))
     try:
@@ -1177,7 +1095,11 @@ async def create_teaching_load(payload: TeachingLoadCreate, _: AdminUser, connec
 
 @app.put("/api/v1/teaching-loads/{load_id}", response_model=TeachingLoadRead)
 async def replace_teaching_load(load_id: UUID, payload: TeachingLoadCreate, _: AdminUser, connection: DbConnection):
-    await _row(connection, "teaching_loads", load_id)
+    existing = await _row(connection, "teaching_loads", load_id)
+    if existing.get("source_section_id") and any(
+        existing[key] != value for key, value in payload.model_dump(exclude={"is_active"}).items()
+    ):
+        raise HTTPException(409, "Manage the source assignment in University data.")
     await _validate_teaching_load(connection, payload, load_id)
     try:
         return await _update_by_id(connection, "teaching_loads", load_id, payload.model_dump(), "*")
@@ -1228,6 +1150,11 @@ async def _validate_manual_schedule(connection, data: ScheduleDraft, exclude_id:
     instructor = await _row(connection, 'instructors', data.instructor_id)
     group = await _row(connection, 'student_groups', data.group_id)
     slot = await _row(connection, 'time_slots', data.time_slot_id)
+    components = await planning.room_component_map(connection)
+    room_keys = planning.room_resources(data.room_id, components)
+    for key in components.get(data.room_id, ()):
+        if not (await _row(connection, 'rooms', key))['is_active']:
+            raise HTTPException(409, 'A physical room in this combined room is inactive')
     if not all(row['is_active'] for row in (course, room, instructor, group, slot)) or slot['day_of_week'] > 6:
         raise HTTPException(409, 'Course, room, instructor, group and time slot must be active; Sundays are not allowed')
     await planning.room_rule_check(connection, data, dict(room))
@@ -1236,15 +1163,17 @@ async def _validate_manual_schedule(connection, data: ScheduleDraft, exclude_id:
     if room['capacity'] < group['student_count']:
         raise HTTPException(409, 'Room capacity is below the group size')
     availability = await connection.fetch('SELECT * FROM instructor_availability WHERE instructor_id = $1', data.instructor_id)
-    if any(row['time_slot_id'] == data.time_slot_id and row['status'] == 'unavailable' for row in availability):
-        raise HTTPException(409, 'The instructor is unavailable in this time slot')
     slots = {row['id']: row for row in await connection.fetch('SELECT * FROM time_slots')}
+    if any(row['status'] == 'unavailable' and row['time_slot_id'] in slots and
+           _slots_overlap(slot, slots[row['time_slot_id']]) for row in availability):
+        raise HTTPException(409, 'The instructor is unavailable in this time slot')
     others = [row for row in await connection.fetch('SELECT * FROM schedules') if row['id'] != exclude_id]
     for existing in others:
         other = slots[existing['time_slot_id']]
         if slot['day_of_week'] == other['day_of_week'] and slot['start_time'] < other['end_time'] and slot['end_time'] > other['start_time']:
             for field, label in [('room_id', 'Room'), ('instructor_id', 'Instructor'), ('group_id', 'Group')]:
-                if existing[field] == getattr(data, field):
+                if (room_keys & planning.room_resources(existing[field], components)
+                        if field == 'room_id' else existing[field] == getattr(data, field)):
                     raise HTTPException(409, f'{label} already has a class at this time')
     minutes = _minutes(slot)
     actual = minutes + sum(_minutes(slots[row['time_slot_id']]) for row in others if row['instructor_id'] == data.instructor_id)

@@ -160,8 +160,7 @@ CREATE TABLE IF NOT EXISTS teaching_loads (
     sessions_per_week INTEGER NOT NULL CHECK (sessions_per_week BETWEEN 1 AND 14),
     session_minutes INTEGER NOT NULL DEFAULT 60 CHECK (session_minutes > 0 AND session_minutes <= 1440),
     delivery_mode VARCHAR(20) NOT NULL DEFAULT 'lecture' CHECK (delivery_mode IN ('lecture','practice','lab')),
-    is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    UNIQUE (course_id, group_id, instructor_id, delivery_mode)
+    is_active BOOLEAN NOT NULL DEFAULT TRUE
 );
 CREATE INDEX IF NOT EXISTS teaching_loads_instructor_idx ON teaching_loads(instructor_id);
 -- Upgrade the uploaded schema without losing planned_minutes or timestamps.
@@ -183,7 +182,6 @@ ALTER TABLE teaching_loads ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL D
 ALTER TABLE teaching_loads ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
 ALTER TABLE teaching_loads ADD COLUMN IF NOT EXISTS planned_minutes INTEGER GENERATED ALWAYS AS (sessions_per_week * session_minutes) STORED;
 ALTER TABLE teaching_loads DROP CONSTRAINT IF EXISTS teaching_loads_assignment_unique;
-CREATE UNIQUE INDEX IF NOT EXISTS teaching_loads_assignment_mode_unique ON teaching_loads(course_id, group_id, instructor_id, delivery_mode);
 DO $$ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'teaching_loads_duration_mode_valid' AND conrelid = 'teaching_loads'::regclass) THEN
         ALTER TABLE teaching_loads ADD CONSTRAINT teaching_loads_duration_mode_valid CHECK (session_minutes BETWEEN 1 AND 1440 AND delivery_mode IN ('lecture','practice','lab'));
@@ -459,3 +457,99 @@ CREATE TABLE IF NOT EXISTS university_section_groups (
  group_id uuid NOT NULL REFERENCES student_groups(id),
  PRIMARY KEY(section_id,group_id)
 );
+
+-- Sprint 7 source teaching loads.
+BEGIN;
+
+ALTER TABLE teaching_loads ADD COLUMN IF NOT EXISTS source_section_id uuid
+    REFERENCES university_sections(id) ON DELETE RESTRICT;
+
+-- Older installations used a generated constraint name, which PostgreSQL can truncate.
+DO $$
+DECLARE constraint_name text;
+BEGIN
+    FOR constraint_name IN
+        SELECT conname FROM pg_constraint
+        WHERE conrelid = 'teaching_loads'::regclass AND contype = 'u'
+          AND (SELECT array_agg(attname::text ORDER BY attname)
+               FROM pg_attribute
+               WHERE attrelid = conrelid AND attnum = ANY(conkey))
+              = ARRAY['course_id','delivery_mode','group_id','instructor_id']
+    LOOP
+        EXECUTE format('ALTER TABLE teaching_loads DROP CONSTRAINT %I', constraint_name);
+    END LOOP;
+END $$;
+
+DROP INDEX IF EXISTS teaching_loads_assignment_mode_unique;
+CREATE UNIQUE INDEX IF NOT EXISTS teaching_loads_manual_assignment_unique
+    ON teaching_loads(course_id, group_id, instructor_id, delivery_mode) WHERE source_section_id IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS teaching_loads_source_assignment_unique
+    ON teaching_loads(source_section_id, group_id, instructor_id) WHERE source_section_id IS NOT NULL;
+
+COMMIT;
+
+-- Immutable import placements, physical rooms and publication alerts.
+BEGIN;
+
+ALTER TABLE university_meetings ADD COLUMN IF NOT EXISTS source_placement jsonb;
+
+CREATE OR REPLACE FUNCTION university_capture_placement(
+    section uuid, instructor uuid, room uuid, slot uuid, origin text
+) RETURNS jsonb LANGUAGE sql STABLE AS $$
+    SELECT jsonb_build_object(
+        'course_code', c.code, 'course_name', c.name, 'section_code', s.code,
+        'instructor_name', i.full_name, 'room_name', r.name, 'room_building', r.building,
+        'day_of_week', t.day_of_week, 'start_time', t.start_time, 'end_time', t.end_time,
+        'origin', origin
+    )
+    FROM university_sections s JOIN courses c ON c.id=s.course_id
+    JOIN instructors i ON i.id=instructor JOIN rooms r ON r.id=room
+    JOIN time_slots t ON t.id=slot WHERE s.id=section
+$$;
+
+UPDATE university_meetings
+SET source_placement=university_capture_placement(section_id,instructor_id,room_id,time_slot_id,'upgrade')
+WHERE source_placement IS NULL;
+
+CREATE OR REPLACE FUNCTION university_freeze_new_meeting() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF NEW.source_placement IS NULL THEN
+        NEW.source_placement := university_capture_placement(
+            NEW.section_id,NEW.instructor_id,NEW.room_id,NEW.time_slot_id,'import');
+    END IF;
+    RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS university_meeting_snapshot ON university_meetings;
+CREATE TRIGGER university_meeting_snapshot BEFORE INSERT ON university_meetings
+FOR EACH ROW EXECUTE FUNCTION university_freeze_new_meeting();
+
+CREATE TABLE IF NOT EXISTS room_components (
+    composite_id uuid NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
+    room_id uuid NOT NULL REFERENCES rooms(id) ON DELETE RESTRICT,
+    PRIMARY KEY(composite_id,room_id),
+    CHECK (composite_id<>room_id)
+);
+CREATE INDEX IF NOT EXISTS room_components_room_idx ON room_components(room_id);
+
+CREATE OR REPLACE FUNCTION university_link_composite_rooms() RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+    INSERT INTO rooms(name,building,capacity,is_imported)
+    SELECT DISTINCT trim(part), r.building, NULL::integer, true
+    FROM rooms r CROSS JOIN LATERAL unnest(string_to_array(r.name,',')) AS piece(part)
+    WHERE r.is_imported AND r.name LIKE '%,%' AND trim(part)<>''
+    ON CONFLICT(name,building) DO NOTHING;
+    INSERT INTO room_components(composite_id,room_id)
+    SELECT r.id, physical.id
+    FROM rooms r CROSS JOIN LATERAL unnest(string_to_array(r.name,',')) AS piece(part)
+    JOIN rooms physical ON physical.name=trim(part)
+    WHERE r.is_imported AND r.name LIKE '%,%' AND physical.building=r.building AND r.id<>physical.id
+    ON CONFLICT DO NOTHING;
+END $$;
+SELECT university_link_composite_rooms();
+
+ALTER TABLE timetable_notifications ALTER COLUMN request_id DROP NOT NULL;
+ALTER TABLE timetable_notifications ADD COLUMN IF NOT EXISTS event_key text;
+CREATE UNIQUE INDEX IF NOT EXISTS timetable_notification_event_unique
+    ON timetable_notifications(user_id,publication_id,event_key);
+
+COMMIT;

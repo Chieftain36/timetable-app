@@ -21,6 +21,7 @@ class FakeDatabase:
         self.users: dict[str, dict[str, object]] = {}
         self.courses: list[dict[str, object]] = []
         self.rooms: list[dict[str, object]] = []
+        self.room_components = []
         self.student_groups = []
         self.instructors = []
         self.time_slots = []
@@ -28,6 +29,8 @@ class FakeDatabase:
         self.instructor_availability = []
         self.schedules = []
         self.course_room_rules = []
+        self.planning_settings = [{'id': 1, 'preferences': '{}', 'term_start': None, 'term_end': None}]
+        self.timetable_versions = []
         self.fail_availability_insert = False
         self.add_user("admin@example.com", "AdminPassword1", "admin")
         self.add_user("student@example.com", "StudentPassword1", "student")
@@ -56,7 +59,7 @@ class FakeConnection:
         return self.transaction_depth > 0
 
     @asynccontextmanager
-    async def transaction(self):
+    async def transaction(self, **_options):
         snapshot = deepcopy(self.database.__dict__)
         self.transaction_depth += 1
         try:
@@ -73,10 +76,29 @@ class FakeConnection:
         return list(value.values()) if isinstance(value, dict) else value
 
     def select(self, query, args):
+        if "FROM unnest(" in query:
+            return [{'field': f'{table}.{column}'} for table, column in zip(*args)
+                    if table.startswith('university_')]
+        if "FROM schedules AS s" in query:
+            result = []
+            for row in self.database.schedules:
+                course, room, group, instructor, slot = [
+                    next(item for item in self.table(table) if item['id'] == row[key])
+                    for table, key in [('courses','course_id'),('rooms','room_id'),('student_groups','group_id'),
+                                       ('instructors','instructor_id'),('time_slots','time_slot_id')]
+                ]
+                email = next(user['email'] for user in self.table('users') if user['id'] == instructor['user_id'])
+                result.append({**row, 'course_code': course['code'], 'course_name': course['name'],
+                    'room_name': room['name'], 'room_building': room['building'], 'group_name': group['name'],
+                    'student_count': group['student_count'], 'instructor_email': email,
+                    **{key: slot[key] for key in ('day_of_week','start_time','end_time')}})
+            return result
         if "JOIN users" in query:
             return [{**row, "email": next(user["email"] for user in self.database.users.values() if user["id"] == row["user_id"])} for row in self.database.instructors]
         table = re.search(r"FROM (\w+)", query).group(1)
         rows = self.table(table)
+        if "WHERE NOT is_locked" in query:
+            rows = [row for row in rows if not row.get('is_locked', False)]
         where = re.search(r"WHERE (\w+) = \$(\d+)", query)
         if where:
             column, index = where.groups()
@@ -91,7 +113,7 @@ class FakeConnection:
         return deepcopy(rows)
 
     def insert(self, query, args):
-        match = re.search(r"INSERT INTO (\w+) \(([^)]+)\)", query)
+        match = re.search(r"INSERT INTO (\w+)\s*\(([^)]+)\)", query)
         table, columns = match.groups()
         row = dict(zip([column.strip() for column in columns.split(',')], args))
         row['id'] = uuid4()
@@ -101,7 +123,7 @@ class FakeConnection:
             'student_groups': {'is_active': True},
             'instructors': {'is_active': True, 'max_hours': 40, 'max_unavailable_slots': 10, 'availability_deadline': None, 'title': None, 'max_weekly_minutes': None},
             'time_slots': {'is_active': True},
-            'schedules': {'created_at': datetime.now(timezone.utc)},
+            'schedules': {'created_at': datetime.now(timezone.utc), 'is_locked': False},
         }
         row = {**defaults.get(table, {}), **row}
         self.validate_unique(table, row)
@@ -118,6 +140,10 @@ class FakeConnection:
             raise asyncpg.UniqueViolationError('duplicate')
 
     async def fetchval(self, query, *args):
+        if query.startswith("INSERT INTO timetable_versions"):
+            version = len(self.database.timetable_versions) + 1
+            self.database.timetable_versions.append({'id': version, 'entries': args[1]})
+            return version
         return 1 if self.select(query, args) else None
 
     async def fetchrow(self, query, *args):
@@ -150,8 +176,11 @@ class FakeConnection:
         if 'ANY(' in query:
             deleted = [row for row in rows if row['id'] in args[0]]
         elif 'WHERE' in query:
-            column = re.search(r"WHERE (\w+) =", query).group(1)
-            deleted = [row for row in rows if row[column] == args[0]]
+            if 'WHERE NOT is_locked' in query:
+                deleted = [row for row in rows if not row.get('is_locked', False)]
+            else:
+                column = re.search(r"WHERE (\w+) =", query).group(1)
+                deleted = [row for row in rows if row[column] == args[0]]
         else:
             deleted = list(rows)
         rows[:] = [row for row in rows if row not in deleted]
@@ -312,7 +341,7 @@ def seed_sprint2(database):
                    is_active=True, max_hours=40, max_unavailable_slots=2, availability_deadline=None, max_weekly_minutes=None)
     group = dict(id=uuid4(), name='CS-101', academic_year='2026-2027', student_count=20, is_active=True)
     course = dict(id=uuid4(), code='CS-1', name='Math', description=None, is_active=True, max_hours=40)
-    room = dict(id=uuid4(), name='101', building='A', capacity=30, is_active=True, features=[])
+    room = dict(id=uuid4(), name='101', building='A', capacity=30, is_active=True, features=[], room_type='lecture')
     database.instructors.append(teacher)
     database.student_groups.append(group)
     database.courses.append(course)

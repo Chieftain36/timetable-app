@@ -15,7 +15,7 @@ let calls = [];
 let fail = false;
 const context = vm.createContext({
   window: {matchMedia: () => ({matches:false, addEventListener(){}})},
-  document: {addEventListener(){}, getElementById: element, createElement: () => element(Symbol())},
+  document: {documentElement:{dataset:{}}, addEventListener(){}, querySelectorAll: () => [], getElementById: element, createElement: () => element(Symbol())},
   setTimeout: () => 1, clearTimeout(){},
   localStorage: {getItem: () => null, removeItem(){}},
   fetch: async (url, options) => {

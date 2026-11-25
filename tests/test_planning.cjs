@@ -11,18 +11,22 @@ const id=n=>'00000000-0000-0000-0000-'+String(n).padStart(12,'0');
   const week=date(monday);
   let prefs={avoid_early:false,earliest_preferred:'09:00:00',minimize_gaps:true,balance_days:true,max_classes_per_day:4,early_weight:2,gap_weight:3,balance_weight:1,daily_weight:2};
   let status={published_version:1,published_at:'2026-11-01T12:00:00Z',group_name:'Group A',draft_count:2,locked_count:0,versions:[]};
-  let failure=false,timetableFailure=false;
+  let failure=false,timetableFailure=false,blockedByLock=false;
   const rows=[0,1].map(n=>({id:id(10+n),course_id:id(20+n),group_id:id(30+n),instructor_id:id(40+n),room_id:id(50+n),time_slot_id:id(60+n),course_code:'CS'+n,course_name:'Course '+n,group_name:'Group '+(n?'B':'A'),room_name:n?'A1':'D101',instructor_email:n?'other@example.com':'teacher@example.com',day_of_week:1,start_time:'09:00:00',end_time:'10:00:00',is_locked:false}));
   const courses=rows.map(r=>({id:r.course_id,code:r.course_code,name:r.course_name,is_active:true}));
   const groups=rows.map(r=>({id:r.group_id,name:r.group_name,student_count:20,is_active:true}));
   const instructors=rows.map(r=>({id:r.instructor_id,email:r.instructor_email,is_active:true}));
   const slots=rows.map(r=>({id:r.time_slot_id,day_of_week:1,start_time:r.start_time,end_time:r.end_time,is_active:true}));
   const paths={};for(const p of ['timetable','settings','course-rules','status','student-links','term'])paths['/api/v1/planning/'+p]={get:{},put:{}};paths['/api/v1/planning/generate']={post:{}};paths['/api/v1/planning/publish']={post:{}};paths['/api/v1/instructors/me/availability']={get:{},put:{}};
+  paths['/api/v1/planning/generate/check']={post:{}};
   await context.route('**/*',async route=>{
    const req=route.request(),url=new URL(req.url()),path=url.pathname;requests.push(path);
    const json=(data,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
    if(path==='/')return route.fulfill({contentType:'text/html',body:fs.readFileSync('index.html','utf8')});
    if(path==='/openapi.json')return json({paths});
+   if(path==='/api/v1/planning/generate/check')return json({
+    conflicts:blockedByLock?[{schedule_ids:[rows[0].id],detail:'Locked class has no matching assignment'}]:[],classes:rows
+   });
    if(req.method()!=='GET')writes.push({path,body:req.postDataJSON()});
    if(path==='/api/v1/planning/timetable')return timetableFailure?json({detail:'Temporarily unavailable'},503):json(url.searchParams.get('week_start')!==week?[]:role==='admin'?rows:[rows[0]]);
    if(path==='/api/v1/planning/status')return json(status);
@@ -164,7 +168,13 @@ const id=n=>'00000000-0000-0000-0000-'+String(n).padStart(12,'0');
    await page.locator('#plan-preferences [name=max_classes_per_day]').fill('3');await page.locator('#plan-preferences [type=submit]').click();await page.getByText('Generation preferences saved.',{exact:true}).waitFor();assert.equal(prefs.max_classes_per_day,3);
    await page.locator('#plan-defaults').click();await page.getByText('Default preferences restored and saved.',{exact:true}).waitFor();assert.equal(prefs.max_classes_per_day,4);
    const beforeCancelledGeneration=writes.length;page.once('dialog',d=>d.dismiss());await page.locator('#plan-run').click();await page.waitForFunction(()=>!document.getElementById('plan-run').dataset.busy);assert.equal(writes.length,beforeCancelledGeneration,'Cancelled generation must not save settings, rules or schedules');
+   blockedByLock=true;
+   await page.locator('#plan-run').click();
+   await page.locator('#planning-notice').filter({hasText:'CS0 · Group A'}).waitFor();
+   assert.equal(writes.length,beforeCancelledGeneration,'Blocked preflight must not change the draft');
+   blockedByLock=false;
    failure=true;page.once('dialog',d=>d.accept());await page.locator('#plan-run').click();await page.locator('#planning-notice').filter({hasText:'No suitable room'}).waitFor();assert(await page.locator('#plan-run').isEnabled());
+   assert.deepEqual(writes.slice(beforeCancelledGeneration).map(write=>write.path),['/api/v1/planning/generate'],'Generation failure must not save preferences or rules');
    failure=false;page.once('dialog',d=>d.accept());await page.locator('#plan-run').click();await page.locator('#planning-notice').filter({hasText:'Quality score: 85/100'}).waitFor();
    for(const step of [0,1,2]){await page.locator('[data-generator-step="'+step+'"]').click();for(const width of [1440,768,390]){await page.setViewportSize({width,height:1000});for(const theme of ['light','dark']){await page.evaluate(t=>stage2aApplyTheme(t),theme);await page.waitForTimeout(150);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));if(process.env.UX_SCREENSHOTS)await page.screenshot({path:`test-results/generator-step-${step}-${width}-${theme}.png`,fullPage:true});}}}
    await page.locator('[data-generator-step="0"]').click();

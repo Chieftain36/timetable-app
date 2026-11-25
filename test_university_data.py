@@ -12,10 +12,10 @@ async def source_fixture(d):
     c = d['c']
     source, sections = uuid4(), [uuid4(), uuid4()]
     await c.execute("INSERT INTO university_imports(id,source_name,source_sha256,term,page_count,pages,summary) VALUES($1,'Synthetic.pdf','synthetic','Test term',2,'[\"Page one\",\"Page two\"]',$2::jsonb)", source, json.dumps({'pages': 2, 'sections': 2, 'meetings': 2}))
+    await c.execute("UPDATE instructors SET full_name='Synthetic Teacher' WHERE id=$1", UUID(d['teachers'][0]['id']))
     for index, section in enumerate(sections):
         await c.execute("INSERT INTO university_sections(id,import_id,course_id,code) VALUES($1,$2,$3,$4)", section, source, UUID(d['courses'][0]['id']), f'{index+1:02}-N')
         await c.execute("INSERT INTO university_meetings(id,import_id,section_id,instructor_id,room_id,time_slot_id,source_page,source_block,source_text) VALUES($1,$2,$3,$4,$5,$6,1,0,'Synthetic shared class')", uuid4(), source, section, UUID(d['teachers'][0]['id']), UUID(d['rooms'][0]['id']), UUID(d['slots'][0]['id']))
-    await c.execute("UPDATE instructors SET full_name='Synthetic Teacher' WHERE id=$1", UUID(d['teachers'][0]['id']))
     return sections
 
 
@@ -44,6 +44,31 @@ async def test_source_totals_names_links_and_shared_workload(live_planning):
         await api(f'/university/sections/{sections[0]}/group', 'PUT', {'group_id': d['groups'][0]['id']}, role=role, expected=403)
     # No source-data import modifies any working draft or personal publication.
     assert await api('/planning/timetable') == []
+
+
+@pytest.mark.anyio
+async def test_weekly_sections_use_verified_links_and_are_frozen_at_publication(live_planning):
+    d = live_planning
+    first, second = await source_fixture(d)
+    api = d['api']
+    group = d['groups'][0]['id']
+    await api('/schedules', 'POST', {
+        'course_id': d['courses'][0]['id'], 'group_id': group, 'instructor_id': d['teachers'][0]['id'],
+        'room_id': d['rooms'][0]['id'], 'time_slot_id': d['slots'][0]['id'],
+    }, expected=201)
+    assert not (await api('/planning/timetable'))[0].get('section_code')
+    await api(f'/university/sections/{first}/group', 'PUT', {'group_id': group})
+    assert (await api('/planning/timetable?q=01-N'))[0]['section_code'] == '01-N'
+    await api(f'/university/sections/{second}/group', 'PUT', {'group_id': group})
+    assert not (await api('/planning/timetable'))[0].get('section_code')
+    await api(f'/university/sections/{second}/group/{group}', 'DELETE', expected=204)
+    await api('/planning/publish', 'POST', {'confirm': True})
+    await api(f'/university/sections/{first}/group/{group}', 'DELETE', expected=204)
+    assert (await api('/planning/timetable', role='student'))[0]['section_code'] == '01-N'
+    assert await api('/planning/timetable', role='unlinked') == []
+    response = await d['client'].get('/api/v1/insights/export?format=xlsx&q=01-N', headers=d['headers']['student'])
+    rows = parse_export(response)
+    assert rows[2][5] == 'Group / section' and rows[3][5] == '01-N'
 
 
 @pytest.mark.anyio

@@ -15,9 +15,14 @@ const {chromium}=require('./browser.cjs'),fs=require('fs'),assert=require('asser
  });
  await page.goto('http://app.test/');
  await page.evaluate(data=>{localStorage.setItem(TOKEN_KEY,'test');tokenPayload={role:'admin'};cachedData=data;activeView='rooms';document.getElementById('login-view').classList.add('hidden');document.getElementById('app-view').classList.remove('hidden');renderEntityView('rooms');},data);
- assert.equal(await page.locator('[name=capacity]').getAttribute('min'),'5');assert.equal(await page.locator('[name=capacity]').getAttribute('max'),'25');assert.equal(await page.locator('[name=name] option').count(),36);
+ assert.equal(await page.locator('[name=room_type]').inputValue(),'');
+ assert.equal(await page.locator('[name=building]').inputValue(),'');
+ assert.equal(await page.locator('[name=name]').inputValue(),'');
+ await page.locator('[name=room_type]').selectOption('practical');
+ assert.equal(await page.locator('[name=capacity]').getAttribute('min'),'5');
+ assert.equal(await page.locator('[name=capacity]').getAttribute('max'),'25');
  await page.locator('[name=building]').selectOption('I');assert.equal(await page.locator('[name=name] option').last().textContent(),'I312');
- await page.locator('[name=room_type]').selectOption('lecture');assert.equal(await page.locator('[name=building] option').count(),4);assert.equal(await page.locator('[name=name] option').count(),2);assert.equal(await page.locator('[name=capacity]').getAttribute('min'),'1');assert.equal(await page.locator('[name=capacity]').getAttribute('max'),'70');
+ await page.locator('[name=room_type]').selectOption('lecture');assert.equal(await page.locator('[name=building] option').count(),5);assert.equal(await page.locator('[name=name] option').count(),1);assert.equal(await page.locator('[name=capacity]').getAttribute('min'),'1');assert.equal(await page.locator('[name=capacity]').getAttribute('max'),'70');
  await page.locator('[name=building]').selectOption('D');assert.equal(await page.locator('[name=name] option').last().textContent(),'D2');
  await page.evaluate(()=>{activeView='timetable';renderTimetable();});await page.locator('#add-manual-class').click();await page.locator('#schedule-editor [name=course_id]').waitFor();
  await page.locator('#schedule-editor [type=submit]').click();assert.equal(writes.length,0);

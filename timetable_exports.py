@@ -11,7 +11,7 @@ HEADERS = ("Day", "Start", "End", "Course", "Subject", "Group", "Instructor", "R
 
 def values(row):
     return (DAYS[int(row["day_of_week"])], str(row["start_time"])[:5], str(row["end_time"])[:5],
-            row["course_code"], row["course_name"], row["group_name"], row.get("instructor_name") or row["instructor_email"],
+            row["course_code"], row["course_name"], row.get("section_code") or row["group_name"], row.get("instructor_name") or row["instructor_email"],
             row["room_name"], "Yes" if row.get("is_locked") else "No")
 
 

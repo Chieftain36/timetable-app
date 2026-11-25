@@ -318,12 +318,13 @@ async def test_sprint6_request_publish_notifications_and_restore(live_planning):
     await api('/planning/change-requests', 'POST', body, role='other', expected=404)
     await api('/planning/change-requests', 'POST', body, role='student', expected=403)
     await api('/planning/change-requests', 'POST', {**body, 'reason': ' '}, role='teacher', expected=422)
-    bad = await api('/planning/change-requests', 'POST', {**body, 'room_id': d['rooms'][1]['id']},
-                    role='teacher', expected=201)
-    bad_path = '/planning/change-requests/'+bad['id']
-    await api(bad_path, 'PUT', {'decision': 'approved'}, expected=409)
-    assert (await api('/planning/change-requests', role='teacher'))[0]['status'] == 'pending'
-    assert (await api(bad_path, 'PUT', {'decision': 'rejected'}))['status'] == 'rejected'
+    options = await api('/planning/change-options/'+schedule_id, role='teacher')
+    available = next(slot for slot in options['slots'] if slot['id'] == target['id'])
+    assert original['room_id'] in available['room_ids'] and d['rooms'][1]['id'] not in available['room_ids']
+    await api('/planning/change-requests', 'POST', {**body, 'room_id': d['rooms'][1]['id']},
+              role='teacher', expected=409)
+    pending = await api('/planning/change-requests', 'POST', body, role='teacher', expected=201)
+    assert (await api('/planning/change-requests/'+pending['id'], 'PUT', {'decision': 'rejected'}))['status'] == 'rejected'
 
     await api('/planning/locks/'+schedule_id, 'PUT', {'locked': True})
     assert (await api('/planning/change-options/'+schedule_id, role='teacher'))['locked'] is True
@@ -339,6 +340,10 @@ async def test_sprint6_request_publish_notifications_and_restore(live_planning):
     await api('/planning/locks/'+schedule_id, 'PUT', {'locked': True})
     await api(path, 'PUT', {'decision': 'approved'}, expected=409)
     await api('/planning/locks/'+schedule_id, 'PUT', {'locked': False})
+    await d['c'].execute("UPDATE time_slots SET is_active=false WHERE id=$1", UUID(target['id']))
+    await api(path, 'PUT', {'decision': 'approved'}, expected=409)
+    assert (await api('/planning/change-requests', role='teacher'))[0]['status'] == 'pending'
+    await d['c'].execute("UPDATE time_slots SET is_active=true WHERE id=$1", UUID(target['id']))
     assert (await api(path, 'PUT', {'decision': 'approved'}))['status'] == 'approved'
     workflow = next(row for row in await api('/planning/change-requests') if row['id'] == request['id'])
     assert workflow['workflow_status'] == 'ready_to_publish' and workflow['can_publish'] is True

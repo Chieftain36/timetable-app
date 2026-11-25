@@ -16,7 +16,7 @@ let status = 422;
 let payload = {detail:'Ошибка поля'};
 const context = vm.createContext({
   window: {matchMedia: () => ({matches:false, addEventListener(){}})},
-  document: {addEventListener(){}, getElementById: id => nodes.get(id), createElement: node},
+  document: {documentElement:{dataset:{}}, addEventListener(){}, querySelectorAll: () => [], getElementById: id => nodes.get(id), createElement: node},
   localStorage: {getItem: () => null},
   setTimeout: () => 1, clearTimeout(){},
   fetch: async () => ({ok:false,status,headers:{get:()=>'application/json'},json:async()=>payload}),

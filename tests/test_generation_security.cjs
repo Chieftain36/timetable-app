@@ -8,13 +8,6 @@ const assert = require('assert');
     const page = await browser.newPage();
     page.setDefaultTimeout(10000);
     const errors = [], writes = [];
-    let release;
-    let fail = true;
-    async function waitForRelease() {
-      const deadline = Date.now() + 10000;
-      while (!release && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 10));
-      assert(release, 'Generation POST did not arrive');
-    }
     page.on('pageerror', error => errors.push(error.message));
     await page.route('**/*', async route => {
       const request = route.request(), path = new URL(request.url()).pathname;
@@ -22,8 +15,7 @@ const assert = require('assert');
       if (path === '/') return route.fulfill({contentType: 'text/html', body: fs.readFileSync('index.html', 'utf8')});
       if (path === '/api/v1/schedules/generate') {
         writes.push(request.postDataJSON());
-        await new Promise(resolve => { release = resolve; });
-        return fail ? json({detail: 'Synthetic failure'}, 500) : json({generated_count: 1, entries: []}, 201);
+        return json({detail: 'Legacy generation is unavailable'}, 404);
       }
       const fixtures = {
         '/api/v1/time-slots': [],
@@ -42,41 +34,9 @@ const assert = require('assert');
       document.getElementById('app-view').classList.remove('hidden');
       activeView = 'generate'; renderNavigation(); renderGenerateView();
     });
-    const form = page.locator('#generate-form');
-    await form.locator('[name=assignments]').fill('c1,g1,i1,1');
-    await form.locator('[name=replace_existing]').check();
-    page.once('dialog', async dialog => {
-      assert(dialog.message().includes('2 current schedule entries'));
-      assert(dialog.message().includes('no undo'));
-      await dialog.dismiss();
-    });
-    await form.locator('button').click();
-    await page.waitForFunction(() => !document.getElementById('generate-form').dataset.busy);
-    assert.equal(writes.length, 0, 'Cancel must not generate');
-
-    page.once('dialog', dialog => dialog.accept());
-    await form.locator('button').click();
-    await page.waitForFunction(() => document.getElementById('generate-form').dataset.busy === '1');
-    await waitForRelease();
-    assert(await form.locator('button').isDisabled());
-    await form.evaluate(element => element.requestSubmit());
-    await form.locator('[name=replace_existing]').uncheck();
-    assert.equal(writes.length, 1, 'Repeated submit must not send another POST');
-    assert.equal(writes[0].replace_existing, true, 'Use the confirmed replacement option');
-    release();
-    await page.waitForFunction(() => !document.getElementById('generate-form').dataset.busy);
-    assert.equal(await form.locator('[name=assignments]').inputValue(), 'c1,g1,i1,1');
-    assert((await page.locator('#notice').innerText()).includes('Server error'));
-    assert(await form.locator('button').isEnabled());
-
-    fail = false; release = null;
-    await form.locator('button').click();
-    await waitForRelease();
-    assert.equal(writes.length, 2);
-    assert.equal(writes[1].replace_existing, false);
-    release();
-    await page.waitForFunction(() => !document.getElementById('generate-form').dataset.busy);
-    assert((await page.locator('#notice').innerText()).includes('1 schedule entries generated'));
+    await page.getByText('Timetable generation requires the current planning API.', {exact: false}).waitFor();
+    assert.equal(await page.locator('textarea[name=assignments], #generate-form').count(), 0);
+    assert.deepEqual(writes, [], 'The legacy screen must never generate or replace schedules.');
     for (const width of [1440, 768, 390]) {
       await page.setViewportSize({width, height: 900});
       for (const theme of ['light', 'dark']) {
@@ -86,6 +46,6 @@ const assert = require('assert');
       }
     }
     assert.deepEqual(errors, []);
-    console.log('PASS: replacement warning/count, cancellation, double-submit guard, confirmed payload, failed-save retention/retry, responsive light/dark generation form (mock API only).');
+    console.log('PASS: legacy generation is unavailable without UUID forms or writes, including narrow and dark layouts.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

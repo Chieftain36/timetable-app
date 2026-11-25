@@ -167,11 +167,17 @@ async def workload(user: SummaryUser, connection: DbConnection, filters: Filters
 @router.get("/rooms/{room_id}/availability")
 async def room_availability(room_id: UUID, user: Admin, connection: DbConnection,
                             source: Literal["draft", "published", "university"] = "draft", week_start: date | None = None):
-    room = await connection.fetchrow("SELECT id,name,building,capacity,is_active FROM rooms WHERE id=$1", room_id)
+    room = await connection.fetchrow("SELECT id,name,building,capacity,room_type,is_active FROM rooms WHERE id=$1", room_id)
     if not room:
         raise HTTPException(404, "Room not found")
-    filters = Selection(source, week_start, None, room_id, None, None, None)
-    rows = await summary_rows(connection, user, filters)
+    filters = Selection(source, week_start, None, None, None, None, None)
+    components = await planning.room_component_map(connection)
+    keys = planning.room_resources(room_id, components)
+    rows = [row for row in await summary_rows(connection, user, filters)
+            if keys & planning.room_resources(UUID(str(row['room_id'])), components)]
+    physical = [dict(row) for row in await connection.fetch("SELECT id,name,is_active FROM rooms WHERE id=ANY($1::uuid[]) ORDER BY name",
+                                                             list(components.get(room_id, ())))]
+    bookable = room['is_active'] and room['capacity'] is not None and room['room_type'] is not None and all(row['is_active'] for row in physical)
     configured = await connection.fetch("SELECT id,day_of_week,start_time,end_time FROM time_slots WHERE is_active ORDER BY day_of_week,start_time")
     slots = []
     seen = set()
@@ -179,7 +185,7 @@ async def room_availability(room_id: UUID, user: Admin, connection: DbConnection
         key = (slot["day_of_week"], str(slot["start_time"]), str(slot["end_time"]))
         seen.add(key)
         assigned = [r for r in rows if r["day_of_week"] == slot["day_of_week"] and overlaps(r, slot)]
-        slots.append({**dict(slot), "configured": True, "status": "occupied" if assigned else "free", "sessions": assigned})
+        slots.append({**dict(slot), "configured": True, "status": "occupied" if assigned else "free" if bookable else "unavailable", "sessions": assigned})
     # Immutable publications may contain times which were subsequently retired.
     for row in rows:
         key = (row["day_of_week"], str(row["start_time"]), str(row["end_time"]))
@@ -188,9 +194,10 @@ async def room_availability(room_id: UUID, user: Admin, connection: DbConnection
                           "end_time": row["end_time"], "configured": False, "status": "occupied", "sessions": [row]})
             seen.add(key)
     slots.sort(key=lambda s: (s["day_of_week"], str(s["start_time"]), str(s["end_time"])))
-    return {**metadata(filters), "room": dict(room), "slots": slots, "sessions": rows,
+    return {**metadata(filters), "room": {**dict(room), 'bookable':bookable, 'components':physical}, "slots": slots, "sessions": rows,
             "totals": {"configured_slots": len(configured), "free_slots": sum(s["status"] == "free" for s in slots),
-                       "occupied_slots": sum(s["status"] == "occupied" for s in slots), "sessions": len(rows)}}
+                       "occupied_slots": sum(s["status"] == "occupied" for s in slots),
+                       "unavailable_slots": sum(s["status"] == "unavailable" for s in slots), "sessions": len(rows)}}
 
 
 @router.get("/export")
@@ -217,7 +224,12 @@ async def export_timetable(user: ExportUser, connection: DbConnection, filters: 
     subtitle += f" | {len(rows)} classes"
     if filters.q or any((filters.group_id, filters.room_id, filters.instructor_id, filters.course_id, day_of_week, visible_days)):
         subtitle += " | Filtered view"
-    content = await run_in_threadpool(export_pdf if format == "pdf" else export_xlsx, rows, title, subtitle, "Section" if filters.source=="university" and user.role==UserRole.ADMIN else "Group")
+    group_label = "Group"
+    if filters.source == "university" and user.role == UserRole.ADMIN:
+        group_label = "Section"
+    elif any(row.get("section_code") for row in rows):
+        group_label = "Group / section"
+    content = await run_in_threadpool(export_pdf if format == "pdf" else export_xlsx, rows, title, subtitle, group_label)
     media = "application/pdf" if format == "pdf" else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     return Response(content, media_type=media, headers={
         "Content-Disposition": f'attachment; filename="timetable-{info["source"]}.{format}"',

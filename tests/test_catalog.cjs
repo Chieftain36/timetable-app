@@ -7,7 +7,7 @@ await page.goto('http://app.test/');await page.evaluate(data=>{localStorage.setI
 for(const key of ['courses','rooms','groups']){
  await page.evaluate(key=>{activeView=key;renderEntityView(key);},key);
  await page.locator('[data-edit-record]').click();
- if(key==='rooms'){assert.equal(await page.locator('#catalog-dialog [name=name]').inputValue(),'I312');assert.equal(await page.locator('#catalog-dialog [name=capacity]').inputValue(),'20');await page.locator('#catalog-dialog [name=room_type]').selectOption('lecture');assert.equal(await page.locator('#catalog-dialog [name=capacity]').inputValue(),'70');}
+ if(key==='rooms'){assert.equal(await page.locator('#catalog-dialog [name=name]').inputValue(),'I312');assert.equal(await page.locator('#catalog-dialog [name=capacity]').inputValue(),'20');await page.locator('#catalog-dialog [name=room_type]').selectOption('lecture');assert.equal(await page.locator('#catalog-dialog [name=capacity]').inputValue(),'20');await page.locator('#catalog-dialog [name=building]').selectOption('A');await page.locator('#catalog-dialog [name=name]').selectOption('A1');}
  if(key==='courses')await page.locator('#catalog-dialog [name=name]').fill('Physics');
  if(key==='groups')await page.locator('#catalog-dialog [name=student_count]').fill('25');
  await page.locator('#catalog-dialog [type=submit]').click();await page.locator('#catalog-dialog').waitFor({state:'detached'});

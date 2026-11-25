@@ -40,6 +40,9 @@ def security_db(monkeypatch):
                         instructor_email='synthetic@example.com', day_of_week=1,
                         start_time=time(9), end_time=time(10))
 
+        def is_in_transaction(self):
+            return False
+
         async def fetchrow(self, query, *values):
             if 'FROM timetable_versions' in query:
                 from fastapi.encoders import jsonable_encoder
@@ -49,8 +52,8 @@ def security_db(monkeypatch):
             return dict(id=values[0], email='audit@example.com', role=roles[values[0]])
 
         async def fetchval(self, query, *values):
-            if 'to_regclass' in query:
-                return 'planning_settings'
+            if 'FROM planning_settings' in query:
+                return True
             if 'FROM student_group_links' in query:
                 return None
             if 'FROM instructors' in query:
@@ -58,6 +61,11 @@ def security_db(monkeypatch):
             raise AssertionError(query)
 
         async def fetch(self, query, *values):
+            if 'FROM unnest(' in query:
+                return [{'field': f'{table}.{column}'} for table, column in zip(*values)
+                        if table.startswith('university_')]
+            if "to_jsonb(instructors)->>'full_name'" in query:
+                return []
             if 'FROM instructors WHERE user_id = $1' in query:
                 return [dict(id=self.owner, is_active=self.active)] if self.profile_exists else []
             assert 'FROM schedules AS s' in query, query

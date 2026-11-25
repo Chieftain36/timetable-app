@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from datetime import time
 from time import monotonic
@@ -18,6 +19,10 @@ class SchedulingError(ValueError):
             for item in unscheduled
         )
         super().__init__(f"No valid room/time-slot placement for: {summary}")
+
+
+class SchedulingTimeout(SchedulingError):
+    """The search budget expired before finding or ruling out a placement."""
 
 
 def _value(record: Mapping[str, Any] | object, name: str, default: Any = None) -> Any:
@@ -78,21 +83,12 @@ def _entry_slot(entry: Mapping[str, Any] | object) -> Mapping[str, Any] | object
     }
 
 
-def _entry_conflicts_with_assignments(
-    candidate: Mapping[str, Any],
-    assignments: Iterable[Mapping[str, Any]],
-) -> bool:
-    candidate_slot = _entry_slot(candidate)
-    for assigned in assignments:
-        if not _slots_overlap(candidate_slot, _entry_slot(assigned)):
-            continue
-        if _identity(assigned["room_id"]) == _identity(candidate["room_id"]):
-            return True
-        if _identity(assigned["instructor_id"]) == _identity(candidate["instructor_id"]):
-            return True
-        if _identity(assigned["group_id"]) == _identity(candidate["group_id"]):
-            return True
-    return False
+def _duration(entry):
+    start = _as_time(_value(entry, "start_time"))
+    end = _as_time(_value(entry, "end_time"))
+    if start is None or end is None:
+        raise ValueError("Workload accounting requires the time range of every entry")
+    return ((end.hour-start.hour)*3600 + (end.minute-start.minute)*60 + end.second-start.second)/60
 
 
 def generate_schedule_matrix(
@@ -135,7 +131,12 @@ def generate_schedule_matrix(
             _identity(_value(room, "id")),
         ),
     )
-    ordered_slots = sorted((slot for slot in time_slots if bool(_value(slot, "is_active", True))
+    slots_by_id = {_identity(_value(slot, "id")): slot for slot in time_slots}
+    blocks = defaultdict(list)
+    for (teacher, slot_id), state in preferences.items():
+        if state == "unavailable" and slot_id in slots_by_id:
+            blocks[teacher].append(slots_by_id[slot_id])
+    ordered_slots = sorted((slot for slot in slots_by_id.values() if bool(_value(slot, "is_active", True))
                             and 1 <= int(_value(slot, "day_of_week")) <= 6), key=_slot_sort_key)
     if not ordered_slots:
         raise SchedulingError(
@@ -192,105 +193,115 @@ def generate_schedule_matrix(
     if invalid_requirements:
         raise SchedulingError(invalid_requirements)
 
-    expanded_requirements.sort(
-        key=lambda item: (
-            len(item["candidate_rooms"]),
-            -item["student_count"],
-            _identity(item["course_id"]),
-            _identity(item["group_id"]),
-            _identity(item["instructor_id"]),
-            item["session_number"],
-        )
-    )
+    fields = ("course_id", "room_id", "instructor_id", "group_id", "time_slot_id")
+    available_room_keys = {_identity(_value(room, "id")):
+                           {_identity(key) for key in _value(room, "resource_ids", [_value(room, "id")])}
+                           for room in available_rooms}
+    occupied = defaultdict(list)
+    teacher_minutes, course_minutes = defaultdict(float), defaultdict(float)
+    teacher_calendar, group_calendar = defaultdict(list), defaultdict(list)
 
-    assignments: list[dict[str, Any]] = []
-    for existing in existing_entries:
-        assignments.append(
-            {
-                "id": _value(existing, "id"),
-                "course_id": _value(existing, "course_id"),
-                "room_id": _value(existing, "room_id"),
-                "instructor_id": _value(existing, "instructor_id"),
-                "group_id": _value(existing, "group_id"),
-                "time_slot_id": _value(existing, "time_slot_id"),
-                "day_of_week": _value(existing, "day_of_week"),
-                "start_time": _value(existing, "start_time"),
-                "end_time": _value(existing, "end_time"),
-            }
-        )
+    def reserve(entry, adding):
+        teacher, group = _identity(entry["instructor_id"]), _identity(entry["group_id"])
+        duration = _duration(entry) * (1 if adding else -1)
+        teacher_minutes[teacher] += duration
+        course_minutes[(_identity(entry["course_id"]), group)] += duration
+        calendars = [teacher_calendar[teacher], group_calendar[group]]
+        day = entry["day_of_week"]
+        calendars.extend((occupied[("instructor_id", teacher, day)], occupied[("group_id", group, day)]))
+        calendars.extend(occupied[("room_id", _identity(key), day)] for key in entry["room_resource_ids"])
+        for calendar in calendars:
+            if adding:
+                calendar.append(entry)
+            else:
+                calendar.pop()
 
-    generated: list[dict[str, Any]] = []
-    unscheduled: list[dict[str, Any]] = []
+    for row in existing_entries:
+        entry = {field: _value(row, field) for field in (*fields, "day_of_week", "start_time", "end_time")}
+        entry["room_resource_ids"] = _value(row, "room_resource_ids", [entry["room_id"]])
+        reserve(entry, True)
+
+    def check_budget(requirement):
+        if deadline is not None and monotonic() >= deadline:
+            raise SchedulingTimeout([failure(requirement, "Generation time limit reached before a result was proven")])
+
+    def failure(requirement, reason):
+        return {**{key: requirement[key] for key in ("course_id", "group_id", "instructor_id")}, "reason": reason}
+
     for requirement in expanded_requirements:
-        placed: dict[str, Any] | None = None
-        instructor_key = _identity(requirement["instructor_id"])
-        def duration(entry):
-            start = _as_time(_value(entry, "start_time"))
-            end = _as_time(_value(entry, "end_time"))
-            if start is None or end is None:
-                raise ValueError("Workload accounting requires the time range of every existing entry")
-            return ((end.hour-start.hour)*3600 + (end.minute-start.minute)*60 + end.second-start.second)/60
+        check_budget(requirement)
+        teacher = _identity(requirement["instructor_id"])
+        requirement["slots"] = []
+        for slot in ordered_slots:
+            check_budget(requirement)
+            if any(_slots_overlap(slot, block) for block in blocks[teacher]):
+                continue
+            duration = _duration(slot)
+            if requirement["session_minutes"] is None or requirement["session_minutes"] == duration:
+                requirement["slots"].append((slot, duration))
 
-        instructor_minutes = sum(duration(row) for row in assignments if _identity(row["instructor_id"]) == instructor_key)
-        course_minutes = sum(duration(row) for row in assignments if row["course_id"] == requirement["course_id"] and row["group_id"] == requirement["group_id"])
-        def preference_score(slot):
-            if deadline is not None and monotonic() >= deadline:
-                raise SchedulingError([{'course_id': requirement['course_id'], 'group_id': requirement['group_id'],
-                                       'reason': 'Generation time limit reached; reduce the workload or slot set'}])
-            preferred = preferences.get((instructor_key, _identity(_value(slot, "id")))) != "preferred"
-            if not generation_preferences:
-                return (preferred, 0, _slot_sort_key(slot))
-            candidate = {**requirement, "day_of_week": _value(slot, "day_of_week"),
-                         "start_time": _value(slot, "start_time"), "end_time": _value(slot, "end_time")}
-            return (preferred, _soft_penalty([*assignments, candidate], generation_preferences)[0], _slot_sort_key(slot))
-        preferred_slots = sorted(ordered_slots, key=preference_score)
-        for slot in preferred_slots:
-            if preferences.get((instructor_key, _identity(_value(slot, "id")))) == "unavailable":
+    expanded_requirements.sort(key=lambda item: (
+        len(item["slots"]) * len(item["candidate_rooms"]),
+        -item["student_count"], _identity(item["course_id"]),
+        _identity(item["group_id"]), _identity(item["instructor_id"]), item["session_number"],
+    ))
+
+    def choices(requirement):
+        teacher, group = _identity(requirement["instructor_id"]), _identity(requirement["group_id"])
+        course_key = _identity(requirement["course_id"]), group
+        profile = instructor_map[teacher]
+        teacher_limit = _value(profile, "max_weekly_minutes") or _value(profile, "max_hours", 168) * 60
+        course_limit = requirement["course_max_hours"] * 60
+        # Other groups and instructors do not affect the comparison between these slots.
+        related = {id(row): row for row in (*teacher_calendar[teacher], *group_calendar[group])}.values()
+
+        def score(option):
+            check_budget(requirement)
+            slot, _ = option
+            preferred = preferences.get((teacher, _identity(_value(slot, "id")))) != "preferred"
+            candidate = {**requirement, **dict(zip(("day_of_week", "start_time", "end_time"), _slot_sort_key(slot)[:3]))}
+            penalty = _soft_penalty([*related, candidate], generation_preferences)[0] if generation_preferences else 0
+            return preferred, penalty, _slot_sort_key(slot)
+
+        for slot, duration in sorted(requirement["slots"], key=score):
+            check_budget(requirement)
+            if teacher_minutes[teacher] + duration > teacher_limit or course_minutes[course_key] + duration > course_limit:
                 continue
-            minutes = duration(slot)
-            if requirement["session_minutes"] is not None and minutes != requirement["session_minutes"]:
-                continue
-            if instructor_minutes + minutes > (_value(instructor_map[instructor_key], "max_weekly_minutes") or int(_value(instructor_map[instructor_key], "max_hours", 168)) * 60):
-                continue
-            if course_minutes + minutes > requirement["course_max_hours"] * 60:
+            day, start, end, _ = _slot_sort_key(slot)
+            candidate = {"course_id": requirement["course_id"], "instructor_id": requirement["instructor_id"],
+                         "group_id": requirement["group_id"], "time_slot_id": _value(slot, "id"),
+                         "day_of_week": day, "start_time": start, "end_time": end}
+            if any(_slots_overlap(candidate, row) for field, value in (("instructor_id", teacher), ("group_id", group))
+                   for row in occupied[(field, value, day)]):
                 continue
             for room in requirement["candidate_rooms"]:
-                candidate = {
-                    "course_id": requirement["course_id"],
-                    "room_id": _value(room, "id"),
-                    "instructor_id": requirement["instructor_id"],
-                    "group_id": requirement["group_id"],
-                    "time_slot_id": _value(slot, "id"),
-                    "day_of_week": _value(slot, "day_of_week"),
-                    "start_time": _value(slot, "start_time"),
-                    "end_time": _value(slot, "end_time"),
-                }
-                if not _entry_conflicts_with_assignments(candidate, assignments):
-                    placed = candidate
-                    break
-            if placed is not None:
-                break
-        if placed is None:
-            unscheduled.append(
-                {
-                    "course_id": requirement["course_id"],
-                    "group_id": requirement["group_id"],
-                    "instructor_id": requirement["instructor_id"],
-                    "reason": "No slot satisfies occupancy, availability, duration and workload limits",
-                }
-            )
-            continue
-        assignments.append(placed)
-        generated.append(
-            {
-                key: placed[key]
-                for key in ("course_id", "room_id", "instructor_id", "group_id", "time_slot_id")
-            }
-        )
+                check_budget(requirement)
+                room_id = _value(room, "id")
+                room_keys = available_room_keys[_identity(room_id)]
+                if all(not _slots_overlap(candidate, row) for key in room_keys for row in occupied[("room_id", key, day)]):
+                    yield {**candidate, "room_id": room_id, "room_resource_ids": room_keys}
 
-    if unscheduled:
-        raise SchedulingError(unscheduled)
-    return generated
+    # Iterative backtracking avoids the Python recursion limit for large drafts.
+    chosen, stack = [], []
+    furthest = 0
+    while len(chosen) < len(expanded_requirements):
+        index = len(chosen)
+        requirement = expanded_requirements[index]
+        check_budget(requirement)
+        if len(stack) == index:
+            stack.append(iter(choices(requirement)))
+        placement = next(stack[-1], None)
+        if placement is not None:
+            reserve(placement, True)
+            chosen.append(placement)
+        else:
+            furthest = max(furthest, index)
+            stack.pop()
+            if not chosen:
+                blocked = expanded_requirements[furthest]
+                raise SchedulingError([failure(blocked, "No complete placement satisfies occupancy, availability, duration and workload limits")])
+            reserve(chosen.pop(), False)
+    return [{key: entry[key] for key in fields} for entry in chosen]
 
 
 def detect_schedule_conflicts(
@@ -331,7 +342,11 @@ def detect_schedule_conflicts(
             if not _slots_overlap(_entry_slot(left), _entry_slot(right)):
                 continue
             for field, conflict_type, label in resource_fields:
-                if _identity(_value(left, field)) != _identity(_value(right, field)):
+                if field == "room_id":
+                    shares = frozenset(map(_identity, _value(left, "room_resource_ids", [_value(left, field)]))) & frozenset(map(_identity, _value(right, "room_resource_ids", [_value(right, field)])))
+                else:
+                    shares = _identity(_value(left, field)) == _identity(_value(right, field))
+                if not shares:
                     continue
                 conflicts.append(
                     {

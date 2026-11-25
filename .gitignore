@@ -10,9 +10,14 @@
 *.pfx
 id_rsa*
 id_ed25519*
+DEFENSE_ACCESS_RU.md
+*password*.txt
+*.password
+*-private-*.json
 
 # Database exports and backup material
 *.dump
+*.pgdump
 *.backup
 *.bak
 *.sql.gz
@@ -49,6 +54,8 @@ styles.generated.css
 playwright-report/
 test-results/
 coverage/
+/output/
+/.chart-data-*/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

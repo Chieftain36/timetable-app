@@ -390,6 +390,7 @@ class ScheduleGenerationResponse(ApiModel):
     generated_count: int
     replace_existing: bool
     entries: list[ScheduleDraft]
+    draft_version: int | None = None
 
 
 class ScheduleRead(ApiModel):
@@ -406,6 +407,7 @@ class ScheduleRead(ApiModel):
     room_name: str
     room_building: str
     group_name: str
+    section_code: str | None = None
     student_count: int
     instructor_email: EmailStr
     instructor_name: str | None = None
@@ -422,6 +424,7 @@ class ScheduleConflict(ApiModel):
 
 class ConflictResponse(ApiModel):
     conflicts: list[ScheduleConflict]
+    classes: list[ScheduleRead] = Field(default_factory=list)
 
 
 class InstructorStatusUpdate(ApiModel):
@@ -490,6 +493,7 @@ class TeachingLoadCreate(ApiModel):
 
 class TeachingLoadRead(TeachingLoadCreate):
     id: UUID
+    source_section_id: UUID | None = None
     planned_minutes: int | None = None
     created_at: datetime | None = None
 
@@ -520,3 +524,6 @@ class AvailabilityRead(ApiModel):
     entries: list[AvailabilityEntry]
     max_unavailable_slots: int
     min_available_minutes: float
+    availability_deadline: datetime | None = None
+    scheduled_slot_ids: list[UUID] = Field(default_factory=list)
+    required_durations: dict[int, int] = Field(default_factory=dict)
