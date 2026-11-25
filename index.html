@@ -1186,6 +1186,21 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
           valid = valid && [...value].every(char => /[0-9 -]/.test(char) || /\p{L}/u.test(char));
         }
         let message = inputElement.dataset.validationMessage || 'Use only letters, numbers, spaces and hyphens';
+        const text = value.trim();
+        const length = [...text].length;
+        const courseLabel = rule === COURSE_TITLE_PATTERN || inputElement.dataset.validation === 'course-code';
+        if (inputElement.required && !text && inputElement.type !== 'number') {
+          message = 'This field is required.';
+        } else if (valid && text && courseLabel && !/[0-9\p{L}]/u.test(text)) {
+          valid = false;
+          message = 'Use at least one letter or digit.';
+        } else if (valid && text && inputElement.minLength >= 0 && length < inputElement.minLength) {
+          valid = false;
+          message = `Enter at least ${inputElement.minLength} characters.`;
+        } else if (valid && inputElement.maxLength >= 0 && length > inputElement.maxLength) {
+          valid = false;
+          message = `Use at most ${inputElement.maxLength} characters.`;
+        }
         if (inputElement.type === 'number') {
           valid = valid && Number.isSafeInteger(Number(value)) && Number(value) > 0;
         }
@@ -1279,9 +1294,9 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
         courses: {
           title: 'Courses', endpoint: '/courses',
           fields: [
-            { name: 'code', label: 'Code', type: 'text', required: true },
-            { name: 'name', label: 'Name', type: 'text', validation: 'course-title', required: true },
-            { name: 'description', label: 'Description', type: 'text' },
+            { name: 'code', label: 'Code', type: 'text', validation: 'course-code', minLength: 2, maxLength: 32, required: true },
+            { name: 'name', label: 'Name', type: 'text', validation: 'course-title', maxLength: 200, required: true },
+            { name: 'description', label: 'Description', type: 'text', maxLength: 2000 },
           ],
           columns: ['code', 'name', 'description'],
         },
@@ -1785,6 +1800,8 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
         }
         const min = field.min !== undefined ? `min="${field.min}"` : '';
         const max = field.max !== undefined ? `max="${field.max}"` : '';
+        const lengths = [field.minLength != null ? `minlength="${field.minLength}"` : '',
+          field.maxLength != null ? `maxlength="${field.maxLength}"` : ''].join(' ');
         if (field.type === 'checkbox') return `<label class="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium"><input name="${field.name}" type="checkbox" ${field.checked ? 'checked' : ''} /> ${field.label}</label>`;
         if (field.type === 'select') {
           const options = field.options.map(value => `<option value="${value}">${field.name === 'day_of_week' ? DAYS[value] : value}</option>`).join('');
@@ -1795,7 +1812,7 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
         const message = kind === 'course-title' ? 'Enter a valid course name'
           : kind === 'year' ? 'Use the format 2026-2027' : kind === 'integer' ? 'Enter a positive whole number' : kind === 'time' ? 'Use HH:MM time format' : 'Use only letters, numbers, spaces and hyphens';
         const validation = kind ? `data-validation="${kind}" data-validation-message="${message}"` : '';
-        return `<label class="block text-sm font-medium">${field.label}<input name="${field.name}" type="${field.type}" ${required} ${min} ${max} ${field.type === 'number' ? 'step="1"' : field.type === 'time' ? 'step="60"' : ''} ${validation} class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" /></label>`;
+        return `<label class="block text-sm font-medium">${field.label}<input name="${field.name}" type="${field.type}" ${required} ${min} ${max} ${lengths} ${field.type === 'number' ? 'step="1"' : field.type === 'time' ? 'step="60"' : ''} ${validation} class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" /></label>`;
       }
 
       let slotDayFilter = 1;

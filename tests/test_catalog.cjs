@@ -7,8 +7,36 @@ await page.goto('http://app.test/');await page.evaluate(data=>{localStorage.setI
 for(const key of ['courses','rooms','groups']){
  await page.evaluate(key=>{activeView=key;renderEntityView(key);},key);
  await page.locator('[data-edit-record]').click();
- if(key==='rooms'){assert.equal(await page.locator('#catalog-dialog [name=name]').inputValue(),'I312');assert.equal(await page.locator('#catalog-dialog [name=capacity]').inputValue(),'20');await page.locator('#catalog-dialog [name=room_type]').selectOption('lecture');assert.equal(await page.locator('#catalog-dialog [name=capacity]').inputValue(),'20');await page.locator('#catalog-dialog [name=building]').selectOption('A');await page.locator('#catalog-dialog [name=name]').selectOption('A1');}
- if(key==='courses')await page.locator('#catalog-dialog [name=name]').fill('Physics');
+ if(key==='rooms'){
+  const capacity=page.locator('#catalog-dialog [name=capacity]');
+  assert.equal(await page.locator('#catalog-dialog [name=name]').inputValue(),'I312');
+  assert.equal(await capacity.inputValue(),'20');
+  await page.locator('#catalog-dialog [name=room_type]').selectOption('lecture');
+  assert.equal(await capacity.inputValue(),'20');
+  await page.locator('#catalog-dialog [name=building]').selectOption('A');
+  await page.locator('#catalog-dialog [name=name]').selectOption('A1');
+  const count=writes.length;
+  for(const invalid of ['','0','-5']){
+   await capacity.fill(invalid);
+   await page.locator('#catalog-dialog [type=submit]').click();
+   assert.equal(writes.length,count);
+   assert.equal(await capacity.getAttribute('aria-invalid'),'true');
+  }
+  await capacity.fill('20');
+ }
+ if(key==='courses'){
+  const name=page.locator('#catalog-dialog [name=name]');
+  const submit=page.locator('#catalog-dialog [type=submit]');
+  assert.equal(await name.getAttribute('maxlength'),'200');
+  const count=writes.length;
+  for(const [value,error] of [['   ','required'],['()&','letter or digit'],['A'.repeat(201),'200 characters']]){
+   await name.evaluate((input,value)=>{input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));},value);
+   await submit.click();
+   assert.equal(writes.length,count);
+   assert((await name.evaluate(input=>input.validationMessage)).includes(error));
+  }
+  await name.fill('C++ & алгебра (B1)');
+ }
  if(key==='groups')await page.locator('#catalog-dialog [name=student_count]').fill('25');
  await page.locator('#catalog-dialog [type=submit]').click();await page.locator('#catalog-dialog').waitFor({state:'detached'});
  await page.locator('[data-delete-record]').click();await page.locator('#catalog-dialog [data-cancel]').click();await page.locator('#catalog-dialog').waitFor({state:'detached'});assert.equal(await page.locator('[data-edit-record]').count(),1);

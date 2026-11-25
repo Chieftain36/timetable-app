@@ -111,7 +111,9 @@ app = FastAPI(
 
 FIELD_LABELS = {
     "academic_year": "Academic year", "max_hours": "Workload limit, hours", "name": "Name", "code": "Course code", "description": "Description",
-    "department": "Department", "title": "Title", "building": "Building",
+    "department": "Department", "title": "Title", "building": "Building", "full_name": "Full name",
+    "reason": "Reason", "note": "Decision note",
+    "confirm": "Confirmation",
     "capacity": "Capacity", "student_count": "Student count",
     "start_time": "Start time", "end_time": "End time", "day_of_week": "Day of week",
     "sessions_per_week": "Classes per week", "assignments": "Assignments",
@@ -140,6 +142,8 @@ async def request_validation_handler(request: Request, exc: RequestValidationErr
         "academic_year_format": "expected YYYY-YYYY format",
         "text_characters": "forbidden characters",
         "text_empty": "field must not be empty",
+        "text_content": "use at least one letter or digit",
+        "confirmation_required": "send true to confirm this action",
         "clock_format": "expected HH:MM or HH:MM:SS time",
         "room_code": "choose a valid room number and matching building (practical: D101–I312, floors 1–3, rooms 01–12; lecture: A1–D2)",
         "room_capacity": "practical room capacity must be 5 to 25",
@@ -170,6 +174,7 @@ async def request_validation_handler(request: Request, exc: RequestValidationErr
 
 
 AdminUser = Annotated[CurrentUser, Depends(require_roles([UserRole.ADMIN]))]
+InstructorUser = Annotated[CurrentUser, Depends(require_roles([UserRole.INSTRUCTOR]))]
 AuthenticatedUser = Annotated[CurrentUser, Depends(get_current_user)]
 
 
@@ -990,24 +995,24 @@ async def _save_availability(connection, instructor_id: UUID, payload: Availabil
 
 
 @app.get("/api/v1/instructors/me/availability", response_model=AvailabilityRead)
-async def get_my_availability(user: AuthenticatedUser, connection: DbConnection):
+async def get_my_availability(user: InstructorUser, connection: DbConnection):
     return await _availability(connection, await _availability_owner(connection, user))
 
 
 @app.post("/api/v1/instructors/me/availability", response_model=AvailabilityRead)
 @app.put("/api/v1/instructors/me/availability", response_model=AvailabilityRead)
-async def put_my_availability(payload: AvailabilityWrite, user: AuthenticatedUser, connection: DbConnection):
+async def put_my_availability(payload: AvailabilityWrite, user: InstructorUser, connection: DbConnection):
     return await _save_availability(connection, await _availability_owner(connection, user), payload)
 
 
 @app.get("/api/v1/instructors/{instructor_id}/availability", response_model=AvailabilityRead)
-async def get_instructor_availability(instructor_id: UUID, user: AuthenticatedUser, connection: DbConnection):
+async def get_instructor_availability(instructor_id: UUID, user: InstructorUser, connection: DbConnection):
     return await _availability(connection, await _availability_owner(connection, user, instructor_id))
 
 
 @app.post("/api/v1/instructors/{instructor_id}/availability", response_model=AvailabilityRead)
 @app.put("/api/v1/instructors/{instructor_id}/availability", response_model=AvailabilityRead)
-async def put_instructor_availability(instructor_id: UUID, payload: AvailabilityWrite, user: AuthenticatedUser, connection: DbConnection):
+async def put_instructor_availability(instructor_id: UUID, payload: AvailabilityWrite, user: InstructorUser, connection: DbConnection):
     return await _save_availability(connection, await _availability_owner(connection, user, instructor_id), payload)
 
 

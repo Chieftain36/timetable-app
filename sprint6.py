@@ -9,40 +9,41 @@ from uuid import UUID
 import asyncpg
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.encoders import jsonable_encoder
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field
 
 import planning
 from auth import require_roles
 from database import DbConnection, missing_columns, require_schema
-from models import CurrentUser, ScheduleDraft, UserRole
+from models import CurrentUser, DatabaseText, ExplicitConfirmation, ScheduleDraft, UserRole
 from scheduler import _duration, _slots_overlap
 
 router = APIRouter(prefix="/api/v1/planning", tags=["Schedule changes"])
 Instructor = Annotated[CurrentUser, Depends(require_roles([UserRole.INSTRUCTOR]))]
+RequestReader = Annotated[CurrentUser, Depends(require_roles([UserRole.ADMIN, UserRole.INSTRUCTOR]))]
 CHANGES_SCHEMA = {
     "schedule_change_requests": ("id", "schedule_id", "requester_id", "publication_id", "original", "proposed",
                                  "reason", "status", "decision_note", "reviewed_by", "reviewed_at", "created_at"),
-    "timetable_notifications": ("id", "user_id", "request_id", "publication_id", "details", "created_at", "read_at"),
+    "timetable_notifications": ("id", "user_id", "request_id", "publication_id", "details", "created_at", "read_at", "event_key"),
 }
 
 
 class ChangeWrite(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     schedule_id: UUID
     time_slot_id: UUID
     room_id: UUID
-    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=600)]
+    reason: DatabaseText = Field(min_length=1, max_length=600)
 
 
 class DecisionWrite(BaseModel):
     model_config = ConfigDict(extra="forbid")
     decision: Literal["approved", "rejected"]
-    note: str = Field(default="", max_length=600)
+    note: DatabaseText = Field(default="", max_length=600)
 
 
 class RestoreWrite(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    confirm: Literal[True]
+    confirm: ExplicitConfirmation
     preview_token: Annotated[str | None, Field(pattern=r'^[0-9a-f]{64}$')] = None
 
 
@@ -150,16 +151,14 @@ def serialize_request(row):
 
 
 @router.get("/change-requests")
-async def list_requests(user: planning.User, connection: DbConnection):
+async def list_requests(user: RequestReader, connection: DbConnection):
     await require_ready(connection)
     if user.role == UserRole.ADMIN:
         rows = await connection.fetch("SELECT * FROM schedule_change_requests ORDER BY created_at DESC")
-    elif user.role == UserRole.INSTRUCTOR:
+    else:
         rows = await connection.fetch(
             "SELECT * FROM schedule_change_requests WHERE requester_id=$1 ORDER BY created_at DESC", user.id
         )
-    else:
-        raise HTTPException(403, "Change requests are available to instructors and administrators")
     publication = await planning.latest_publication(connection)
     published = {str(row["id"]): row for row in planning.decode(publication["entries"])} if publication else {}
     draft = {str(row["id"]): row for row in await connection.fetch("SELECT * FROM schedules")}

@@ -17,7 +17,7 @@ from starlette.concurrency import run_in_threadpool
 
 from auth import get_current_user, require_roles
 from database import DbConnection, require_schema
-from models import CurrentUser, ScheduleDraft, ScheduleRead, ScheduleGenerationRequest, UserRole
+from models import CurrentUser, ExplicitConfirmation, ScheduleDraft, ScheduleRead, ScheduleGenerationRequest, UserRole
 from scheduler import SchedulingError, SchedulingTimeout, _duration, _slots_overlap, detect_schedule_conflicts, generate_schedule_matrix, schedule_quality
 
 router = APIRouter(prefix='/api/v1/planning', tags=['Planning'])
@@ -86,7 +86,7 @@ class LockWrite(BaseModel):
 
 class PublishWrite(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    confirm: Literal[True]
+    confirm: ExplicitConfirmation
 
 
 class PlanningGenerationRequest(ScheduleGenerationRequest):
@@ -479,7 +479,13 @@ async def publish(payload: PublishWrite, user: Admin, connection: DbConnection):
     await validate_all(connection, raw)
     prefs, term = await settings(connection)
     rows = await all_draft(connection)
-    version = await connection.fetchval("INSERT INTO timetable_versions(kind,created_by,entries,preferences,valid_from,valid_until) VALUES('published',$1,$2::jsonb,$3::jsonb,$4,$5) RETURNING id", user.id, json.dumps(jsonable_encoder(rows)), prefs.model_dump_json(), term.start, term.end)
+    entries = jsonable_encoder(rows)
+    # The shared write lock makes a retried publication see the version just committed by the first writer.
+    if (previous and previous['valid_from'] == term.start and previous['valid_until'] == term.end
+            and decode(previous['preferences']) == prefs.model_dump(mode='json')
+            and {row['id']: row for row in decode(previous['entries'])} == {row['id']: row for row in entries}):
+        return {'version': previous['id'], 'published_count': len(rows)}
+    version = await connection.fetchval("INSERT INTO timetable_versions(kind,created_by,entries,preferences,valid_from,valid_until) VALUES('published',$1,$2::jsonb,$3::jsonb,$4,$5) RETURNING id", user.id, json.dumps(entries), prefs.model_dump_json(), term.start, term.end)
     await notify_publication(connection, previous, version, rows)
     return {'version': version, 'published_count': len(rows)}
 

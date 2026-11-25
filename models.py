@@ -8,7 +8,9 @@ import unicodedata
 from pydantic_core import PydanticCustomError
 
 from pydantic import (
+    AfterValidator,
     BaseModel,
+    BeforeValidator,
     AliasChoices,
     computed_field,
     ConfigDict,
@@ -29,6 +31,24 @@ class UserRole(str, Enum):
 
 class ApiModel(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+def reject_null_character(value: str) -> str:
+    if '\x00' in value:
+        raise PydanticCustomError('text_characters', 'forbidden characters')
+    return value
+
+
+DatabaseText = Annotated[str, AfterValidator(reject_null_character)]
+
+
+def require_explicit_confirmation(value: object) -> bool:
+    if value is not True:
+        raise PydanticCustomError('confirmation_required', 'send true to confirm this action')
+    return True
+
+
+ExplicitConfirmation = Annotated[Literal[True], BeforeValidator(require_explicit_confirmation)]
 
 
 def validate_safe_text(value: str, punctuation: str = "") -> str:
@@ -61,6 +81,13 @@ class TextInputModel(ApiModel):
 
 
 class CourseTitleModel(TextInputModel):
+    @field_validator('code', 'name', check_fields=False)
+    @classmethod
+    def require_letter_or_digit(cls, value: str | None) -> str | None:
+        if value is not None and not any(character.isalnum() for character in value):
+            raise PydanticCustomError('text_content', 'use at least one letter or digit')
+        return value
+
     @classmethod
     def text_punctuation(cls, field: str) -> str:
         return "()&,.+'’–—/" if field == "name" else ""
@@ -267,7 +294,7 @@ StudentGroupResponse = StudentGroupRead
 
 
 class InstructorCreate(TextInputModel):
-    full_name: Annotated[str | None, Field(max_length=200)] = None
+    full_name: Annotated[DatabaseText | None, Field(max_length=200)] = None
     max_weekly_minutes: Annotated[int | None, Field(strict=True, gt=0, le=10080)] = None
     is_active: bool = True
     max_hours: Annotated[int, Field(strict=True, gt=0, le=168)] = 40
@@ -278,7 +305,7 @@ class InstructorCreate(TextInputModel):
 
 
 class InstructorUpdate(UpdateModel):
-    full_name: Annotated[str | None, Field(max_length=200)] = None
+    full_name: Annotated[DatabaseText | None, Field(max_length=200)] = None
     max_weekly_minutes: Annotated[int | None, Field(strict=True, gt=0, le=10080)] = None
     is_active: bool | None = None
     confirm_deactivation: bool = False
