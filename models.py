@@ -90,7 +90,7 @@ class CourseTitleModel(TextInputModel):
 
     @classmethod
     def text_punctuation(cls, field: str) -> str:
-        return "()&,.+'’–—/" if field == "name" else ""
+        return "()&,:.+'’–—/" if field == "name" else ""
 
 
 class UpdateModel(TextInputModel):
@@ -422,6 +422,7 @@ class ScheduleGenerationResponse(ApiModel):
 
 class ScheduleRead(ApiModel):
     is_locked: bool = False
+    is_imported: bool = False
     id: UUID
     course_id: UUID
     room_id: UUID

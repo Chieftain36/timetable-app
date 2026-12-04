@@ -28,6 +28,7 @@ const {chromium}=require('./browser.cjs');const assert=require('assert');
  await page.locator('#schedule-editor [data-schedule-day]').selectOption('1');
  const course0=data.courses.find(r=>r.code==='TEST0'),group0=data['student-groups'].find(r=>r.code==='GR-0');
  const teacher0=data.instructors.find(r=>r.email==='teacher@example.com'),room0=data.rooms.find(r=>r.name==='D101');
+ await page.locator('#schedule-editor [data-room-category]').selectOption('D block');
  const slots=data['time-slots'].filter(r=>r.day_of_week===1).sort((a,b)=>a.start_time.localeCompare(b.start_time));
  for(const [field,value] of Object.entries({course_id:course0.id,group_id:group0.id,instructor_id:teacher0.id,room_id:room0.id,time_slot_id:slots[0].id}))await page.locator(`#schedule-editor [name=${field}]`).selectOption(value);
  await page.locator('#schedule-editor [type=submit]').click();await page.locator('#schedule-editor').waitFor({state:'detached'});
@@ -55,6 +56,7 @@ const {chromium}=require('./browser.cjs');const assert=require('assert');
  assert(await time.isEnabled());assert(await room.isDisabled());
  await time.selectOption({index:1});
  assert(await room.isEnabled());assert(!(await room.innerText()).includes('D102'));
+ await requestFields.locator('[data-room-category]').selectOption('D block');
  await room.selectOption(room0.id);
  await requestFields.locator('[name=reason]').fill('Synthetic browser move request');
  await requestFields.getByRole('button',{name:'Send request'}).click();
@@ -66,9 +68,13 @@ const {chromium}=require('./browser.cjs');const assert=require('assert');
 
  await page.locator('#navigation [data-view=insights]').click();
  await page.locator('[data-s7-source=draft]').click();
- await page.locator('[data-s7-filter=course_id]').selectOption(course0.id);
- await page.locator('[data-s7-filter=group_id]').selectOption(group0.id);
- await page.locator('[data-s7-filter=instructor_id]').selectOption(teacher0.id);
+ assert.equal(await page.locator('[data-s7-filter=group_id]').count(),0);
+ for (const [field,value] of Object.entries({course_id:course0.id,instructor_id:teacher0.id})) {
+  const filter=page.locator(`[data-s7-filter="${field}"]`);
+  await filter.click();
+  await page.locator(`#s7-filter-${field} [data-s7-option="${value}"]`).click();
+  await filter.locator('.s7-filter-value').waitFor();
+ }
  await page.locator('[data-s7-export]').click();
  assert((await page.locator('#s7-export-dialog').innerText()).includes('2 displayed classes'));
  const exportResponse=page.waitForResponse(response=>response.url().includes('/insights/export?'));
@@ -76,7 +82,7 @@ const {chromium}=require('./browser.cjs');const assert=require('assert');
  await page.locator('#s7-export-dialog [data-download]').click();
  const exported=await exportResponse;assert.equal(exported.status(),200);
  const filters=new URL(exported.url()).searchParams;
- for(const [field,value] of Object.entries({course_id:course0.id,group_id:group0.id,instructor_id:teacher0.id}))assert.equal(filters.get(field),value);
+ for(const [field,value] of Object.entries({course_id:course0.id,instructor_id:teacher0.id}))assert.equal(filters.get(field),value);
  await page.locator('#s7-export-dialog [data-close]').click();
 
  const student=await open('student');

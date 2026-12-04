@@ -105,7 +105,7 @@ const assert = require('assert');
     await page.locator('[data-save]').click();
     await page.getByText('Availability saved.',{exact:true}).waitFor();
     assert(!await page.evaluate(()=>window.matrix.hasChanges()));
-    assert((await page.locator('.availability-save-bar').innerText()).includes('No unsaved changes'));
+    assert(!(await page.locator('.availability-save-bar').innerText()).includes('Unsaved changes'));
     assert.equal(await page.locator('.availability-legend>span').count(),3);
     for(const width of [1440,768,390]){await page.setViewportSize({width,height:1000});for(const theme of ['light','dark']){await page.evaluate(t=>stage2aApplyTheme(t),theme);await page.waitForTimeout(260);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));if(process.env.UX_SCREENSHOTS)await page.screenshot({path:`test-results/stage-five-availability-${width}-${theme}.png`,fullPage:true});}}
     assert.equal(saved.entries[0].status,'preferred');

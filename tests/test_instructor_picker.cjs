@@ -18,13 +18,15 @@ const assert=require('assert');
   });
   await page.goto('http://app.test/');
   await page.evaluate(({users,instructors})=>{localStorage.setItem(TOKEN_KEY,'test');tokenPayload={role:'admin'};activeView='instructors';cachedData={users,instructors};document.getElementById('login-view').classList.add('hidden');document.getElementById('app-view').classList.remove('hidden');renderEntityView('instructors');},{users,instructors});
-  assert.deepEqual(await page.locator('[name=user_id] option').allTextContents(),['Select an instructor by email','instructor@example.com']);
+  assert.deepEqual(await page.locator('[name=user_id] option').allTextContents(),['Choose an account','instructor@example.com']);
   await page.locator('[name=user_id]').selectOption('u1');await page.locator('[name=department]').fill('SITAM');
   await page.locator('#entity-form button').click();
   await page.getByText('Instructor created.',{exact:true}).first().waitFor();
   assert.equal(posted.user_id,'u1');assert.equal(posted.department,'SITAM');
   await page.waitForFunction(()=>document.querySelector('#entity-form button').disabled);
   assert.equal(await page.locator('[name=user_id] option').count(),1);
+  assert.equal(await page.locator('[name=user_id] option').textContent(),'No instructor accounts available');
+  assert(!/create a user with role/i.test(await page.locator('#entity-form').innerText()));
   assert.deepEqual(faults,[]);
   console.log('PASS: instructor email picker excludes admin/linked users, submits real ID, and disables empty form.');
  }finally{await browser.close();}

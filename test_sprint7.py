@@ -75,6 +75,12 @@ async def test_room_occupied_free_empty_and_overlap(live_planning):
     empty = await api('/insights/rooms/' + d['rooms'][1]['id'] + '/availability')
     assert empty['totals']['occupied_slots'] == 0
     assert empty['totals']['free_slots'] == len(d['slots'])
+    free = await api('/insights/rooms/availability?status=free')
+    occupied = await api('/insights/rooms/availability?status=occupied')
+    assert len(free['rooms'][d['rooms'][1]['id']]) == len(d['slots'])
+    assert d['rooms'][1]['id'] not in occupied['rooms']
+    assert len(occupied['rooms'][row['room_id']]) == 2
+    await api('/insights/rooms/availability?status=free', role='student', expected=403)
     await api('/insights/rooms/' + str(uuid4()) + '/availability', expected=404)
     await api(path, role='teacher', expected=403)
     await api(path, role='student', expected=403)

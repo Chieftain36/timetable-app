@@ -66,7 +66,7 @@ def main():
     parser.add_argument("--upgrade-section-loads", action="store_true")
     parser.add_argument("--upgrade-final", action="store_true")
     parser.add_argument("--original-pdf")
-    parser.add_argument("--port", type=int, default=8002)
+    parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     for variable in ("DATABASE_URL", "JWT_SECRET_KEY"):
         if not os.environ.get(variable):

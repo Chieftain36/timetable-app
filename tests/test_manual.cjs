@@ -18,7 +18,14 @@ const {chromium}=require('./browser.cjs'),fs=require('fs'),assert=require('asser
  assert.equal(await page.locator('[name=room_type]').inputValue(),'');
  assert.equal(await page.locator('[name=building]').inputValue(),'');
  assert.equal(await page.locator('[name=name]').inputValue(),'');
+ const capacity=page.locator('#entity-form [name=capacity]');
+ assert.equal(await capacity.getAttribute('aria-invalid'),null);
  await page.locator('[name=room_type]').selectOption('practical');
+ assert.equal(await capacity.getAttribute('aria-invalid'),null);
+ await capacity.fill('0');
+ assert.equal(await capacity.getAttribute('aria-invalid'),'true');
+ await capacity.fill('25');
+ assert.notEqual(await capacity.getAttribute('aria-invalid'),'true');
  assert.equal(await page.locator('[name=capacity]').getAttribute('min'),'5');
  assert.equal(await page.locator('[name=capacity]').getAttribute('max'),'25');
  await page.locator('[name=building]').selectOption('I');assert.equal(await page.locator('[name=name] option').last().textContent(),'I312');
@@ -27,6 +34,9 @@ const {chromium}=require('./browser.cjs'),fs=require('fs'),assert=require('asser
  await page.evaluate(()=>{activeView='timetable';renderTimetable();});await page.locator('#add-manual-class').click();await page.locator('#schedule-editor [name=course_id]').waitFor();
  await page.locator('#schedule-editor [type=submit]').click();assert.equal(writes.length,0);
  await page.locator('#schedule-editor [data-schedule-day]').selectOption('1');
+ assert(await page.locator('#schedule-editor [name=room_id] option[value=r1]').evaluate(el=>el.hidden));
+ await page.locator('#schedule-editor [data-room-category]').selectOption('D block');
+ assert(await page.locator('#schedule-editor [name=room_id] option[value=r1]').evaluate(el=>!el.hidden));
  for(const [field,value] of Object.entries({course_id:'c1',group_id:'g1',instructor_id:'i1',room_id:'r1',time_slot_id:'t1'}))await page.locator(`#schedule-editor [name=${field}]`).selectOption(value);
  await page.locator('#schedule-editor [type=submit]').click();await page.locator('[data-schedule-error]').filter({hasText:'unavailable'}).waitFor();assert.equal(await page.locator('#schedule-editor [name=course_id]').inputValue(),'c1');
  blocked=false;await page.locator('#schedule-editor [type=submit]').click();await page.locator('#schedule-editor').waitFor({state:'detached'});assert.equal(await page.locator('[data-edit-schedule]').count(),1);

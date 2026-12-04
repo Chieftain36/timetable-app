@@ -380,3 +380,56 @@ async def test_sprint6_request_publish_notifications_and_restore(live_planning):
     official = await api('/planning/timetable', role='student')
     assert next(row for row in official if row['id'] == schedule_id)['time_slot_id'] == target['id']
     assert await api(f"/planning/versions/{snapshot['id']}") == baseline
+
+
+@pytest.mark.anyio
+async def test_group_readiness_checks_real_assignment_requirements(live_planning):
+    d = live_planning
+    api = d['api']
+    path = '/planning/generation-readiness?group_id=' + d['groups'][0]['id']
+    before = await api(path)
+    assert before['active_assignments'] == 1
+    assert before['requested_classes'] == 2
+    assert before['rooms_with_capacity'] == 2
+    assert before['issues'] == []
+    await api('/rooms/' + d['rooms'][0]['id'], 'PATCH', {'capacity': 5})
+    after = await api(path)
+    assert after['rooms_with_capacity'] == 1  # A lecture room still fits, but the assignment needs a lab.
+    assert any(issue['view'] == 'rooms' and 'TEST0' in issue['message'] for issue in after['issues'])
+
+
+@pytest.mark.anyio
+async def test_publication_preview_matches_changes_and_requires_rechecking_stale_drafts(live_planning):
+    d = live_planning
+    api = d['api']
+    assignment = {
+        'course_id': d['courses'][0]['id'], 'group_id': d['groups'][0]['id'],
+        'instructor_id': d['teachers'][0]['id'], 'room_id': d['rooms'][0]['id'],
+    }
+    first, second, third = [slot['id'] for slot in d['slots'][:3]]
+    moved = await api('/schedules', 'POST', {**assignment, 'time_slot_id': first}, expected=201)
+    removed = await api('/schedules', 'POST', {**assignment, 'time_slot_id': second}, expected=201)
+    preview = await api('/planning/publication-preview')
+    assert preview['draft_count'] == 2
+    assert [change['kind'] for change in preview['changes']] == ['added', 'added']
+    assert preview['conflicts'] == []
+    assert await api('/planning/timetable?source=published') == []
+    first_version = await api('/planning/publish', 'POST', {'confirm': True, 'preview_token': preview['preview_token']})
+
+    await api('/schedules/' + moved['id'], 'PATCH', {'time_slot_id': third})
+    await api('/schedules/' + removed['id'], 'DELETE')
+    new_assignment = {
+        'course_id': d['courses'][1]['id'], 'group_id': d['groups'][1]['id'],
+        'instructor_id': d['teachers'][1]['id'], 'room_id': d['rooms'][2]['id'], 'time_slot_id': second,
+    }
+    await api('/schedules', 'POST', new_assignment, expected=201)
+    updated = await api('/planning/publication-preview')
+    assert updated['previous_version'] == first_version['version']
+    assert sorted(change['kind'] for change in updated['changes']) == ['added', 'moved', 'removed']
+    move = next(change for change in updated['changes'] if change['kind'] == 'moved')
+    assert move['before']['start_time'] == '08:00:00'
+    assert move['after']['start_time'] == '10:00:00'
+    stale = await api('/planning/publish', 'POST', {'confirm': True, 'preview_token': preview['preview_token']}, expected=409)
+    assert stale['detail']['code'] == 'publication_preview_changed'
+    assert (await api('/planning/status'))['published_version'] == first_version['version']
+    await api('/planning/publish', 'POST', {'confirm': True, 'preview_token': updated['preview_token']})

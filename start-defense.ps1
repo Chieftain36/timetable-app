@@ -2,13 +2,14 @@ param(
     [string]$DatabaseName = 'timetable_sprint7_demo_20261122',
     [string]$PythonPath,
     [string]$PgBin = 'C:/Program Files/PostgreSQL/18/bin',
-    [ValidateRange(1024,65535)][int]$Port = 8002,
+    [ValidateRange(1024,65535)][int]$Port = 8000,
     [switch]$CheckOnly,
     [switch]$VerifyDemo,
     [switch]$UpgradeRooms,
     [switch]$UpgradeSectionLoads,
     [switch]$UpgradeFinal,
-    [string]$OriginalPdf
+    [string]$OriginalPdf,
+    [string]$RuntimeDirectory = (Join-Path $PSScriptRoot 'test-results')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -20,17 +21,27 @@ if ($VerifyDemo -and ($UpgradeRooms -or $UpgradeSectionLoads -or $UpgradeFinal -
 
 if ($VerifyDemo) {
     if (-not $PythonPath) {
-        $PythonPath = if (Test-Path -LiteralPath 'test-results/demo-native-venv/Scripts/python.exe') {
-            'test-results/demo-native-venv/Scripts/python.exe'
+        $localPython = Join-Path $RuntimeDirectory 'demo-native-venv/Scripts/python.exe'
+        $PythonPath = if (Test-Path -LiteralPath $localPython) {
+            $localPython
         } else { '.venv/Scripts/python.exe' }
     }
     if (-not (Test-Path -LiteralPath $PythonPath)) { throw 'Set -PythonPath to the Python environment for demo verification.' }
-    & $PythonPath -m tools.verify_demo --port $Port
+    $previewAccess = Join-Path $PSScriptRoot 'test-results/PREVIEW_DEFENSE_ACCESS_RU.md'
+    $accessFile = if ($Port -eq 8003 -and (Test-Path -LiteralPath $previewAccess)) {
+        $previewAccess
+    } else { Join-Path $RuntimeDirectory 'DEFENSE_ACCESS_RU.md' }
+    & $PythonPath -m tools.verify_demo --port $Port --access-file $accessFile
     exit $LASTEXITCODE
 }
 
+if (-not $CheckOnly -and (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue |
+    Where-Object LocalAddress -In @('127.0.0.1', '0.0.0.0', '::1', '::'))) {
+    throw "Port $Port is already in use. Stop the running site and try again. For the Docker version, run: docker compose stop app"
+}
+
 if (-not $PythonPath) {
-    foreach ($candidate in @('.venv/Scripts/python.exe', 'test-results/demo-native-venv/Scripts/python.exe')) {
+    foreach ($candidate in @('.venv/Scripts/python.exe', (Join-Path $RuntimeDirectory 'demo-native-venv/Scripts/python.exe'))) {
         if (Test-Path -LiteralPath $candidate) {
             try {
                 & $candidate -c 'import asyncpg, fastapi, uvicorn, pydantic' *> $null
@@ -48,8 +59,8 @@ if (-not $PythonPath) {
 }
 
 if (-not $env:DATABASE_URL) {
-    $cluster = Join-Path $PSScriptRoot 'test-results/demo-native-pgdata'
-    $passwordFile = Join-Path $PSScriptRoot 'test-results/demo-native-pg-password.txt'
+    $cluster = Join-Path $RuntimeDirectory 'demo-native-pgdata'
+    $passwordFile = Join-Path $RuntimeDirectory 'demo-native-pg-password.txt'
     $pgCtl = Join-Path $PgBin 'pg_ctl.exe'
     if (-not ((Test-Path -LiteralPath $pgCtl) -and
               (Test-Path -LiteralPath (Join-Path $cluster 'PG_VERSION')) -and
@@ -65,7 +76,7 @@ if (-not $env:DATABASE_URL) {
     $env:DATABASE_URL = "postgresql://timetable:${password}@127.0.0.1:55443/$DatabaseName"
 }
 if (-not $env:JWT_SECRET_KEY) {
-    $jwtFile = Join-Path $PSScriptRoot 'test-results/demo-sprint7-jwt.txt'
+    $jwtFile = Join-Path $RuntimeDirectory 'demo-sprint7-jwt.txt'
     if (-not (Test-Path -LiteralPath $jwtFile)) { throw 'Set JWT_SECRET_KEY for the selected database.' }
     $env:JWT_SECRET_KEY = (Get-Content -LiteralPath $jwtFile -Raw).Trim()
 }

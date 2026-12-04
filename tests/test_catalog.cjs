@@ -35,13 +35,68 @@ for(const key of ['courses','rooms','groups']){
    assert.equal(writes.length,count);
    assert((await name.evaluate(input=>input.validationMessage)).includes(error));
   }
-  await name.fill('C++ & алгебра (B1)');
+  await name.fill('C++ & алгебра (B1): основы');
  }
  if(key==='groups')await page.locator('#catalog-dialog [name=student_count]').fill('25');
  await page.locator('#catalog-dialog [type=submit]').click();await page.locator('#catalog-dialog').waitFor({state:'detached'});
  await page.locator('[data-delete-record]').click();await page.locator('#catalog-dialog [data-cancel]').click();await page.locator('#catalog-dialog').waitFor({state:'detached'});assert.equal(await page.locator('[data-edit-record]').count(),1);
  blocked=true;await page.locator('[data-delete-record]').click();await page.locator('#catalog-dialog [type=submit]').click();await page.locator('[data-catalog-error]').filter({hasText:'used by a schedule'}).waitFor();assert.equal(await page.locator('[data-edit-record]').count(),1);
  blocked=false;await page.locator('#catalog-dialog [type=submit]').click();await page.locator('#catalog-dialog').waitFor({state:'detached'});assert.equal(await page.locator('[data-edit-record]').count(),0);
+}
+await page.evaluate(()=>{
+ cachedData={
+  users:[
+   {id:'u1',email:'admin@example.com',role:'admin',created_at:'2026-09-12T12:00:00Z'},
+   {id:'u2',email:'student@example.com',role:'student',created_at:'2026-11-12T12:00:00Z'},
+  ],
+  courses:[
+   {id:'c1',code:'INF451',name:'Software Engineering',is_active:true},
+   {id:'c2',code:'MDE190',name:'English',is_active:false},
+  ],
+  rooms:[
+   {id:'r1',name:'D101',building:'D',room_type:'practical',capacity:20,is_active:true},
+   {id:'r2',name:'I201',building:'I',room_type:null,capacity:null,is_active:true},
+  ],
+  groups:[
+   {id:'g1',name:'CS101',code:'CS101',academic_year:'2026-2027',student_count:20,is_active:true},
+   {id:'g2',name:'LAW101',code:'LAW101',academic_year:'2025-2026',student_count:40,is_active:true},
+  ],
+  instructors:[
+   {id:'i1',email:'first@example.com',full_name:'First Instructor',department:'Engineering',is_active:true},
+   {id:'i2',email:'second@example.com',full_name:'Second Instructor',department:'Law',is_active:false},
+  ],
+  slots:[],
+ };
+});
+for(const [key,filters,expected] of [
+ ['users',{role:'student',month:'2026-11'},'student@example.com'],
+ ['courses',{prefix:'INF',status:'Active'},'Software Engineering'],
+ ['rooms',{building:'I',type:'Unclassified',status:'Needs setup'},'I201'],
+ ['groups',{year:'2026-2027',size:'Up to 20'},'CS101'],
+ ['instructors',{department:'Law',status:'Inactive'},'Second Instructor'],
+]){
+ const render=()=>page.evaluate(key=>{activeView=key;renderEntityView(key);},key);
+ await render();
+ if(key==='rooms'){
+  await page.locator('[data-catalog-filter="building"]').selectOption('I');
+  assert.deepEqual(await page.locator('[data-catalog-filter="type"] option').allTextContents(),['All room types','Unclassified']);
+  assert.deepEqual(await page.locator('[data-catalog-filter="status"] option').allTextContents(),['All statuses','Needs setup']);
+  await page.locator('[data-catalog-clear]').click();
+ }
+ for(const [field,value] of Object.entries(filters)){
+  await page.locator(`[data-catalog-filter="${field}"]`).selectOption(value);
+ }
+ const visible=page.locator('[data-catalog-row]:visible');
+ assert.equal(await visible.count(),1);
+ assert((await visible.innerText()).includes(expected));
+ assert.equal(await page.locator('[data-catalog-count]').textContent(),'1 of 2 records');
+ await render();
+ assert.equal(await visible.count(),1);
+ await page.locator('[data-catalog-search]').fill('no match in this directory');
+ assert.equal(await visible.count(),0);
+ assert(await page.locator('[data-catalog-no-match]').isVisible());
+ await page.locator('[data-catalog-clear]').click();
+ assert.equal(await visible.count(),2);
 }
 await page.evaluate(()=>{activeView='slots';renderEntityView('slots');});assert.equal(await page.locator('#slot-create-section #entity-form').count(),0);assert.equal(await page.locator('#slot-create-section #bulk-slots').count(),1);assert.equal(await page.locator('form form').count(),0);
 assert.deepEqual(faults,[]);assert.equal(writes.filter(x=>x==='PATCH').length,3);console.log('PASS catalog edit/delete, cancellation, dependency errors, room defaults and integrated grid.');

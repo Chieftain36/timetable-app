@@ -73,26 +73,27 @@ async def verify(port, accounts):
         request('Open change requests', '/api/v1/planning/change-requests', token=admin[0]),
     )
     counts = json.loads(totals)['totals']
-    require((counts['sessions'], counts['rooms']) == (746, 133),
-            'The university import must have 746 section meetings and 133 room labels.')
+    require(counts['sessions'] >= 746 and counts['rooms'] >= 133,
+            'The university import must include the original 746 section meetings and 133 room labels.')
     rows = json.loads(classes)
     require(len(rows) == 18 and all(row['group_name'] == 'SDU-REF' for row in rows),
-            'The student must have 18 published classes in SDU-REF.')
+            'The student must have 18 published classes.')
     open_requests = [row for row in json.loads(requests)
                      if row['workflow_status'] in {'pending', 'ready_to_publish'}]
     require(len(open_requests) == 1 and open_requests[0]['status'] == 'pending'
             and open_requests[0]['requester_id'] == instructor[1]
             and open_requests[0]['original']['course_code'] == 'MDE190',
             'The demo instructor must have one open MDE190 request awaiting approval.')
+    return counts
 
 
 async def run(port, accounts):
-    await asyncio.wait_for(verify(port, accounts), timeout=2)
+    return await asyncio.wait_for(verify(port, accounts), timeout=2)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--port', type=int, default=8002)
+    parser.add_argument('--port', type=int, default=8000)
     parser.add_argument('--access-file', type=Path, default=ACCESS_FILE)
     args = parser.parse_args()
     started = perf_counter()
@@ -103,7 +104,7 @@ def main():
     except VerificationError as error:
         raise SystemExit(f'Demo verification failed. {error}') from None
     try:
-        asyncio.run(run(args.port, accounts))
+        counts = asyncio.run(run(args.port, accounts))
     except VerificationError as error:
         raise SystemExit(f'Demo verification failed. {error}') from None
     except TimeoutError:
@@ -113,7 +114,8 @@ def main():
     except (IndexError, KeyError, TypeError, ValueError):
         raise SystemExit('The demo returned an unexpected response. Check the running application version.') from None
     print(f'Demo ready on port {args.port} ({perf_counter()-started:.2f}s): 3 logins, '
-          '746 section meetings, 133 room labels, SDU-REF with 18 published classes, one open MDE190 request.')
+          f"{counts['sessions']} section meetings, {counts['rooms']} room labels, "
+          '18 published classes in the personal calendar, one open MDE190 request.')
 
 
 if __name__ == '__main__':

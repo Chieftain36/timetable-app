@@ -80,23 +80,35 @@ async def history(
     offset: Annotated[int, Query(ge=0, le=1000000)] = 0,
     action: str | None = None,
     entity: str | None = None,
+    actor_only: bool = False,
+    comparison_only: bool = False,
 ):
     await require_ready(connection)
     if action is not None and action not in ACTION_NAMES:
         raise HTTPException(422, "Choose a valid history action")
     if entity is not None and entity not in ENTITY_NAMES:
         raise HTTPException(422, "Choose a valid history entity")
+    comparable = "before IS NOT NULL AND after IS NOT NULL AND before IS DISTINCT FROM after"
+    actions = await connection.fetch(
+        f"SELECT action,bool_or({comparable}) AS has_comparison FROM timetable_audit_events "
+        "WHERE ($1::text IS NULL OR entity=$1) AND (NOT $2 OR actor_email IS NOT NULL) GROUP BY action",
+        entity, actor_only,
+    )
     # A window count and one statement keep the pagination result coherent with
     # concurrent schedule changes.  An empty page still needs the filtered total.
-    condition = "WHERE ($1::text IS NULL OR action=$1) AND ($2::text IS NULL OR entity=$2)"
+    condition = ("WHERE ($1::text IS NULL OR action=$1) AND ($2::text IS NULL OR entity=$2) "
+                 "AND (NOT $3 OR actor_email IS NOT NULL) "
+                 f"AND (NOT $4 OR ({comparable}))")
     rows = await connection.fetch(
-        "SELECT id,occurred_at,actor_id,actor_email,action,entity,entity_id,before,after,"
+        "SELECT id,occurred_at,actor_id,actor_email,"
+        "(SELECT u.email FROM users u WHERE u.id=timetable_audit_events.actor_id) AS actor_current_email,"
+        "action,entity,entity_id,before,after,"
         "count(*) OVER() AS total FROM timetable_audit_events " + condition +
-        " ORDER BY occurred_at DESC,id DESC LIMIT $3 OFFSET $4",
-        action, entity, limit, offset,
+        " ORDER BY occurred_at DESC,id DESC LIMIT $5 OFFSET $6",
+        action, entity, actor_only, comparison_only, limit, offset,
     )
     total = rows[0]["total"] if rows else await connection.fetchval(
-        "SELECT count(*) FROM timetable_audit_events " + condition, action, entity
+        "SELECT count(*) FROM timetable_audit_events " + condition, action, entity, actor_only, comparison_only
     )
     items = []
     for row in rows:
@@ -104,6 +116,8 @@ async def history(
         item.pop("total", None)
         items.append(item)
     return {"items": items, "total": total, "limit": limit, "offset": offset,
+            "actions": [item['action'] for item in actions if not comparison_only or item['has_comparison']],
+            "has_comparison": any(item['has_comparison'] for item in actions if not action or item['action'] == action),
             "has_more": offset + len(items) < total}
 
 
@@ -114,7 +128,9 @@ async def history_detail(
 ):
     await require_ready(connection)
     row = await connection.fetchrow(
-        "SELECT id,occurred_at,actor_id,actor_email,action,entity,entity_id,before,after "
+        "SELECT id,occurred_at,actor_id,actor_email,"
+        "(SELECT u.email FROM users u WHERE u.id=timetable_audit_events.actor_id) AS actor_current_email,"
+        "action,entity,entity_id,before,after "
         "FROM timetable_audit_events WHERE id=$1", event_id,
     )
     if row is None:

@@ -7,6 +7,7 @@ import json
 import os
 from collections import defaultdict
 from datetime import date, timedelta, time
+from hashlib import sha256
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -16,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from starlette.concurrency import run_in_threadpool
 
 from auth import get_current_user, require_roles
-from database import DbConnection, require_schema
+from database import DbConnection, missing_columns, require_schema
 from models import CurrentUser, ExplicitConfirmation, ScheduleDraft, ScheduleRead, ScheduleGenerationRequest, UserRole
 from scheduler import SchedulingError, SchedulingTimeout, _duration, _slots_overlap, detect_schedule_conflicts, generate_schedule_matrix, schedule_quality
 
@@ -87,6 +88,7 @@ class LockWrite(BaseModel):
 class PublishWrite(BaseModel):
     model_config = ConfigDict(extra='forbid')
     confirm: ExplicitConfirmation
+    preview_token: str | None = Field(default=None, pattern=r'^[a-f0-9]{64}$')
 
 
 class PlanningGenerationRequest(ScheduleGenerationRequest):
@@ -155,23 +157,56 @@ async def latest_publication(c):
     return await c.fetchrow("SELECT * FROM timetable_versions WHERE kind='published' ORDER BY id DESC LIMIT 1")
 
 
+IMPORTED_PERSONAL_GROUPS = frozenset({
+    'SDU-Student Nurdaulet 2026-2027',
+    'Personal roster: Nurzhan 2026-2027',
+    'Personal roster: Adil 2026-2027',
+})
+IMPORTED_DEMO_TERM = '2026-2027 1 term'
+
+
+async def instructor_import_terms(connection, instructor_id):
+    if not instructor_id or await missing_columns(connection, {
+        'university_imports': ('id', 'term', 'imported_at'),
+        'university_meetings': ('import_id', 'instructor_id', 'source_placement'),
+    }):
+        return []
+    terms = await connection.fetch("""
+        SELECT DISTINCT COALESCE(m.source_placement->>'source_term', i.term) AS term
+        FROM university_meetings m JOIN university_imports i ON i.id=m.import_id
+        WHERE i.id=(SELECT id FROM university_imports ORDER BY imported_at DESC LIMIT 1)
+          AND m.instructor_id=$1
+        ORDER BY term DESC
+    """, instructor_id)
+    return [row['term'] for row in terms]
+
+
 async def read_timetable(c, user, source='draft', week_start=None, group_id=None,
-                         room_id=None, instructor_id=None, course_id=None, q=None):
+                         room_id=None, instructor_id=None, course_id=None, q=None, source_term=None):
     await ensure_ready(c)
     if user.role == UserRole.COORDINATOR:
         raise HTTPException(403, 'Coordinators can access workload summaries only')
     # Choose owner scope BEFORE loading/filtering an immutable publication.
-    owner_group = owner_instructor = None
+    owner_group = owner_instructor = student_group_name = None
     if user.role == UserRole.STUDENT:
-        owner_group = await c.fetchval('SELECT group_id FROM student_group_links WHERE user_id=$1', user.id)
-        if not owner_group:
+        linked = await c.fetchrow('SELECT g.id,g.name,g.student_count FROM student_group_links l JOIN student_groups g ON g.id=l.group_id WHERE l.user_id=$1', user.id)
+        if not linked:
             return []
+        owner_group, student_group_name = linked['id'], linked['name']
     elif user.role == UserRole.INSTRUCTOR:
         owner_instructor = await c.fetchval('SELECT id FROM instructors WHERE user_id=$1 AND is_active', user.id)
         if not owner_instructor:
             return []
     valid_from = valid_until = None
-    if user.role == UserRole.ADMIN and source == 'draft':
+    if student_group_name in IMPORTED_PERSONAL_GROUPS:
+        from types import SimpleNamespace
+        from university_data import timetable
+        rows = jsonable_encoder(await timetable(c, SimpleNamespace(source_term=IMPORTED_DEMO_TERM, group_id=owner_group)))
+        rows = [{**{key: value for key, value in row.items() if key in ScheduleRead.model_fields},
+                 'group_id': str(owner_group), 'group_name': student_group_name, 'student_count': linked['student_count'],
+                 'is_imported': True}
+                for row in rows]
+    elif user.role == UserRole.ADMIN and source == 'draft':
         rows = jsonable_encoder(await all_draft(c))
         _, term = await settings(c)
         valid_from, valid_until = term.start, term.end
@@ -186,13 +221,40 @@ async def read_timetable(c, user, source='draft', week_start=None, group_id=None
             rows = [row for row in rows if row['instructor_id'] == str(owner_instructor)]
         from university_data import attach_section_codes
         await attach_section_codes(c, rows)
+        imported_terms = await instructor_import_terms(c, owner_instructor) if owner_instructor else []
+        if owner_instructor and source_term and source_term not in imported_terms:
+            raise HTTPException(422, 'Choose a semester from your university timetable.')
+        imported_term = (source_term or imported_terms[0]) if imported_terms else None
+        if imported_term:
+            from collections import Counter
+            from types import SimpleNamespace
+            from university_data import timetable
+
+            if imported_term != imported_terms[0]:
+                rows = []
+            placements = Counter((row['course_code'], row.get('section_code')) for row in rows)
+            imported = await timetable(c, SimpleNamespace(source_term=imported_term, instructor_id=owner_instructor))
+            for row in jsonable_encoder(imported):
+                section = row['course_code'], row['section_code']
+                if placements[section]:
+                    placements[section] -= 1
+                    continue
+                rows.append({**{key: value for key, value in row.items() if key in ScheduleRead.model_fields},
+                             'student_count': 0, 'is_imported': True})
+            rows.sort(key=lambda row: (row['day_of_week'], row['start_time'], row['course_code']))
     # Names are profile labels, separate from authorization email. Older snapshots
     # remain valid and use the current verified profile name when available.
-    names = {str(r['id']): r['full_name'] for r in await c.fetch("SELECT id,NULLIF(to_jsonb(instructors)->>'full_name','') AS full_name FROM instructors")}
-    rows = [{**row, 'instructor_name': row.get('instructor_name') or names.get(str(row['instructor_id']))} for row in rows]
+    profiles = {str(r['id']): r for r in await c.fetch(
+        "SELECT i.id,NULLIF(to_jsonb(i)->>'full_name','') AS full_name,u.email FROM instructors i JOIN users u ON u.id=i.user_id"
+    )}
+    for row in rows:
+        profile = profiles.get(str(row['instructor_id']))
+        if profile:
+            row['instructor_name'] = row.get('instructor_name') or profile['full_name']
+            row['instructor_email'] = profile['email']
     if week_start:
         monday = week_start - timedelta(days=week_start.weekday())
-        rows = [row for row in rows if (not valid_from or monday + timedelta(days=row['day_of_week']-1) >= valid_from)
+        rows = [row for row in rows if row.get('is_imported') or (not valid_from or monday + timedelta(days=row['day_of_week']-1) >= valid_from)
                 and (not valid_until or monday + timedelta(days=row['day_of_week']-1) <= valid_until)]
     for field, value in [('group_id', group_id), ('instructor_id', instructor_id), ('course_id', course_id), ('room_id', room_id)]:
         if value:
@@ -444,6 +506,11 @@ async def get_status(user: User, connection: DbConnection):
     )]
     if user.role == UserRole.STUDENT:
         result['group_name'] = await connection.fetchval('SELECT g.name FROM student_groups g JOIN student_group_links l ON l.group_id=g.id WHERE l.user_id=$1', user.id)
+        if result['group_name'] in IMPORTED_PERSONAL_GROUPS:
+            result['imported_demo_schedule'] = True
+    elif user.role == UserRole.INSTRUCTOR:
+        profile_id = await connection.fetchval('SELECT id FROM instructors WHERE user_id=$1 AND is_active', user.id)
+        result['instructor_import_terms'] = await instructor_import_terms(connection, profile_id)
     if user.role == UserRole.ADMIN:
         result.update(draft_count=await connection.fetchval('SELECT count(*) FROM schedules'),
                       locked_count=await connection.fetchval('SELECT count(*) FROM schedules WHERE is_locked'))
@@ -456,8 +523,9 @@ async def timetable(user: User, connection: DbConnection,
                     source: Literal['draft', 'published'] = 'draft', week_start: date | None = None,
                     group_id: UUID | None = None, room_id: UUID | None = None,
                     instructor_id: UUID | None = None, course_id: UUID | None = None,
-                    q: str | None = Query(default=None, max_length=100)):
-    return await read_timetable(connection, user, source, week_start, group_id, room_id, instructor_id, course_id, q)
+                    q: str | None = Query(default=None, max_length=100),
+                    source_term: str | None = Query(default=None, min_length=1, max_length=80)):
+    return await read_timetable(connection, user, source, week_start, group_id, room_id, instructor_id, course_id, q, source_term)
 
 
 @router.put('/locks/{schedule_id}')
@@ -467,6 +535,48 @@ async def set_lock(schedule_id: UUID, payload: LockWrite, _: Admin, connection: 
     if not row:
         raise HTTPException(404, 'Class not found')
     return dict(row)
+
+
+def publication_token(previous, rows, prefs, term):
+    payload = {
+        'version': previous['id'] if previous else None,
+        'draft': sorted(rows, key=lambda row: row['id']),
+        'preferences': prefs.model_dump(mode='json'),
+        'term': term.model_dump(mode='json'),
+    }
+    return sha256(json.dumps(payload, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+@router.get('/publication-preview')
+async def preview_publication(_: Admin, connection: DbConnection):
+    from sprint6 import publication_changes
+
+    await ensure_ready(connection)
+    async with connection.transaction(isolation='repeatable_read', readonly=True):
+        previous = await latest_publication(connection)
+        rows = jsonable_encoder(await all_draft(connection))
+        prefs, term = await settings(connection)
+        problems = await draft_conflicts(connection)
+    fields = ('course_code', 'course_name', 'group_name', 'section_code',
+              'instructor_name', 'day_of_week', 'start_time', 'end_time', 'room_name')
+    changes = []
+    for kind, before, after in publication_changes(decode(previous['entries']) if previous else [], rows):
+        changes.append({
+            'kind': kind,
+            'before': {field: before.get(field) for field in fields} if before else None,
+            'after': {field: after.get(field) for field in fields} if after else None,
+        })
+    affected = {item for issue in problems for item in issue['schedule_ids']}
+    return {
+        'preview_token': publication_token(previous, rows, prefs, term),
+        'previous_version': previous['id'] if previous else None,
+        'draft_count': len(rows),
+        'changes': changes,
+        'conflicts': problems,
+        'classes': [row for row in rows if row['id'] in affected],
+        'previous_period': {'start': previous['valid_from'], 'end': previous['valid_until']} if previous else None,
+        'period': term,
+    }
 
 
 @router.post('/publish')
@@ -480,6 +590,11 @@ async def publish(payload: PublishWrite, user: Admin, connection: DbConnection):
     prefs, term = await settings(connection)
     rows = await all_draft(connection)
     entries = jsonable_encoder(rows)
+    if payload.preview_token and payload.preview_token != publication_token(previous, entries, prefs, term):
+        raise HTTPException(409, detail={
+            'code': 'publication_preview_changed',
+            'message': 'The draft changed. Review the updated preview before publishing.',
+        })
     # The shared write lock makes a retried publication see the version just committed by the first writer.
     if (previous and previous['valid_from'] == term.start and previous['valid_until'] == term.end
             and decode(previous['preferences']) == prefs.model_dump(mode='json')
@@ -544,6 +659,74 @@ def prepare_generation(payload, tables, rules, saved_loads, existing):
                     unmatched.append({'type': 'locked_assignment_mismatch', 'schedule_ids': [str(row['id'])],
                                       'detail': 'Locked class has no matching remaining assignment by group, instructor, duration and room rules.'})
     return timed, [item for item in pending.values() if item['sessions_per_week']], unmatched
+
+
+@router.get('/generation-readiness')
+async def generation_readiness(group_id: UUID, _: Admin, connection: DbConnection):
+    await ensure_ready(connection)
+    tables = await draft_resources(connection)
+    group = tables['student_groups'].get(group_id)
+    if group is None:
+        raise HTTPException(404, 'Student group not found')
+    loads = [dict(row) for row in await connection.fetch(
+        'SELECT * FROM teaching_loads WHERE group_id=$1 AND is_active', group_id
+    )]
+    linked_sections = None
+    if not await missing_columns(connection, {
+        'university_section_groups': ('group_id', 'section_id'),
+        'university_sections': ('id', 'code', 'course_id'),
+    }):
+        linked_sections = await connection.fetch("""
+            SELECT s.id, s.code AS section_code, c.code AS course_code
+            FROM university_section_groups l JOIN university_sections s ON s.id=l.section_id
+            JOIN courses c ON c.id=s.course_id WHERE l.group_id=$1 ORDER BY c.code,s.code
+        """, group_id)
+    assigned_sections = {row.get('source_section_id') for row in loads}
+    rooms = [row for row in tables['rooms'].values()
+             if row['is_active'] and row['capacity'] is not None and row['room_type']]
+    slots = [row for row in tables['time_slots'].values() if row['is_active'] and row['day_of_week'] <= 6]
+    rules = {row['course_id']: row for row in await connection.fetch('SELECT * FROM course_room_rules')}
+    blocked = defaultdict(list)
+    for row in await connection.fetch("SELECT instructor_id,time_slot_id FROM instructor_availability WHERE status='unavailable'"):
+        slot = tables['time_slots'].get(row['time_slot_id'])
+        if slot:
+            blocked[row['instructor_id']].append(slot)
+    issues = []
+    if not group['is_active']:
+        issues.append({'view': 'groups', 'message': 'Activate this group before scheduling.'})
+    if not loads:
+        issues.append({'view': 'loads', 'message': 'Add a teaching assignment for this group.'})
+    if not any(room['capacity'] >= group['student_count'] for room in rooms):
+        issues.append({'view': 'rooms', 'message': f"Configure a room with at least {group['student_count']} seats."})
+    if not slots:
+        issues.append({'view': 'slots', 'message': 'Add an active teaching time slot.'})
+    for load in loads:
+        course = tables['courses'].get(load['course_id'])
+        instructor = tables['instructors'].get(load['instructor_id'])
+        name = course['code'] if course else 'Teaching assignment'
+        if not course or not course['is_active']:
+            issues.append({'view': 'courses', 'message': f'{name} needs an active course.'})
+        if not instructor or not instructor['is_active']:
+            issues.append({'view': 'instructors', 'message': f'{name} needs an active instructor.'})
+        rule = rules.get(load['course_id'])
+        if not any(room['capacity'] >= group['student_count'] and not room_rule_issue(room, rule, {load['delivery_mode']})
+                   for room in rooms):
+            issues.append({'view': 'rooms', 'message': f'{name} has no room that fits its type, equipment and group size.'})
+        duration = load['session_minutes']
+        same_duration = [slot for slot in slots if _duration(slot) == duration]
+        if not same_duration:
+            issues.append({'view': 'slots', 'message': f'{name} needs an active {duration}-minute slot.'})
+        elif all(any(_slots_overlap(slot, unavailable) for unavailable in blocked[load['instructor_id']])
+                 for slot in same_duration):
+            issues.append({'view': 'loads', 'message': f'{name} has no {duration}-minute slot when its instructor is available.'})
+    return {
+        'linked_sections': len(linked_sections) if linked_sections is not None else None,
+        'linked_without_source_load': [dict(row) for row in linked_sections or [] if row['id'] not in assigned_sections],
+        'active_assignments': len(loads),
+        'requested_classes': sum(load['sessions_per_week'] for load in loads),
+        'rooms_with_capacity': sum(room['capacity'] >= group['student_count'] for room in rooms),
+        'issues': list({(item['view'], item['message']): item for item in issues}.values()),
+    }
 
 
 async def generation_context(connection, payload):

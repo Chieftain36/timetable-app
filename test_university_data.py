@@ -42,6 +42,11 @@ async def test_source_totals_names_links_and_shared_workload(live_planning):
     for role in ['teacher', 'student']:
         await api('/university/catalog', role=role, expected=403)
         await api(f'/university/sections/{sections[0]}/group', 'PUT', {'group_id': d['groups'][0]['id']}, role=role, expected=403)
+    instructor = await api('/planning/timetable?source_term=Test%20term', role='teacher')
+    assert len(instructor) == 2 and {row['section_code'] for row in instructor} == {'01-N', '02-N'}
+    assert all(row['is_imported'] and row['instructor_id'] == d['teachers'][0]['id'] for row in instructor)
+    assert await api('/planning/timetable?instructor_id='+d['teachers'][0]['id'], role='other') == []
+    await api('/planning/timetable?source_term=Unknown', role='teacher', expected=422)
     # No source-data import modifies any working draft or personal publication.
     assert await api('/planning/timetable') == []
 
@@ -151,3 +156,46 @@ async def test_incomplete_schemas_are_reported(live_planning):
     assert 'settings are missing' in (await d['api']('/planning/settings', expected=503))['detail']
     await d['c'].execute('ALTER TABLE university_meetings DROP COLUMN source_page')
     assert 'university_meetings.source_page' in (await d['api']('/university/catalog', expected=503))['detail']
+
+
+@pytest.mark.anyio
+async def test_imported_semester_scopes_reports_and_export(live_planning):
+    from urllib.parse import urlencode
+
+    d = live_planning
+    _, second = await source_fixture(d)
+    semester = '2026-2027 1 term'
+    await d['c'].execute(
+        "UPDATE university_meetings SET source_placement=jsonb_build_object('source_term', $2::text), source_block=1 WHERE section_id=$1",
+        second, semester,
+    )
+    api = d['api']
+    params = urlencode({'source': 'university', 'source_term': semester})
+    assert set(await api('/insights/source-terms')) == {'Test term', semester}
+    assert (await api('/insights/statistics?source=university'))['totals']['sessions'] == 2
+    stats = await api('/insights/statistics?' + params)
+    assert stats['source_term'] == semester
+    assert stats['totals']['sessions'] == 1
+    workload = await api('/insights/workload?' + params)
+    assert workload['totals'] == {'instructors': 1, 'sessions': 1, 'scheduled_minutes': 60}
+    room = await api('/insights/rooms/' + d['rooms'][0]['id'] + '/availability?' + params)
+    assert [row['section_id'] for row in room['sessions']] == [str(second)]
+    report = await d['client'].get('/api/v1/insights/export?format=xlsx&' + params, headers=d['headers']['admin'])
+    assert report.status_code == 200
+    rows = parse_export(report)
+    assert semester in rows[1][0]
+    assert len(rows[3:]) == 1 and rows[3][5] == '02-N'
+    await api('/insights/statistics?source=university&source_term=unknown', expected=422)
+
+
+@pytest.mark.anyio
+async def test_room_availability_keeps_all_meetings_in_an_archived_interval(live_planning):
+    d = live_planning
+    sections = await source_fixture(d)
+    await d['c'].execute('UPDATE time_slots SET is_active=false WHERE id=$1', UUID(d['slots'][0]['id']))
+
+    room = await d['api']('/insights/rooms/' + d['rooms'][0]['id'] + '/availability?source=university')
+    archived = [slot for slot in room['slots'] if not slot['configured']]
+    assert room['totals']['sessions'] == 2
+    assert len(archived) == 1 and archived[0]['status'] == 'occupied'
+    assert {row['section_id'] for row in archived[0]['sessions']} == {str(section) for section in sections}

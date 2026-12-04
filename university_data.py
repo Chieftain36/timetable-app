@@ -90,14 +90,25 @@ async def attach_section_codes(connection, rows):
     return rows
 
 
+async def source_terms(connection):
+    imported = await latest(connection)
+    return [row['term'] for row in await connection.fetch(
+        """SELECT DISTINCT COALESCE(source_placement->>'source_term', $2) AS term
+           FROM university_meetings WHERE import_id=$1 ORDER BY term DESC""",
+        imported['id'], imported['term'],
+    )]
+
+
 async def timetable(c, filters=None):
     imported=await latest(c)
+    source_term = getattr(filters, 'source_term', None)
     rows=[dict(r) for r in await c.fetch('''SELECT m.id,m.section_id AS group_id,m.section_id,
       s.course_id,m.instructor_id,m.room_id,m.time_slot_id,i.imported_at AS created_at,false AS is_locked,
       c.code AS course_code,c.name AS course_name,s.code AS section_code,
       c.code||' ['||s.code||']' AS group_name,NULL::integer AS student_count,
       r.name AS room_name,r.building AS room_building,u.email AS instructor_email,
       p.full_name AS instructor_name,t.day_of_week,t.start_time,t.end_time,m.source_page,m.source_block,
+      i.source_name AS source_document,i.term AS source_term,m.source_page AS source_original_page,
       m.source_placement,
       COALESCE((SELECT array_agg(g.group_id::text) FROM university_section_groups g
                 JOIN student_groups sg ON sg.id=g.group_id AND sg.is_active
@@ -106,7 +117,10 @@ async def timetable(c, filters=None):
       JOIN university_sections s ON s.id=m.section_id JOIN courses c ON c.id=s.course_id
       JOIN instructors p ON p.id=m.instructor_id JOIN users u ON u.id=p.user_id
       JOIN rooms r ON r.id=m.room_id JOIN time_slots t ON t.id=m.time_slot_id
-      WHERE m.import_id=$1 ORDER BY t.day_of_week,t.start_time,c.code,s.code''',imported['id'])]
+      WHERE m.import_id=$1 AND ($2::text IS NULL OR COALESCE(m.source_placement->>'source_term',i.term)=$2)
+      ORDER BY t.day_of_week,t.start_time,c.code,s.code''',imported['id'],source_term)]
+    if source_term is not None and not rows:
+        raise HTTPException(422, 'Choose a semester from the imported timetable.')
     for row in rows:
         snapshot = planning.decode(row.pop('source_placement')) or {}
         row.update(snapshot)

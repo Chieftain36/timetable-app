@@ -153,11 +153,12 @@ def serialize_request(row):
 @router.get("/change-requests")
 async def list_requests(user: RequestReader, connection: DbConnection):
     await require_ready(connection)
+    request_rows = "SELECT r.*,u.email AS requester_email FROM schedule_change_requests r LEFT JOIN users u ON u.id=r.requester_id"
     if user.role == UserRole.ADMIN:
-        rows = await connection.fetch("SELECT * FROM schedule_change_requests ORDER BY created_at DESC")
+        rows = await connection.fetch(request_rows + " ORDER BY r.created_at DESC")
     else:
         rows = await connection.fetch(
-            "SELECT * FROM schedule_change_requests WHERE requester_id=$1 ORDER BY created_at DESC", user.id
+            request_rows + " WHERE r.requester_id=$1 ORDER BY r.created_at DESC", user.id
         )
     publication = await planning.latest_publication(connection)
     published = {str(row["id"]): row for row in planning.decode(publication["entries"])} if publication else {}

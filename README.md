@@ -184,5 +184,6 @@ validated publication are available in the current branch. See
 [the complete feature, API and test guide](docs/SPRINT4_5.md). Existing installations
 need the explicit migration; startup does not apply it automatically.
 
-For the populated local defense demo on port 8002, use
-[the defense startup and verification guide](docs/DEFENSE_RU.md).
+For the populated local defense demo on port 8000, use
+[the defense startup and verification guide](docs/DEFENSE_RU.md). Stop the Docker
+app before starting the defense demo because both use the same port.

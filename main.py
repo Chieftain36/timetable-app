@@ -491,6 +491,9 @@ async def update_room(
     changes = update.model_dump(exclude_unset=True)
     merged = {key: changes.get(key, current.get(key, [] if key == "features" else None)) for key in RoomCreate.model_fields}
     imported = current.get("is_imported", False)
+    if imported and merged['capacity'] != 60 and await connection.fetchval("SELECT to_regclass('room_components') IS NOT NULL"):
+        if await connection.fetchval('SELECT count(*) FROM room_components WHERE composite_id=$1', room_id) == 2:
+            raise HTTPException(422, 'A combined room has a fixed capacity of 60 seats.')
     try:
         if imported:
             if any(merged[field] != current[field] for field in ("name", "building")):
