@@ -176,6 +176,20 @@ accounts and tokens whose role/email no longer matches return 401; the last
 administrator cannot be demoted. See [authorization lifecycle](docs/CURRENT_USER_AUTHORIZATION.md)
 for session-revocation limits and concurrency tests.
 
+## Timetable assistant
+
+Open **Generate timetable → AI assistant → Check setup** to check the selected
+assignments against the scheduler before creating a draft. The check reads the
+current data and allows up to two seconds for the solver. The generator and
+publication keep their separate confirmation steps.
+
+For local AI answers, start Ollama on the same computer as the Python server and
+install the default model with `ollama pull qwen3:1.7b`. The assistant connects to
+Ollama on `127.0.0.1:11434` to match the question to guidance based on the
+checked setup.
+Set `TIMETABLE_ASSISTANT_MODEL` to use another local model, or set it to an empty
+value to use built-in guidance only. Setup checks work without Ollama.
+
 ## Sprint 4–5 workflow
 
 Automatic generation, room/laboratory rules, saved preferences and quality score,

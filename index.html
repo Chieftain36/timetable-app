@@ -615,6 +615,20 @@ body .slot-dialog :is(input:not([type=checkbox]),select){min-height:44px;border:
 .campus-generator-warning{background:var(--violet-soft);border-radius:9px;padding:14px;margin:20px 0;color:var(--muted);font-size:12px;line-height:1.8}
 .campus-generator-summary #plan-run{width:100%;white-space:normal;line-height:1.6;font-size:13px;justify-content:center}
 .campus-generator-summary progress{max-width:100%}.campus-generator [hidden]{display:none!important}
+.generator-head-actions,.generator-assistant-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.generator-assistant-trigger{display:inline-flex;align-items:center;gap:7px;color:var(--violet)}
+.generator-assistant-trigger svg{width:16px;height:16px}
+.generator-assistant{width:min(640px,calc(100% - 24px));max-height:85dvh;overflow:auto}
+.generator-assistant .s7-dialog-heading{align-items:flex-start}
+.generator-assistant .s7-dialog-heading h2{margin:0}
+.generator-assistant-actions{margin:14px 0}
+.generator-assistant-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px}
+.generator-assistant-form .planning-field{margin:0}
+.generator-assistant-form input{width:100%}
+.generator-assistant-result:not(:empty){margin-top:16px;padding:14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px}
+.generator-assistant-result p{margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.generator-assistant-result ul{padding-inline-start:20px;margin:8px 0}
+@media(max-width:480px){.generator-assistant-form{grid-template-columns:1fr}.generator-assistant-actions .btn{white-space:normal}}
 #app-view .page-wrap:has(.campus-generator) .head-row{display:none}
 @media(max-width:1250px){.campus-generator-grid{grid-template-columns:minmax(0,1fr) 220px}.campus-generator-nav{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}.campus-generator{padding:20px}}
 @media(max-width:1100px){#app-view .campus-home-grid{grid-template-columns:minmax(0,1fr)}#app-view .campus-home-side{padding-top:0}}
@@ -3027,11 +3041,13 @@ const s7LectureHalls={D117:'A1',D218:'A2',D116:'B1',D217:'B2',D113:'C1',D214:'C2
 function isCombinedRoom(room){
   return /^[A-Z]\s*\d{3},\s*[A-Z]\s*\d{3}$/i.test(room.name);
 }
-function s7RoomWeek(data){
+function s7RoomWeek(data,status=""){
   const windows=[...new Map(data.slots.map(slot=>[slot.start_time+'|'+slot.end_time,{start:slot.start_time,end:slot.end_time}])).values()].sort((a,b)=>a.start.localeCompare(b.start));
   const hasSunday=data.slots.some(slot=>Number(slot.day_of_week)===7);const days=hasSunday?[1,2,3,4,5,6,7]:[1,2,3,4,5,6];
   const info=s7RoomInfo(data.room);
-  return `<section class="s7-room-toolbar"><div><strong>${s7Esc(info.label)}</strong><p>${s7Esc(info.category)} · Capacity: ${s7Esc(info.capacity)}${data.source==='university'||data.room.bookable?'':' · unavailable for booking'}</p>${data.room.components?.length?`<p>Physical rooms: ${data.room.components.map(r=>s7Esc(r.name)).join(' · ')}</p>`:''}</div><span class="s7-legend s7-free">Free</span><span class="s7-legend s7-occupied">Occupied</span>${data.source==='university'?'':'<span class="s7-legend s7-unavailable">Unavailable for booking</span>'}</section><div class="s7-room-summary"><span>${data.totals.sessions} classes</span><span>${data.totals.free_slots} free configured slots</span><span>${data.totals.occupied_slots} occupied slots</span>${data.source==='university'?'':`<span>${data.totals.unavailable_slots??0} unavailable slots</span>`}</div>${windows.length?`<div class="s7-table-scroll" tabindex="0" role="region" aria-label="Scrollable timetable data"><table class="s7-room-grid"><caption class="s7-sr-only">Weekly availability for room ${s7Esc(data.room.name)}</caption><thead><tr><th scope="col">Time</th>${days.map(day=>`<th scope="col">${s7Esc(s7Day(day))}</th>`).join('')}</tr></thead><tbody>${windows.map(window=>`<tr><th scope="row">${s7Esc(formatTime(window.start))}<small>${s7Esc(formatTime(window.end))}</small></th>${days.map(day=>{const slots=data.slots.filter(slot=>Number(slot.day_of_week)===day&&slot.start_time===window.start&&slot.end_time===window.end);return `<td>${slots.length?slots.map(slot=>`<div class="s7-room-slot s7-${slot.status}">${slot.status==='free'?'<strong>Free</strong>':slot.status==='unavailable'?'<strong>Unavailable</strong>':slot.sessions.map(row=>`<article><strong>${s7Esc(row.course_code)}</strong><span>${s7Esc(studentGroupLabel(row.group_name))}</span><small>${s7Esc(formatTime(row.start_time))}–${s7Esc(formatTime(row.end_time))}</small></article>`).join('')}${slot.configured?'':'<small>Archived time slot</small>'}</div>`).join(''):'<span class="s7-unconfigured">Not configured</span>'}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`:s7Empty('No university slots configured','There are no configured time intervals or published room sessions to display.')}`;
+  const visibleSlots=status?data.slots.filter(slot=>slot.status===status):data.slots;
+  const statusLabel=status==="occupied"?"Occupied":"Free";
+  return `<section class="s7-room-toolbar"><div><strong>${s7Esc(info.label)}</strong><p>${s7Esc(info.category)} · Capacity: ${s7Esc(info.capacity)}${data.source==='university'||data.room.bookable?'':' · unavailable for booking'}</p>${data.room.components?.length?`<p>Physical rooms: ${data.room.components.map(r=>s7Esc(r.name)).join(' · ')}</p>`:''}</div>${status?`<span class="s7-legend s7-${status}">${statusLabel}</span>`:`<span class="s7-legend s7-free">Free</span><span class="s7-legend s7-occupied">Occupied</span>${data.source==='university'?'':'<span class="s7-legend s7-unavailable">Unavailable for booking</span>'}`}</section><div class="s7-room-summary">${status?`<span>${visibleSlots.length} ${statusLabel.toLowerCase()} intervals</span>`:`<span>${data.totals.sessions} classes</span><span>${data.totals.free_slots} free configured slots</span><span>${data.totals.occupied_slots} occupied slots</span>${data.source==='university'?'':`<span>${data.totals.unavailable_slots??0} unavailable slots</span>`}`}</div>${windows.length?`<div class="s7-table-scroll" tabindex="0" role="region" aria-label="Scrollable timetable data"><table class="s7-room-grid"><caption class="s7-sr-only">Weekly availability for room ${s7Esc(data.room.name)}</caption><thead><tr><th scope="col">Time</th>${days.map(day=>`<th scope="col">${s7Esc(s7Day(day))}</th>`).join('')}</tr></thead><tbody>${windows.map(window=>`<tr><th scope="row">${s7Esc(formatTime(window.start))}<small>${s7Esc(formatTime(window.end))}</small></th>${days.map(day=>{const slots=visibleSlots.filter(slot=>Number(slot.day_of_week)===day&&slot.start_time===window.start&&slot.end_time===window.end);return `<td>${slots.length?slots.map(slot=>`<div class="s7-room-slot s7-${slot.status}">${slot.status==='free'?'<strong>Free</strong>':slot.status==='unavailable'?'<strong>Unavailable</strong>':slot.sessions.map(row=>`<article><strong>${s7Esc(row.course_code)}</strong><span>${s7Esc(studentGroupLabel(row.group_name))}</span><small>${s7Esc(formatTime(row.start_time))}–${s7Esc(formatTime(row.end_time))}</small></article>`).join('')}${slot.configured?'':'<small>Archived time slot</small>'}</div>`).join(''):status?'':'<span class="s7-unconfigured">Not configured</span>'}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`:s7Empty('No university slots configured','There are no configured time intervals or published room sessions to display.')}`;
 }
 
 function s7RoomInfo(room,roomCodes){
@@ -3298,7 +3314,7 @@ async function renderInsights(view, focusTarget="") {
         body.innerHTML=picker+s7RoomWeek(data);
       }
       body.querySelectorAll('[data-s7-result-room]').forEach(button=>{
-        button.onclick=()=>s7OpenRoomWeek(button,query);
+        button.onclick=()=>s7OpenRoomWeek(button,query,s7RoomStatus);
       });
       const categorySelect=body.querySelector('[data-s7-room-category]');
       const roomSelect=body.querySelector('[data-s7-room]');
@@ -3363,7 +3379,7 @@ function s7CloseOnOutsideClick(dialog){
     if(event.clientX<bounds.left||event.clientX>=bounds.right||event.clientY<bounds.top||event.clientY>=bounds.bottom)dialog.close();
   });
 }
-async function s7OpenRoomWeek(trigger,query){
+async function s7OpenRoomWeek(trigger,query,status){
   const dialog=document.createElement('dialog');
   dialog.className='planning-dialog s7-room-week-dialog';
   dialog.setAttribute('aria-labelledby','s7-room-week-title');
@@ -3375,7 +3391,7 @@ async function s7OpenRoomWeek(trigger,query){
   const content=dialog.querySelector('[data-s7-room-week-content]');
   try{
     const data=await api('/insights/rooms/'+encodeURIComponent(trigger.dataset.s7ResultRoom)+'/availability?'+query);
-    if(dialog.open)content.innerHTML=s7RoomWeek(data);
+    if(dialog.open)content.innerHTML=s7RoomWeek(data,status);
   }catch{
     if(dialog.open)content.innerHTML='<p role="alert">Could not load the room schedule. Close this window and try again.</p>';
   }
@@ -4240,7 +4256,84 @@ function showGenerationFailure(error,content){
  notice.tabIndex=-1;notice.focus();
 }
 
-function campusGenerationLayout(content,status,loads,term){
+function openGenerationAssistant(trigger,readPayload){
+ const dialog=document.createElement('dialog');
+ dialog.className='planning-dialog generator-assistant';
+ dialog.setAttribute('aria-labelledby','generator-assistant-title');
+ dialog.innerHTML=`<header class="s7-dialog-heading"><h2 id="generator-assistant-title">Timetable assistant</h2><button type="button" class="btn sm" data-assistant-close>Close</button></header>
+ <p>Check whether your current setup can build a draft, or ask how to fix it.</p>
+ <div class="generator-assistant-actions">
+   <button type="button" class="btn sm" data-assistant-question="">Check setup</button>
+   <button type="button" class="btn sm" data-assistant-question="Explain my generation mode and what it keeps.">Explain mode</button>
+   <button type="button" class="btn sm" data-assistant-question="What should I review before publishing?">Before publication</button>
+ </div>
+ <form class="generator-assistant-form"><label class="planning-field">Ask about this draft<input type="text" maxlength="500" required placeholder="Why might generation fail?"></label><button class="btn primary" type="submit">Ask</button></form>
+ <div class="generator-assistant-result" aria-live="polite" aria-atomic="true"></div>`;
+ const form=dialog.querySelector('form'),input=dialog.querySelector('input');
+ const output=dialog.querySelector('.generator-assistant-result');
+ const buttons=[...dialog.querySelectorAll('[data-assistant-question], [type=submit]')];
+ let busy=false;
+ const append=(tag,copy,parent=output)=>{const el=document.createElement(tag);el.textContent=copy;parent.append(el);return el;};
+ async function ask(question){
+  if(busy)return;
+  output.replaceChildren();
+  let generation;
+  try{generation=readPayload();}catch(error){append('p',error.message);return;}
+  busy=true;buttons.forEach(button=>button.disabled=true);
+  output.setAttribute('aria-busy','true');
+  append('p',question?'Checking your setup and preparing an answer…':'Checking the current generation setup…');
+  try{
+   const data=await p45post('/planning/assistant',{generation,question});
+   if(!dialog.open)return;
+   output.replaceChildren();
+   const summary={
+    setup_required:'Finish the setup first.',blocked:'Existing draft classes block this setup.',
+    infeasible:'The current rules prevent a complete timetable.',inconclusive:'The check reached its time limit.',
+    up_to_date:'There are no more classes to place.',feasible:'The check found a valid placement for this setup.'
+   };
+   append('strong',summary[data.status]);
+   if(data.pending_count!==null)append('p',data.pending_count+' classes to place · '+data.retained_count+' draft classes kept');
+   if(data.issues.length){
+    const list=append('ul','');
+    data.issues.forEach(issue=>append('li',issue,list));
+   }
+   if(data.answer)append('p',data.answer);
+   else if(question){
+    append('p','Local AI is unavailable right now. Here is the built-in guidance.');
+    if(/publish|публикац|опубликов/i.test(question))append('p','Open Review draft, check the placements and conflicts, then publish separately when the draft is ready.');
+    else append('p',data.mode==='rebuild'
+     ?'Rebuild replaces unlocked classes. Locked classes are kept and the published timetable stays unchanged.'
+     :'Add missing classes preserves the current draft. Review the updated draft before publishing.');
+   }
+   if(data.status==='inconclusive')append('p','A longer generation run may still find a timetable.');
+   const next=[];
+   const issues=data.issues.join(' ');
+   if(/room|capacity|equipment/i.test(issues))next.push(['Review room requirements',()=>document.querySelector('[data-generator-step="1"]')?.click()]);
+   if(/assignment|teaching load/i.test(issues))next.push(['Open teaching loads',()=>stage2aNavigate('loads')]);
+   if(data.status==='blocked'||data.status==='up_to_date')next.push(['Review draft',()=>document.getElementById('plan-review')?.click()]);
+   if(next.length){
+    const links=append('div','');links.className='generator-assistant-actions';
+    for(const [label,go] of next){
+     const link=append('button',label,links);link.type='button';link.className='btn sm';
+     link.onclick=()=>{dialog.close();go();};
+    }
+   }
+  }catch(error){if(dialog.open){output.replaceChildren();append('p',p45error(error));}}
+  finally{busy=false;output.setAttribute('aria-busy','false');buttons.forEach(button=>button.disabled=false);}
+ }
+ buttons.filter(button=>button.hasAttribute('data-assistant-question')).forEach(button=>{
+  button.onclick=()=>ask(button.dataset.assistantQuestion);
+ });
+ form.onsubmit=event=>{event.preventDefault();if(input.value.trim())ask(input.value.trim());};
+ dialog.querySelector('[data-assistant-close]').onclick=()=>dialog.close();
+ document.body.append(dialog);
+ s7CloseOnOutsideClick(dialog);
+ dialog.addEventListener('close',()=>{dialog.remove();if(trigger.isConnected)trigger.focus();},{once:true});
+ dialog.showModal();
+ input.focus();
+}
+
+function campusGenerationLayout(content,status,loads,term,assistantPayload){
  const assignment=content.querySelector('#plan-assignment-source').closest('section');
  const preferences=content.querySelector('#plan-preferences').closest('section');
  const period=content.querySelector('#plan-term').closest('section');
@@ -4249,7 +4342,17 @@ function campusGenerationLayout(content,status,loads,term){
  const wrapper=document.createElement('section');wrapper.className='campus-generator';wrapper.setAttribute('aria-label','Timetable generation workspace');
  wrapper.innerHTML=`<div class="campus-generator-head"><div><span class="campus-generator-kicker">Planning workspace</span><h2>Build your timetable</h2><p>Choose teaching assignments and set the rules for your draft.</p></div><div data-generator-review></div></div><div class="campus-generator-grid"><nav class="campus-generator-nav" aria-label="Generation steps">${['Assignments','Period & rooms','Preferences'].map((label,i)=>`<button type="button" data-generator-step="${i}" aria-controls="generator-panel-${i}" aria-current="${i===0?'step':'false'}"><span>0${i+1}</span>${label}</button>`).join('')}</nav><div class="campus-generator-panels">${[0,1,2].map(i=>`<div id="generator-panel-${i}" data-generator-panel="${i}" ${i?'hidden':''}></div>`).join('')}<div class="campus-generator-next"><button type="button" class="btn" id="generator-back">Back</button><button type="button" class="btn" id="generator-next">Next: period & rules →</button></div></div><section class="campus-generator-summary"><span class="campus-generator-symbol" aria-hidden="true">${stage2aIcon("sparkles")}</span><h3>New working draft</h3><p id="generator-load-summary"></p><p>${Number(status.locked_count)||0} locked classes retained</p><div class="campus-generator-warning">Replaces unlocked classes in the working draft.</div><div data-generator-run></div></section></div>`;
  const review=content.querySelector('#plan-review'),run=content.querySelector('#plan-run'),progress=content.querySelector('#plan-progress'),bar=content.querySelector('#plan-progress-bar');
- wrapper.querySelector('[data-generator-review]').append(review);
+ const actions=wrapper.querySelector('[data-generator-review]');
+ actions.className='generator-head-actions';
+ actions.append(review);
+ if(supportsRoute('/planning/assistant','post')){
+  const assistant=document.createElement('button');
+  assistant.type='button';assistant.className='btn generator-assistant-trigger';
+  assistant.setAttribute('aria-haspopup','dialog');
+  assistant.innerHTML=stage2aIcon('sparkles')+'<span>AI assistant</span>';
+  assistant.onclick=()=>openGenerationAssistant(assistant,assistantPayload);
+  actions.append(assistant);
+ }
  wrapper.querySelector('[data-generator-run]').append(progress,bar,run);
  assignment.querySelector('.planning-helper')?.remove();
  const overview=document.createElement('div');
@@ -4369,6 +4472,19 @@ async function renderPlanningGenerateView(){
  content.querySelector('#plan-add-assignment').onclick=addRow;
  content.querySelector('#plan-assignment-source').onchange=e=>{const manual=e.target.value==='manual';content.querySelector('#plan-append-option').hidden=manual;content.querySelector('#plan-assignment-rows').hidden=!manual;content.querySelector('#plan-add-assignment').hidden=!manual;if(manual&&!content.querySelector('.planning-assignment'))addRow();};
  content.querySelector('#plan-review').onclick=()=>{planningSource='draft';stage2aNavigate('timetable');};
+ const readGenerationPayload=()=>{
+  let assignments=null;
+  if(content.querySelector('#plan-assignment-source').value==='manual'){
+   assignments=[...content.querySelectorAll('.planning-assignment')].map(row=>Object.fromEntries([...row.querySelectorAll('[name]')].map(el=>[el.name,['session_minutes','sessions_per_week'].includes(el.name)?Number(el.value):el.value])));
+   if(!assignments.length)throw Error('Add at least one assignment.');
+   if(assignments.some(row=>!row.course_id||!row.group_id||!row.instructor_id||!row.session_minutes||!Number.isInteger(row.sessions_per_week)||row.sessions_per_week<1||row.sessions_per_week>14)){
+    throw Error('Choose a course, group, instructor and duration for every assignment. Enter 1–14 classes per week.');
+   }
+  }
+  const appendMissing=assignments===null&&content.querySelector('#plan-append-missing').checked;
+  return {assignments,replace_existing:!appendMissing,...(appendMissing?{append_missing:true}:{})};
+ };
+ const periodChanged=()=> (termForm.start.value||null)!==term.start||(termForm.end.value||null)!==term.end;
  content.querySelector('#plan-run').onclick=async e=>{const button=e.currentTarget;if(button.dataset.busy)return;button.dataset.busy='1';button.disabled=true;button.textContent='Building draft…';content.querySelector('#plan-progress-bar').hidden=false;content.querySelector('#plan-progress').textContent='Checking requirements and finding hard-valid placements…';try{
   if(!form.reportValidity())return;
   const prefsChanged=JSON.stringify(readPrefs())!==savedPrefs;
@@ -4376,21 +4492,13 @@ async function renderPlanningGenerateView(){
    content.querySelector('[data-generator-step="'+(prefsChanged?2:1)+'"]').click();
    throw Error('Save your changes before generating. Generation uses saved preferences and room rules.');
   }
-  if((termForm.start.value||null)!==term.start||(termForm.end.value||null)!==term.end){
+  if(periodChanged()){
    content.querySelector('[data-generator-step="1"]').click();
    throw Error('Save the teaching period before generating.');
   }
-  let assignments=null;
-  if(content.querySelector('#plan-assignment-source').value==='manual'){
-   assignments=[...content.querySelectorAll('.planning-assignment')].map(row=>Object.fromEntries([...row.querySelectorAll('[name]')].map(el=>[el.name,['session_minutes','sessions_per_week'].includes(el.name)?Number(el.value):el.value])));
-   if(!assignments.length)throw Error('Add at least one assignment.');
-   if(assignments.some(row=>!row.course_id||!row.group_id||!row.instructor_id||!row.session_minutes||!Number.isInteger(row.sessions_per_week)||row.sessions_per_week<1||row.sessions_per_week>14)){
-    content.querySelector('[data-generator-step="0"]').click();
-    throw Error('Choose a course, group, instructor and duration for every assignment. Enter 1–14 classes per week.');
-   }
-  }
-  const appendMissing=assignments===null&&content.querySelector('#plan-append-missing').checked;
-  const payload={assignments,replace_existing:!appendMissing,...(appendMissing?{append_missing:true}:{})};
+  let payload;
+  try{payload=readGenerationPayload();}catch(error){content.querySelector('[data-generator-step="0"]').click();throw error;}
+  const {append_missing:appendMissing,assignments}=payload;
   let summary='';
   if(supportsRoute('/planning/generate/check','post')){
    const preview=await p45post('/planning/generate/check',payload);
@@ -4419,7 +4527,12 @@ async function renderPlanningGenerateView(){
   const result=await p45post('/planning/generate',payload);
   await refreshData(['schedules','slots']);await renderGenerateView();p45notice(`Draft updated: ${result.generated_count} new classes. Locked classes were retained. Quality score: ${result.quality.score}/100. ${result.quality.penalty>0?'Some scheduling preferences could not be met.':''} Review the draft before publishing.`);
  }catch(err){if(activeView==='generate'&&version===planningLoadId&&session===tokenFromStorage())showGenerationFailure(err,content);}finally{delete button.dataset.busy;button.disabled=false;button.textContent=content.querySelector('#plan-append-missing')?.checked&&content.querySelector('#plan-assignment-source')?.value==='loads'?'Add missing classes':'Generate updated draft';if(content.querySelector('#plan-progress-bar'))content.querySelector('#plan-progress-bar').hidden=true;if(content.querySelector('#plan-progress'))content.querySelector('#plan-progress').textContent='';}};
- campusGenerationLayout(content,status,loads,term);
+ campusGenerationLayout(content,status,loads,term,()=>{
+  if(JSON.stringify(readPrefs())!==savedPrefs||ruleEdits().length||periodChanged()){
+   throw Error('Save your preferences, teaching period and room requirements before checking this setup.');
+  }
+  return readGenerationPayload();
+ });
  }catch(e){if(version===planningLoadId&&session===tokenFromStorage())content.innerHTML=`<div class="planning-notice error">${p45esc(p45error(e))}</div>`;}
 }
 async function appendStudentLinks(){

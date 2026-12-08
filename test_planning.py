@@ -81,6 +81,38 @@ async def live_planning(monkeypatch):
 
 
 @pytest.mark.anyio
+async def test_assistant_checks_actual_setup_without_writing(live_planning, monkeypatch):
+    api = live_planning['api']
+    before = await api('/planning/status')
+    request = {'generation': {'replace_existing': False, 'append_missing': True}}
+    await api('/planning/assistant', 'POST', request, role='teacher', expected=403)
+    await api('/planning/assistant', 'POST', request, role='student', expected=403)
+    check = await api('/planning/assistant', 'POST', request)
+    assert (check['status'], check['pending_count'], check['retained_count']) == ('feasible', 4, 0)
+    assert check['answer_source'] == 'built_in'
+
+    async def explain(question, facts):
+        assert question == 'Explain the mode.'
+        assert facts['mode'] == 'add_missing'
+        assert facts['status'] == 'feasible'
+        return 'Keep the current working draft.'
+
+    monkeypatch.setattr('planning.explain_plan', explain)
+    answer = await api('/planning/assistant', 'POST', {**request, 'question': 'Explain the mode.'})
+    assert answer['answer'] == 'Keep the current working draft.'
+    assert answer['answer_source'] == 'local_model'
+    assert await api('/planning/status') == before
+    assert await api('/planning/timetable') == []
+
+    course = live_planning['courses'][0]['id']
+    await api('/planning/course-rules/'+course, 'PUT', {'room_type': 'practical', 'required_features': ['chemical-lab']})
+    impossible = await api('/planning/assistant', 'POST', request)
+    assert impossible['status'] == 'infeasible'
+    assert any('No active room' in reason for reason in impossible['issues'])
+    assert await api('/planning/status') == before
+
+
+@pytest.mark.anyio
 async def test_generation_preferences_capacity_features_and_score(live_planning):
     d = live_planning; api = d['api']
     prefs = Preferences(avoid_early=True, balance_days=False).model_dump(mode='json')

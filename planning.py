@@ -13,13 +13,14 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, model_validator
 from starlette.concurrency import run_in_threadpool
 
 from auth import get_current_user, require_roles
 from database import DbConnection, missing_columns, require_schema
 from models import CurrentUser, ExplicitConfirmation, ScheduleDraft, ScheduleRead, ScheduleGenerationRequest, UserRole
 from scheduler import SchedulingError, SchedulingTimeout, _duration, _slots_overlap, detect_schedule_conflicts, generate_schedule_matrix, schedule_quality
+from timetable_assistant import explain_plan
 
 router = APIRouter(prefix='/api/v1/planning', tags=['Planning'])
 Admin = Annotated[CurrentUser, Depends(require_roles([UserRole.ADMIN]))]
@@ -99,6 +100,12 @@ class PlanningGenerationRequest(ScheduleGenerationRequest):
         if self.append_missing and (self.replace_existing or self.assignments is not None):
             raise ValueError('Adding missing classes requires saved teaching loads and preservation of the draft')
         return self
+
+
+class AssistantRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    generation: PlanningGenerationRequest
+    question: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ''
 
 
 def clean_features(values):
@@ -740,6 +747,15 @@ async def generation_context(connection, payload):
     return tables, availability, kept, pending, problems
 
 
+async def solve_generation(tables, availability, keep, pending, prefs, max_seconds):
+    if not pending:
+        return []
+    return await run_in_threadpool(generate_schedule_matrix,
+        tables['student_groups'].values(), pending, tables['instructors'].values(),
+        tables['rooms'].values(), tables['time_slots'].values(), keep, availability,
+        {**prefs.model_dump(mode='json'), '_max_seconds': max_seconds})
+
+
 @router.post('/generate/check')
 async def preflight_generation(payload: PlanningGenerationRequest, _: Admin, connection: DbConnection):
     await ensure_ready(connection)
@@ -747,6 +763,48 @@ async def preflight_generation(payload: PlanningGenerationRequest, _: Admin, con
     affected = {identifier for issue in problems for identifier in issue['schedule_ids']}
     return {'conflicts': problems, 'classes': [row for row in await all_draft(connection) if str(row['id']) in affected],
             'retained_count': len(keep), 'pending_count': sum(item['sessions_per_week'] for item in pending)}
+
+
+@router.post('/assistant')
+async def scheduling_assistant(payload: AssistantRequest, _: Admin, connection: DbConnection):
+    await ensure_ready(connection)
+    generation = payload.generation
+    facts = {
+        'mode': ('rebuild' if generation.replace_existing
+                 else 'add_missing' if generation.append_missing else 'add_all'),
+        'assignment_source': 'saved teaching loads' if generation.assignments is None else 'manual assignments',
+        'retained_count': None, 'pending_count': None, 'issues': [],
+    }
+    try:
+        async with connection.transaction(isolation='repeatable_read', readonly=True):
+            tables, availability, keep, pending, problems = await generation_context(connection, generation)
+            prefs, term = await settings(connection)
+    except HTTPException as error:
+        if error.status_code not in (409, 422):
+            raise
+        facts.update(status='setup_required', issues=[str(error.detail)])
+    else:
+        facts.update(
+            retained_count=len(keep), pending_count=sum(row['sessions_per_week'] for row in pending),
+            preferences={key: value for key, value in prefs.model_dump(mode='json').items()
+                         if not key.endswith('_weight')},
+            teaching_period=term.model_dump(mode='json'),
+        )
+        if problems:
+            facts.update(status='blocked', issues=list(dict.fromkeys(item['detail'] for item in problems))[:6])
+        elif not pending:
+            facts.update(status='up_to_date')
+        else:
+            try:
+                await solve_generation(tables, availability, keep, pending, prefs, max_seconds=2)
+            except SchedulingTimeout:
+                facts.update(status='inconclusive')
+            except SchedulingError as error:
+                facts.update(status='infeasible', issues=list(dict.fromkeys(row['reason'] for row in error.unscheduled))[:6])
+            else:
+                facts.update(status='feasible')
+    answer = await explain_plan(payload.question, facts) if payload.question else None
+    return {**facts, 'answer': answer, 'answer_source': 'local_model' if answer else 'built_in'}
 
 
 @router.post('/generate', status_code=201)
@@ -760,10 +818,7 @@ async def generate(payload: PlanningGenerationRequest, user: Admin, connection: 
                 'conflicts': problems})
         prefs, term = await settings(connection)
         try:
-            generated = await run_in_threadpool(generate_schedule_matrix,
-                tables['student_groups'].values(), pending, tables['instructors'].values(),
-                tables['rooms'].values(), tables['time_slots'].values(), keep, availability,
-                {**prefs.model_dump(mode='json'), '_max_seconds': 10}) if pending else []
+            generated = await solve_generation(tables, availability, keep, pending, prefs, max_seconds=10)
         except SchedulingTimeout as error:
             raise HTTPException(503, detail=jsonable_encoder({'code': 'generation_timeout',
                 'message': 'Generation reached its 10 second time limit before finding or ruling out a schedule.',

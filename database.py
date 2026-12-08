@@ -16,7 +16,8 @@ async def get_connection(request: Request) -> AsyncIterator[asyncpg.Connection]:
     async with pool.acquire() as connection:
         # Serialize domain writes across workers, including generation and deactivation.
         # READ COMMITTED reads after the lock see the preceding writer's committed state.
-        if request.method in {"POST", "PUT", "PATCH", "DELETE"} and not request.url.path.endswith("/auth/login"):
+        read_only_post = request.method == "POST" and request.url.path == "/api/v1/planning/assistant"
+        if request.method in {"POST", "PUT", "PATCH", "DELETE"} and not read_only_post and not request.url.path.endswith("/auth/login"):
             async with connection.transaction():
                 await connection.execute("SELECT pg_advisory_xact_lock(20261005)")
                 yield connection
