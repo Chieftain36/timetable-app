@@ -183,12 +183,20 @@ assignments against the scheduler before creating a draft. The check reads the
 current data and allows up to two seconds for the solver. The generator and
 publication keep their separate confirmation steps.
 
-For local AI answers, start Ollama on the same computer as the Python server and
-install the default model with `ollama pull qwen3:1.7b`. The assistant connects to
-Ollama on `127.0.0.1:11434` to match the question to guidance based on the
-checked setup.
-Set `TIMETABLE_ASSISTANT_MODEL` to use another local model, or set it to an empty
-value to use built-in guidance only. Setup checks work without Ollama.
+Ask a question to get a response from **Gemini 3.1 Flash-Lite**. The backend calls
+the Gemini `generateContent` API using `GEMINI_API_KEY`; the key must be configured
+as a secret in the hosting environment and must never be committed. Set the same
+variable in a private local `.env` to enable local AI answers.
+
+The assistant receives the question plus an allowlisted, aggregate summary of the
+read-only solver check. It does not receive timetable rows, instructor names,
+emails, student data, room names, or database IDs. Email addresses, UUIDs and
+known instructor names in the question are redacted. It cannot write or publish
+schedule data. “Check setup” runs the deterministic solver without calling Gemini.
+Google's free-tier terms state that prompts may be used to improve its products;
+the drawer discloses this before the user sends a question. Without a configured
+key, setup checks still work and AI questions return a configuration error rather
+than pretending a canned answer came from the model.
 
 ## Sprint 4–5 workflow
 

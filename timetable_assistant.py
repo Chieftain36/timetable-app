@@ -1,115 +1,91 @@
-"""Read-only scheduling advice with an optional local language model."""
+"""Read-only Gemini guidance for the timetable generation workflow."""
 
 import asyncio
 import json
 import os
+import re
 from typing import Any
 
 import httpx
 
 
-_model_slot = asyncio.Semaphore(1)
-
-_GUIDANCE = {
-    'assignments': (
-        'Open Teaching loads and add an active assignment with a course, group, instructor and weekly load. '
-        'Return to Generate timetable and run Check setup.',
-        'Откройте Teaching loads и добавьте активную нагрузку с предметом, группой, преподавателем и числом занятий в неделю. '
-        'Затем вернитесь в Generate timetable и нажмите Check setup.',
-    ),
-    'rooms': (
-        'Open Period & rooms and check the course room type and equipment. In Rooms, check that an active room '
-        'has the required equipment and enough seats for the group.',
-        'Откройте Period & rooms и проверьте тип аудитории и оборудование, заданные для предмета. '
-        'В Rooms проверьте, что есть активная аудитория с нужным оборудованием и достаточной вместимостью.',
-    ),
-    'availability': (
-        'Check Time slots for an active interval of the required duration. The instructor can review their '
-        'unavailable hours in Availability. Then run Check setup again.',
-        'Проверьте в Time slots, что есть активный интервал нужной длительности. Преподаватель может проверить '
-        'свои недоступные часы в Availability. Затем повторите Check setup.',
-    ),
-    'preferences': (
-        'In Preferences, choose whether to avoid early classes, minimize gaps or spread classes across days. '
-        'Click Save preferences. These choices guide the solver among placements that satisfy all hard rules.',
-        'В Preferences выберите, нужно ли избегать ранних пар, сокращать окна или распределять занятия по дням. '
-        'Нажмите Save preferences. Генератор использует эти параметры при выборе между допустимыми вариантами.',
-    ),
-    'publication': (
-        'Open Review draft, check the placements in Weekly timetable and run Conflict check. '
-        'Once the draft is ready, publish it separately.',
-        'Откройте Review draft, проверьте занятия в Weekly timetable и запустите Conflict check. '
-        'Когда черновик будет готов, опубликуйте его отдельно.',
-    ),
-    'conflicts': (
-        'Review the issues from Check setup. Compare the affected classes in Review draft and verify locked '
-        'placements before changing rules or assignments.',
-        'Посмотрите замечания из Check setup. Сверьте затронутые занятия в Review draft и проверьте закреплённые '
-        'пары перед изменением правил или нагрузки.',
-    ),
-    'other': (
-        'I can help with teaching loads, rooms, instructor availability, generation modes, preferences and draft review.',
-        'Могу подсказать, как настроить нагрузку, аудитории, доступность преподавателя, режим генерации, '
-        'предпочтения и проверку черновика.',
-    ),
-}
-
-_SYSTEM = """Classify the user's question about this scheduling application.
-Return only the one topic defined by the JSON schema. Use mode for keeping or replacing existing draft classes,
-even if the user mentions adding classes. Use assignments for creating a teaching load, rooms for capacity or
-equipment, availability for blocked hours or slot duration, preferences for early hours, gaps or distribution,
-publication for publishing or reviewing the result, and conflicts for errors or locked placements.
-Use other for unrelated questions. The question may be in English, Russian or another language.
-Examples:
-- "How do I add classes and keep my existing draft?" => mode
-- "Как добавить занятия и сохранить текущий черновик?" => mode
-- "Где добавить нагрузку для группы?" => assignments
-- "Какие правила нужны для лаборатории?" => rooms"""
+MODEL = 'gemini-3.1-flash-lite'
+_model_slot = asyncio.Semaphore(2)
+_SYSTEM = """You are the read-only AI assistant for a university timetable generator.
+Answer the administrator in the same language as their question. Help explain the supplied
+generation check and suggest concrete, safe next steps in the application. The scheduling
+solver is authoritative: never claim you have generated, changed, saved, or published a schedule.
+Never invent rooms, instructors, courses, availability, or check results. The supplied context
+contains aggregate facts only; explain when those facts are insufficient and direct the user to
+the relevant page or Check setup. Recommendations must respect hard scheduling constraints.
+Keep answers concise and distinguish solver findings from suggestions."""
 
 
-def _answer(topic: str, question: str, facts: dict[str, Any]) -> str:
-    russian = any('\u0400' <= char <= '\u052f' for char in question)
-    if topic == 'mode':
-        if russian:
-            answer = ('Чтобы сохранить текущий черновик, выберите Saved teaching loads и включите '
-                      'Add missing classes to the working draft. При пересборке заменяются только незакреплённые '
-                      'занятия. Опубликованное расписание обновляется отдельно.')
-        else:
-            answer = ('To keep the current draft, select Saved teaching loads and turn on Add missing classes '
-                      'to the working draft. Rebuilding replaces unlocked classes and keeps locked ones. '
-                      'Publish separately to update the official timetable.')
-        if facts['status'] == 'setup_required':
-            answer += (' Сначала исправьте замечание из проверки настроек.' if russian
-                       else ' First resolve the setup issue shown in the check.')
-        return answer
-    return _GUIDANCE[topic][int(russian)]
+class AssistantUnavailable(Exception):
+    """The configured Gemini service could not provide a safe answer."""
 
 
-async def explain_plan(question: str, facts: dict[str, Any]) -> str | None:
-    model = os.getenv('TIMETABLE_ASSISTANT_MODEL', 'qwen3:1.7b').strip()
-    if not model or _model_slot.locked():
-        return None
+def is_configured() -> bool:
+    return bool(os.getenv('GEMINI_API_KEY', '').strip())
+
+
+def _safe_question(question: str, private_values: list[str] | None = None) -> str:
+    """Remove common direct identifiers and known instructor names before sending a prompt."""
+    value = re.sub(r'(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b', '[email]', question)
+    value = re.sub(r'\b[0-9a-f]{8}-[0-9a-f-]{27,}\b', '[id]', value, flags=re.I)
+    for private in sorted({item.strip() for item in (private_values or []) if item and len(item.strip()) >= 3},
+                          key=len, reverse=True):
+        value = re.sub(re.escape(private), '[instructor]', value, flags=re.I)
+    return value[:500]
+
+
+def _model_context(facts: dict[str, Any]) -> dict[str, Any]:
+    """Allowlist coarse facts; never pass schedule rows, names, IDs, or raw issue text."""
+    return {
+        'generation_mode': facts.get('mode'),
+        'assignment_source': facts.get('assignment_source'),
+        'check_status': facts.get('status'),
+        'classes_retained': facts.get('retained_count'),
+        'classes_still_to_place': facts.get('pending_count'),
+        'issue_count': len(facts.get('issues', [])),
+        'issue_categories': facts.get('issue_categories', []),
+        'preference_settings': facts.get('preferences'),
+        'teaching_period': facts.get('teaching_period'),
+        'privacy_limit': 'No class records, instructor names, emails, student data, room names, or database IDs are provided.',
+    }
+
+
+async def explain_plan(question: str, facts: dict[str, Any], *, private_values: list[str] | None = None) -> str:
+    api_key = os.getenv('GEMINI_API_KEY', '').strip()
+    if not api_key:
+        raise AssistantUnavailable('Gemini is not configured. Set GEMINI_API_KEY in the deployment environment.')
+
+    prompt = (
+        'An administrator asks: ' + _safe_question(question, private_values) +
+        '\n\nSanitized, aggregate-only generation check (JSON): ' +
+        json.dumps(_model_context(facts), ensure_ascii=False, separators=(',', ':'))
+    )
+    payload = {
+        'systemInstruction': {'parts': [{'text': _SYSTEM}]},
+        'contents': [{'role': 'user', 'parts': [{'text': prompt}]}],
+        'generationConfig': {'temperature': 0.3, 'maxOutputTokens': 500},
+    }
+    url = f'https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent'
+
     async with _model_slot:
         try:
-            async with httpx.AsyncClient(timeout=httpx.Timeout(24, connect=1), trust_env=False) as client:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(18, connect=5), trust_env=False) as client:
                 response = await asyncio.wait_for(client.post(
-                    'http://127.0.0.1:11434/api/chat',
-                    json={
-                        'model': model,
-                        'messages': [
-                            {'role': 'system', 'content': _SYSTEM},
-                            {'role': 'user', 'content': question},
-                        ],
-                        'format': {'type': 'object', 'properties': {'topic': {
-                            'type': 'string', 'enum': ['mode', *_GUIDANCE]}}, 'required': ['topic']},
-                        'stream': False,
-                        'think': False,
-                        'keep_alive': '5m',
-                        'options': {'num_ctx': 2048, 'num_predict': 48, 'temperature': 0},
-                    },
-                ), timeout=25)
-                response.raise_for_status()
-                topic = json.loads(response.json()['message']['content'])['topic']
-                return _answer(topic, question, facts) if topic == 'mode' or topic in _GUIDANCE else None
-        except (httpx.HTTPError, TimeoutError, ValueError, KeyError, TypeError):
-            return None
+                    url, headers={'x-goog-api-key': api_key}, json=payload,
+                ), timeout=20)
+            response.raise_for_status()
+            data = response.json()
+            parts = data['candidates'][0]['content']['parts']
+            answer = '\n'.join(part['text'] for part in parts if isinstance(part.get('text'), str)).strip()
+            if not answer:
+                raise AssistantUnavailable('Gemini returned no text answer. Try asking a more specific question.')
+            return answer[:6000]
+        except AssistantUnavailable:
+            raise
+        except (httpx.HTTPError, TimeoutError, ValueError, KeyError, IndexError, TypeError) as error:
+            raise AssistantUnavailable('Gemini is temporarily unavailable. Check the API key, quota, and service status.') from error

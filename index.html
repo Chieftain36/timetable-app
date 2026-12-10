@@ -4295,9 +4295,9 @@ function openGenerationAssistant(trigger,readPayload){
  dialog.className='planning-dialog generator-assistant';
  dialog.setAttribute('aria-labelledby','generator-assistant-title');
  dialog.setAttribute('aria-describedby','generator-assistant-intro');
- dialog.innerHTML=`<header class="generator-assistant-header"><div class="generator-assistant-title-wrap"><span class="generator-assistant-avatar" aria-hidden="true">${stage2aIcon('sparkles')}</span><div><h2 class="generator-assistant-title" id="generator-assistant-title">Timetable assistant</h2><p class="generator-assistant-subtitle"><span class="generator-assistant-dot" aria-hidden="true"></span><span>Connected to the current draft</span></p></div></div><div class="generator-assistant-head-actions"><button type="button" class="generator-assistant-icon-btn" data-assistant-clear title="Clear conversation" aria-label="Clear conversation">${stage2aIcon('refresh')}</button><button type="button" class="generator-assistant-icon-btn" data-assistant-close title="Close assistant" aria-label="Close assistant">${stage2aIcon('close')}</button></div></header>
- <div class="generator-assistant-context"><div><div class="generator-assistant-context-label">Working draft context</div><div class="generator-assistant-context-meta" data-assistant-context>Reading generation setup…</div></div><span class="generator-assistant-context-pill">Read-only check</span></div>
- <p class="generator-assistant-intro" id="generator-assistant-intro">Check whether this setup can produce a draft or ask about a scheduling issue. The assistant checks constraints without changing the timetable.</p>
+ dialog.innerHTML=`<header class="generator-assistant-header"><div class="generator-assistant-title-wrap"><span class="generator-assistant-avatar" aria-hidden="true">${stage2aIcon('sparkles')}</span><div><h2 class="generator-assistant-title" id="generator-assistant-title">Timetable assistant</h2><p class="generator-assistant-subtitle"><span class="generator-assistant-dot" aria-hidden="true"></span><span>Gemini 3.1 Flash-Lite · no write access</span></p></div></div><div class="generator-assistant-head-actions"><button type="button" class="generator-assistant-icon-btn" data-assistant-clear title="Clear conversation" aria-label="Clear conversation">${stage2aIcon('refresh')}</button><button type="button" class="generator-assistant-icon-btn" data-assistant-close title="Close assistant" aria-label="Close assistant">${stage2aIcon('close')}</button></div></header>
+ <div class="generator-assistant-context"><div><div class="generator-assistant-context-label">Generation setup</div><div class="generator-assistant-context-meta" data-assistant-context>Reading generation setup…</div></div><span class="generator-assistant-context-pill">Solver preflight</span></div>
+ <p class="generator-assistant-intro" id="generator-assistant-intro">Check whether this setup can produce a draft or ask about a scheduling issue. Setup checks use the local solver. AI answers send your question and an anonymized summary of the check to Google Gemini; Google may use free-tier prompts to improve its products. Do not include student or other personal information. The assistant cannot change the timetable.</p>
  <div class="generator-assistant-result" data-assistant-messages role="log" aria-live="polite" aria-relevant="additions text"></div>
  <div class="generator-assistant-prompts"><button type="button" class="btn sm" data-assistant-question="">Check setup</button><button type="button" class="btn sm" data-assistant-question="Explain my generation mode and what it keeps.">Explain generation mode</button><button type="button" class="btn sm" data-assistant-question="What should I review before publishing?">Before publication</button></div>
  <div class="generator-assistant-compose"><form class="generator-assistant-form"><label>Ask about this draft<textarea maxlength="500" required rows="1" placeholder="Why might generation fail?"></textarea></label><button type="submit" class="generator-assistant-send" aria-label="Send question">${stage2aIcon('send')}</button></form></div>`;
@@ -4328,13 +4328,7 @@ function openGenerationAssistant(trigger,readPayload){
     data.issues.forEach(issue=>append('li',issue,list));
    }
    if(data.answer)append('p',data.answer,reply);
-   else if(question){
-    append('p','Using built-in guidance for this answer.',reply);
-    if(/publish|публикац|опубликов/i.test(question))append('p','Open Review draft, check the placements and conflicts, then publish separately when the draft is ready.',reply);
-    else append('p',data.mode==='rebuild'
-     ?'Rebuild replaces unlocked classes. Locked classes are kept and the published timetable stays unchanged.'
-     :'Add missing classes preserves the current draft. Review the updated draft before publishing.',reply);
-   }
+   else if(question)append('p','No AI answer was returned. Check the Gemini configuration and try again.',reply);
    if(data.status==='inconclusive')append('p','A longer generation run may still find a timetable.',reply);
    const next=[];
    const issues=data.issues.join(' ');

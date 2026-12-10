@@ -20,7 +20,7 @@ from auth import get_current_user, require_roles
 from database import DbConnection, missing_columns, require_schema
 from models import CurrentUser, ExplicitConfirmation, ScheduleDraft, ScheduleRead, ScheduleGenerationRequest, UserRole
 from scheduler import SchedulingError, SchedulingTimeout, _duration, _slots_overlap, detect_schedule_conflicts, generate_schedule_matrix, schedule_quality
-from timetable_assistant import explain_plan
+from timetable_assistant import AssistantUnavailable, explain_plan
 
 router = APIRouter(prefix='/api/v1/planning', tags=['Planning'])
 Admin = Annotated[CurrentUser, Depends(require_roles([UserRole.ADMIN]))]
@@ -774,15 +774,19 @@ async def scheduling_assistant(payload: AssistantRequest, _: Admin, connection: 
                  else 'add_missing' if generation.append_missing else 'add_all'),
         'assignment_source': 'saved teaching loads' if generation.assignments is None else 'manual assignments',
         'retained_count': None, 'pending_count': None, 'issues': [],
+        'issue_categories': [],
     }
+    private_values = []
     try:
         async with connection.transaction(isolation='repeatable_read', readonly=True):
             tables, availability, keep, pending, problems = await generation_context(connection, generation)
+            private_values = [row.get('full_name') for row in tables['instructors'].values()]
             prefs, term = await settings(connection)
     except HTTPException as error:
         if error.status_code not in (409, 422):
             raise
-        facts.update(status='setup_required', issues=[str(error.detail)])
+        facts.update(status='setup_required', issues=[str(error.detail)],
+                     issue_categories=['setup_configuration'])
     else:
         facts.update(
             retained_count=len(keep), pending_count=sum(row['sessions_per_week'] for row in pending),
@@ -791,20 +795,30 @@ async def scheduling_assistant(payload: AssistantRequest, _: Admin, connection: 
             teaching_period=term.model_dump(mode='json'),
         )
         if problems:
-            facts.update(status='blocked', issues=list(dict.fromkeys(item['detail'] for item in problems))[:6])
+            facts.update(status='blocked', issues=list(dict.fromkeys(item['detail'] for item in problems))[:6],
+                         issue_categories=sorted({item['type'] for item in problems}))
         elif not pending:
             facts.update(status='up_to_date')
         else:
             try:
                 await solve_generation(tables, availability, keep, pending, prefs, max_seconds=2)
             except SchedulingTimeout:
-                facts.update(status='inconclusive')
+                facts.update(status='inconclusive', issue_categories=['solver_time_limit'])
             except SchedulingError as error:
-                facts.update(status='infeasible', issues=list(dict.fromkeys(row['reason'] for row in error.unscheduled))[:6])
+                facts.update(status='infeasible',
+                             issues=list(dict.fromkeys(row['reason'] for row in error.unscheduled))[:6],
+                             issue_categories=['no_valid_placement'])
             else:
                 facts.update(status='feasible')
-    answer = await explain_plan(payload.question, facts) if payload.question else None
-    return {**facts, 'answer': answer, 'answer_source': 'local_model' if answer else 'built_in'}
+    if payload.question:
+        try:
+            answer = await explain_plan(payload.question, facts, private_values=private_values)
+        except AssistantUnavailable as error:
+            raise HTTPException(503, detail=str(error)) from None
+        answer_source = 'gemini'
+    else:
+        answer, answer_source = None, 'solver'
+    return {**facts, 'answer': answer, 'answer_source': answer_source}
 
 
 @router.post('/generate', status_code=201)
