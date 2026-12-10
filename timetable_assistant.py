@@ -25,6 +25,19 @@ class AssistantUnavailable(Exception):
     """The configured Gemini service could not provide a safe answer."""
 
 
+def _provider_error(error: httpx.HTTPStatusError) -> str:
+    status = error.response.status_code
+    if status in (401, 403):
+        return 'Gemini rejected the API key or this project is not allowed to use the API (HTTP ' + str(status) + '). Check the key in Google AI Studio and update it in the active Render service.'
+    if status == 404:
+        return 'Gemini could not find the selected model or API endpoint (HTTP 404). Check model access for this API key.'
+    if status == 429:
+        return 'Gemini rate limit or free-tier quota was reached (HTTP 429). Check Google AI Studio usage and try again later.'
+    if 400 <= status < 500:
+        return 'Gemini rejected the request (HTTP ' + str(status) + '). Check the model configuration and request limits.'
+    return 'Gemini service returned an error (HTTP ' + str(status) + '). Try again later.'
+
+
 def is_configured() -> bool:
     return bool(os.getenv('GEMINI_API_KEY', '').strip())
 
@@ -87,5 +100,9 @@ async def explain_plan(question: str, facts: dict[str, Any], *, private_values: 
             return answer[:6000]
         except AssistantUnavailable:
             raise
+        except httpx.HTTPStatusError as error:
+            raise AssistantUnavailable(_provider_error(error)) from None
+        except httpx.TimeoutException:
+            raise AssistantUnavailable('Gemini did not respond before the 20-second limit. Try again.') from None
         except (httpx.HTTPError, TimeoutError, ValueError, KeyError, IndexError, TypeError) as error:
-            raise AssistantUnavailable('Gemini is temporarily unavailable. Check the API key, quota, and service status.') from error
+            raise AssistantUnavailable('Could not connect to Gemini. Check the Render service network and try again.') from error
