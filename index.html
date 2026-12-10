@@ -618,17 +618,49 @@ body .slot-dialog :is(input:not([type=checkbox]),select){min-height:44px;border:
 .generator-head-actions,.generator-assistant-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .generator-assistant-trigger{display:inline-flex;align-items:center;gap:7px;color:var(--violet)}
 .generator-assistant-trigger svg{width:16px;height:16px}
-.generator-assistant{width:min(640px,calc(100% - 24px));max-height:85dvh;overflow:auto}
-.generator-assistant .s7-dialog-heading{align-items:flex-start}
-.generator-assistant .s7-dialog-heading h2{margin:0}
-.generator-assistant-actions{margin:14px 0}
-.generator-assistant-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px}
-.generator-assistant-form .planning-field{margin:0}
-.generator-assistant-form input{width:100%}
-.generator-assistant-result:not(:empty){margin-top:16px;padding:14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px}
-.generator-assistant-result p{margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.generator-assistant-result ul{padding-inline-start:20px;margin:8px 0}
-@media(max-width:480px){.generator-assistant-form{grid-template-columns:1fr}.generator-assistant-actions .btn{white-space:normal}}
+dialog.generator-assistant{position:fixed;inset:0 0 0 auto;margin:0;padding:0;width:min(440px,100vw);height:100dvh;max-height:none;border:0;border-left:1px solid var(--border);border-radius:0;background:var(--surface);color:var(--ink);box-shadow:-20px 0 55px #16141f2b;overflow:hidden;transform:translateX(100%);transition:transform .26s cubic-bezier(.22,1,.36,1)}
+dialog.generator-assistant[open]{display:flex;flex-direction:column;transform:translateX(0);animation:none}
+dialog.generator-assistant::backdrop{background:#08051280;backdrop-filter:blur(3px);opacity:0;transition:opacity .22s ease}
+dialog.generator-assistant[open]::backdrop{opacity:1}
+.generator-assistant-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--border);flex:none}
+.generator-assistant-title-wrap{display:flex;align-items:center;gap:12px;min-width:0}
+.generator-assistant-avatar{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:white}
+.generator-assistant-avatar svg{width:20px;height:20px}
+.generator-assistant-title{font-size:16px!important;line-height:1.25;margin:0!important;color:var(--ink)}
+.generator-assistant-subtitle{display:flex;align-items:center;gap:7px;margin:3px 0 0!important;font-size:12px;line-height:1.4!important;color:var(--muted)}
+.generator-assistant-dot{width:7px;height:7px;border-radius:50%;background:#10b981;flex:none}
+.generator-assistant-head-actions{display:flex;align-items:center;gap:6px}
+.generator-assistant-icon-btn{width:34px;height:34px;padding:0;display:grid;place-items:center;border:1px solid var(--border);border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
+.generator-assistant-icon-btn:hover{background:var(--surface2);color:var(--ink)}
+.generator-assistant-context{margin:14px 20px 0;padding:12px 14px;border:1px solid color-mix(in srgb,#818cf8 28%,var(--border));border-radius:14px;background:color-mix(in srgb,#eef2ff 58%,var(--surface));display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+html[data-theme="dark"] .generator-assistant-context{background:color-mix(in srgb,#6366f1 15%,var(--surface))}
+.generator-assistant-context-label{font-size:10px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:#4f46e5}
+html[data-theme="dark"] .generator-assistant-context-label{color:#a5b4fc}
+.generator-assistant-context-meta{margin-top:3px;font-size:12px;color:var(--ink)}
+.generator-assistant-context-pill{padding:4px 9px;border:1px solid color-mix(in srgb,#818cf8 28%,var(--border));border-radius:99px;background:var(--surface);color:var(--violet);font-size:11px;font-weight:700;white-space:nowrap}
+.generator-assistant-intro{padding:13px 20px 0;margin:0!important;font-size:12px;line-height:1.55!important}
+.generator-assistant-result{flex:1;min-height:100px;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;overscroll-behavior:contain}
+.generator-assistant-result:empty:before{content:"Ask about generation, constraints or the current draft.";padding:12px 14px;border:1px solid var(--border);border-radius:15px 15px 15px 4px;background:var(--surface2);color:var(--muted);font-size:13px;line-height:1.5}
+.generator-assistant-message{max-width:92%;padding:11px 14px;border:1px solid var(--border);border-radius:16px 16px 16px 4px;background:var(--surface2);font-size:13px;line-height:1.55;overflow-wrap:anywhere;animation:campus-enter 180ms var(--ease) both}
+.generator-assistant-message--user{align-self:flex-end;border-color:#4f46e5;background:#4f46e5;color:white;border-radius:16px 16px 4px 16px}
+.generator-assistant-message strong{display:block;margin-bottom:5px}
+.generator-assistant-message p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.generator-assistant-message ul{padding-inline-start:19px;margin:8px 0}
+.generator-assistant-message li{list-style:disc;margin:4px 0}
+.generator-assistant-actions{margin-top:10px}
+.generator-assistant-prompts{padding:0 20px 12px;display:flex;flex-wrap:wrap;gap:7px;flex:none}
+.generator-assistant-prompts .btn{min-height:34px;border-radius:999px;font-size:11px}
+.generator-assistant-compose{padding:12px 16px 16px;border-top:1px solid var(--border);background:var(--surface);flex:none}
+.generator-assistant-form{display:grid;grid-template-columns:minmax(0,1fr) 42px;align-items:end;gap:8px;padding:8px 9px 8px 13px;border:1px solid var(--border);border-radius:14px;background:var(--surface2)}
+.generator-assistant-form:focus-within{border-color:var(--violet);box-shadow:0 0 0 3px color-mix(in srgb,var(--violet) 17%,transparent)}
+.generator-assistant-form label{display:grid;gap:4px;margin:0;font-size:10px;font-weight:700;color:var(--muted)}
+.generator-assistant-form textarea{width:100%;min-height:38px;max-height:100px;resize:none;padding:7px 0;border:0;outline:none;background:transparent;color:var(--ink);font:inherit;font-size:13px;line-height:1.4}
+.generator-assistant-form textarea::placeholder{color:var(--muted)}
+.generator-assistant-send{width:40px;height:40px;padding:0;display:grid;place-items:center;border:0;border-radius:11px;background:#4f46e5;color:#fff;cursor:pointer}
+.generator-assistant-send:hover{background:#4338ca}
+.generator-assistant-send:disabled{opacity:.55;cursor:wait}
+@media(max-width:480px){dialog.generator-assistant{width:100vw}.generator-assistant-header{padding:15px 16px}.generator-assistant-context{margin:12px 16px 0}.generator-assistant-intro{padding-inline:16px}.generator-assistant-result{padding-inline:16px}.generator-assistant-prompts{padding-inline:16px}.generator-assistant-form{grid-template-columns:minmax(0,1fr) 42px}}
+@media(prefers-reduced-motion:reduce){dialog.generator-assistant,dialog.generator-assistant::backdrop,.generator-assistant-message{transition:none;animation:none}}
 #app-view .page-wrap:has(.campus-generator) .head-row{display:none}
 @media(max-width:1250px){.campus-generator-grid{grid-template-columns:minmax(0,1fr) 220px}.campus-generator-nav{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}.campus-generator{padding:20px}}
 @media(max-width:1100px){#app-view .campus-home-grid{grid-template-columns:minmax(0,1fr)}#app-view .campus-home-side{padding-top:0}}
@@ -1074,6 +1106,8 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
         users: ['Users','Manage university accounts.','Management','users'],
         loads: ['Teaching loads','Manage teaching assignments when supported.','Management','layers'],
       };
+      stage2aIcons.close = "<path d=\"M18 6 6 18M6 6l12 12\"/>";
+      stage2aIcons.send = "<path d=\"m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13\"/>";
       function stage2aIcon(name) {
         return `<svg class="utt-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${stage2aIcons[name] || stage2aIcons.calendar}</svg>`;
       }
@@ -4260,72 +4294,71 @@ function openGenerationAssistant(trigger,readPayload){
  const dialog=document.createElement('dialog');
  dialog.className='planning-dialog generator-assistant';
  dialog.setAttribute('aria-labelledby','generator-assistant-title');
- dialog.innerHTML=`<header class="s7-dialog-heading"><h2 id="generator-assistant-title">Timetable assistant</h2><button type="button" class="btn sm" data-assistant-close>Close</button></header>
- <p>Check whether your current setup can build a draft, or ask how to fix it.</p>
- <div class="generator-assistant-actions">
-   <button type="button" class="btn sm" data-assistant-question="">Check setup</button>
-   <button type="button" class="btn sm" data-assistant-question="Explain my generation mode and what it keeps.">Explain mode</button>
-   <button type="button" class="btn sm" data-assistant-question="What should I review before publishing?">Before publication</button>
- </div>
- <form class="generator-assistant-form"><label class="planning-field">Ask about this draft<input type="text" maxlength="500" required placeholder="Why might generation fail?"></label><button class="btn primary" type="submit">Ask</button></form>
- <div class="generator-assistant-result" aria-live="polite" aria-atomic="true"></div>`;
- const form=dialog.querySelector('form'),input=dialog.querySelector('input');
+ dialog.setAttribute('aria-describedby','generator-assistant-intro');
+ dialog.innerHTML=`<header class="generator-assistant-header"><div class="generator-assistant-title-wrap"><span class="generator-assistant-avatar" aria-hidden="true">${stage2aIcon('sparkles')}</span><div><h2 class="generator-assistant-title" id="generator-assistant-title">Timetable assistant</h2><p class="generator-assistant-subtitle"><span class="generator-assistant-dot" aria-hidden="true"></span><span>Connected to the current draft</span></p></div></div><div class="generator-assistant-head-actions"><button type="button" class="generator-assistant-icon-btn" data-assistant-clear title="Clear conversation" aria-label="Clear conversation">${stage2aIcon('refresh')}</button><button type="button" class="generator-assistant-icon-btn" data-assistant-close title="Close assistant" aria-label="Close assistant">${stage2aIcon('close')}</button></div></header>
+ <div class="generator-assistant-context"><div><div class="generator-assistant-context-label">Working draft context</div><div class="generator-assistant-context-meta" data-assistant-context>Reading generation setup…</div></div><span class="generator-assistant-context-pill">Read-only check</span></div>
+ <p class="generator-assistant-intro" id="generator-assistant-intro">Check whether this setup can produce a draft or ask about a scheduling issue. The assistant checks constraints without changing the timetable.</p>
+ <div class="generator-assistant-result" data-assistant-messages role="log" aria-live="polite" aria-relevant="additions text"></div>
+ <div class="generator-assistant-prompts"><button type="button" class="btn sm" data-assistant-question="">Check setup</button><button type="button" class="btn sm" data-assistant-question="Explain my generation mode and what it keeps.">Explain generation mode</button><button type="button" class="btn sm" data-assistant-question="What should I review before publishing?">Before publication</button></div>
+ <div class="generator-assistant-compose"><form class="generator-assistant-form"><label>Ask about this draft<textarea maxlength="500" required rows="1" placeholder="Why might generation fail?"></textarea></label><button type="submit" class="generator-assistant-send" aria-label="Send question">${stage2aIcon('send')}</button></form></div>`;
+ const form=dialog.querySelector('form'),input=dialog.querySelector('textarea');
  const output=dialog.querySelector('.generator-assistant-result');
  const buttons=[...dialog.querySelectorAll('[data-assistant-question], [type=submit]')];
  let busy=false;
  const append=(tag,copy,parent=output)=>{const el=document.createElement(tag);el.textContent=copy;parent.append(el);return el;};
+ const message=(copy,role='assistant')=>{const el=append('div','');el.className='generator-assistant-message'+(role==='user'?' generator-assistant-message--user':'');el.textContent=copy;output.scrollTop=output.scrollHeight;return el;};
+ const summary={setup_required:'Finish the setup first.',blocked:'Existing draft classes block this setup.',infeasible:'The current rules prevent a complete timetable.',inconclusive:'The check reached its time limit.',up_to_date:'There are no more classes to place.',feasible:'The check found a valid placement for this setup.'};
+ try{const payload=readPayload();const assignmentCount=payload.assignments?.length??'Saved';dialog.querySelector('[data-assistant-context]').textContent=assignmentCount==='Saved'?'Saved teaching assignments · current draft':`${assignmentCount} selected teaching assignments · current draft`;}catch{dialog.querySelector('[data-assistant-context]').textContent='Current generation setup';}
  async function ask(question){
   if(busy)return;
-  output.replaceChildren();
   let generation;
   try{generation=readPayload();}catch(error){append('p',error.message);return;}
+  if(question)message(question,'user');
   busy=true;buttons.forEach(button=>button.disabled=true);
   output.setAttribute('aria-busy','true');
-  append('p',question?'Checking your setup and preparing an answer…':'Checking the current generation setup…');
+  const pending=message('Checking the current generation setup…');pending.setAttribute('role','status');
   try{
    const data=await p45post('/planning/assistant',{generation,question});
    if(!dialog.open)return;
-   output.replaceChildren();
-   const summary={
-    setup_required:'Finish the setup first.',blocked:'Existing draft classes block this setup.',
-    infeasible:'The current rules prevent a complete timetable.',inconclusive:'The check reached its time limit.',
-    up_to_date:'There are no more classes to place.',feasible:'The check found a valid placement for this setup.'
-   };
-   append('strong',summary[data.status]);
-   if(data.pending_count!==null)append('p',data.pending_count+' classes to place · '+data.retained_count+' draft classes kept');
+   pending.remove();const reply=message('');
+   append('strong',summary[data.status]||'Generation setup checked.',reply);
+   if(data.pending_count!==null)append('p',data.pending_count+' classes to place · '+data.retained_count+' draft classes kept',reply);
    if(data.issues.length){
-    const list=append('ul','');
+    const list=append('ul','',reply);
     data.issues.forEach(issue=>append('li',issue,list));
    }
-   if(data.answer)append('p',data.answer);
+   if(data.answer)append('p',data.answer,reply);
    else if(question){
-    append('p','Local AI is unavailable right now. Here is the built-in guidance.');
-    if(/publish|публикац|опубликов/i.test(question))append('p','Open Review draft, check the placements and conflicts, then publish separately when the draft is ready.');
+    append('p','Using built-in guidance for this answer.',reply);
+    if(/publish|публикац|опубликов/i.test(question))append('p','Open Review draft, check the placements and conflicts, then publish separately when the draft is ready.',reply);
     else append('p',data.mode==='rebuild'
      ?'Rebuild replaces unlocked classes. Locked classes are kept and the published timetable stays unchanged.'
-     :'Add missing classes preserves the current draft. Review the updated draft before publishing.');
+     :'Add missing classes preserves the current draft. Review the updated draft before publishing.',reply);
    }
-   if(data.status==='inconclusive')append('p','A longer generation run may still find a timetable.');
+   if(data.status==='inconclusive')append('p','A longer generation run may still find a timetable.',reply);
    const next=[];
    const issues=data.issues.join(' ');
    if(/room|capacity|equipment/i.test(issues))next.push(['Review room requirements',()=>document.querySelector('[data-generator-step="1"]')?.click()]);
    if(/assignment|teaching load/i.test(issues))next.push(['Open teaching loads',()=>stage2aNavigate('loads')]);
    if(data.status==='blocked'||data.status==='up_to_date')next.push(['Review draft',()=>document.getElementById('plan-review')?.click()]);
    if(next.length){
-    const links=append('div','');links.className='generator-assistant-actions';
+    const links=append('div','',reply);links.className='generator-assistant-actions';
     for(const [label,go] of next){
      const link=append('button',label,links);link.type='button';link.className='btn sm';
      link.onclick=()=>{dialog.close();go();};
     }
    }
-  }catch(error){if(dialog.open){output.replaceChildren();append('p',p45error(error));}}
+  }catch(error){if(dialog.open){pending.remove();message(p45error(error));}}
   finally{busy=false;output.setAttribute('aria-busy','false');buttons.forEach(button=>button.disabled=false);}
  }
  buttons.filter(button=>button.hasAttribute('data-assistant-question')).forEach(button=>{
   button.onclick=()=>ask(button.dataset.assistantQuestion);
  });
- form.onsubmit=event=>{event.preventDefault();if(input.value.trim())ask(input.value.trim());};
+ form.onsubmit=event=>{event.preventDefault();const question=input.value.trim();if(question){input.value='';input.style.height='auto';ask(question);}};
+ input.oninput=()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,100)+'px';};
+ input.onkeydown=event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();form.requestSubmit();}};
  dialog.querySelector('[data-assistant-close]').onclick=()=>dialog.close();
+ dialog.querySelector('[data-assistant-clear]').onclick=()=>{output.replaceChildren();message('Conversation cleared. Ask a question or check the current setup.');};
  document.body.append(dialog);
  s7CloseOnOutsideClick(dialog);
  dialog.addEventListener('close',()=>{dialog.remove();if(trigger.isConnected)trigger.focus();},{once:true});
