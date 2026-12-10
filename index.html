@@ -659,6 +659,25 @@ html[data-theme="dark"] .generator-assistant-context-label{color:#a5b4fc}
 .generator-assistant-send{width:40px;height:40px;padding:0;display:grid;place-items:center;border:0;border-radius:11px;background:#4f46e5;color:#fff;cursor:pointer}
 .generator-assistant-send:hover{background:#4338ca}
 .generator-assistant-send:disabled{opacity:.55;cursor:wait}
+/* Timetable assistant panel */
+.generator-assistant-header{background:linear-gradient(115deg,#242043,#43366d);min-height:88px}
+.generator-assistant-header .generator-assistant-title{color:white;font-size:20px!important}
+.generator-assistant-header .generator-assistant-subtitle{color:#e1dbf5}
+.generator-assistant-header .generator-assistant-icon-btn{color:white;border-color:#ffffff40;background:#ffffff10}
+.generator-assistant-avatar{background:#ffffff20;border:1px solid #ffffff50;border-radius:14px;width:42px;height:42px}
+.generator-assistant-context{border:0;border-left:3px solid var(--violet);border-radius:0;background:var(--surface2);margin-top:20px}
+.generator-assistant-context-pill{display:none}
+.generator-assistant-intro summary{cursor:pointer}
+.generator-assistant-prompts{display:grid;gap:6px;padding:16px 20px 6px}
+.generator-assistant-prompts .btn{width:100%;justify-content:flex-start;display:flex;align-items:center;gap:12px;padding:7px 12px;border-radius:12px;background:var(--surface);font-size:13px;min-height:42px}
+.assistant-action-icon{display:grid;place-items:center;width:29px;height:29px;border-radius:8px;background:#ede9fe;color:#5942af}
+.assistant-action-icon svg{width:16px;height:16px}
+.assistant-arrow{margin-left:auto;color:var(--muted);font-size:20px}
+.generator-assistant-result:empty:before{content:none}
+.generator-assistant-compose{background:var(--surface2)}
+.generator-assistant-form{background:var(--surface);border-radius:18px}
+.generator-assistant-send{border-radius:50%}
+@media(max-height:600px){.generator-assistant-header{min-height:0}.generator-assistant-prompts{display:flex;overflow-x:auto;flex-wrap:nowrap;padding-block:4px}.generator-assistant-prompts .btn{width:auto;flex:none}.assistant-action-icon,.assistant-arrow{display:none}}
 @media(max-width:480px){dialog.generator-assistant{width:100vw}.generator-assistant-header{padding:15px 16px}.generator-assistant-context{margin:12px 16px 0}.generator-assistant-intro{padding-inline:16px}.generator-assistant-result{padding-inline:16px}.generator-assistant-prompts{padding-inline:16px}.generator-assistant-form{grid-template-columns:minmax(0,1fr) 42px}}
 @media(prefers-reduced-motion:reduce){dialog.generator-assistant,dialog.generator-assistant::backdrop,.generator-assistant-message{transition:none;animation:none}}
 #app-view .page-wrap:has(.campus-generator) .head-row{display:none}
@@ -4297,8 +4316,8 @@ function openGenerationAssistant(trigger,readPayload){
  dialog.innerHTML=`<header class="generator-assistant-header"><div class="generator-assistant-title-wrap"><span class="generator-assistant-avatar" aria-hidden="true">${stage2aIcon('sparkles')}</span><div><h2 class="generator-assistant-title" id="generator-assistant-title">Timetable assistant</h2><p class="generator-assistant-subtitle"><span class="generator-assistant-dot" aria-hidden="true"></span><span>Gemini 3.1 Flash-Lite · no write access</span></p></div></div><div class="generator-assistant-head-actions"><button type="button" class="generator-assistant-icon-btn" data-assistant-clear title="Clear conversation" aria-label="Clear conversation">${stage2aIcon('refresh')}</button><button type="button" class="generator-assistant-icon-btn" data-assistant-close title="Close assistant" aria-label="Close assistant">${stage2aIcon('close')}</button></div></header>
  <div class="generator-assistant-context"><div><div class="generator-assistant-context-label">Generation setup</div><div class="generator-assistant-context-meta" data-assistant-context>Reading generation setup…</div></div><span class="generator-assistant-context-pill">Solver preflight</span></div>
  <details class="generator-assistant-intro"><summary>About data use</summary><p>Google Gemini receives your question and a summary of the setup. Free-tier prompts may be used to improve Google products. Omit personal information.</p></details>
+ <div class="generator-assistant-prompts"><button type="button" class="btn sm" data-assistant-question=""><span class="assistant-action-icon">${stage2aIcon('calendar')}</span>Check setup<span class="assistant-arrow" aria-hidden="true">›</span></button><button type="button" class="btn sm" data-assistant-question="Explain my generation mode and what it keeps."><span class="assistant-action-icon">${stage2aIcon('layers')}</span>Explain generation mode<span class="assistant-arrow" aria-hidden="true">›</span></button><button type="button" class="btn sm" data-assistant-question="What should I review before publishing?"><span class="assistant-action-icon">${stage2aIcon('publish')}</span>Before publication<span class="assistant-arrow" aria-hidden="true">›</span></button></div>
  <div class="generator-assistant-result" data-assistant-messages role="log" aria-live="polite" aria-relevant="additions text"></div>
- <div class="generator-assistant-prompts"><button type="button" class="btn sm" data-assistant-question="">Check setup</button><button type="button" class="btn sm" data-assistant-question="Explain my generation mode and what it keeps.">Explain generation mode</button><button type="button" class="btn sm" data-assistant-question="What should I review before publishing?">Before publication</button></div>
  <div class="generator-assistant-compose"><form class="generator-assistant-form"><label><textarea aria-label="Message the timetable assistant" maxlength="500" required rows="1"></textarea></label><button type="submit" class="generator-assistant-send" aria-label="Send question">${stage2aIcon('send')}</button></form></div>`;
  const form=dialog.querySelector('form'),input=dialog.querySelector('textarea');
  const output=dialog.querySelector('.generator-assistant-result');
