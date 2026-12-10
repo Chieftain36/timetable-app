@@ -81,7 +81,8 @@ async def explain_plan(question: str, facts: dict[str, Any], *, private_values: 
     payload = {
         'systemInstruction': {'parts': [{'text': _SYSTEM}]},
         'contents': [{'role': 'user', 'parts': [{'text': prompt}]}],
-        'generationConfig': {'temperature': 0.3, 'maxOutputTokens': 500},
+        # Keep Gemini 3.x generation defaults for model compatibility.
+        'generationConfig': {'maxOutputTokens': 500},
     }
     url = f'https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent'
 
