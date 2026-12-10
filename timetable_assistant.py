@@ -33,6 +33,8 @@ def _provider_error(error: httpx.HTTPStatusError) -> str:
         return 'Gemini could not find the selected model or API endpoint (HTTP 404). Check model access for this API key.'
     if status == 429:
         return 'Gemini rate limit or free-tier quota was reached (HTTP 429). Check Google AI Studio usage and try again later.'
+    if status == 503:
+        return 'Gemini is temporarily overloaded (HTTP 503), not a key or quota error. It was retried once; please try again shortly.'
     if 400 <= status < 500:
         return 'Gemini rejected the request (HTTP ' + str(status) + '). Check the model configuration and request limits.'
     return 'Gemini service returned an error (HTTP ' + str(status) + '). Try again later.'
@@ -89,9 +91,13 @@ async def explain_plan(question: str, facts: dict[str, Any], *, private_values: 
     async with _model_slot:
         try:
             async with httpx.AsyncClient(timeout=httpx.Timeout(18, connect=5), trust_env=False) as client:
-                response = await asyncio.wait_for(client.post(
-                    url, headers={'x-goog-api-key': api_key}, json=payload,
-                ), timeout=20)
+                for attempt in range(2):
+                    response = await asyncio.wait_for(client.post(
+                        url, headers={'x-goog-api-key': api_key}, json=payload,
+                    ), timeout=20)
+                    if response.status_code != 503 or attempt == 1:
+                        break
+                    await asyncio.sleep(1)
             response.raise_for_status()
             data = response.json()
             parts = data['candidates'][0]['content']['parts']
