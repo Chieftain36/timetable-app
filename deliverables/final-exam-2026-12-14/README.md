@@ -8,7 +8,7 @@ The repository contains the application source, its seven-sprint implementation,
 
 ## Examination materials
 
-- Final project documentation.pdf combines the latest report with a short deployment and verification update.
+- Final project documentation.pdf is the authoritative Project_final.pdf supplied by the project owner. It replaces the earlier assembled report.
 - Documentation update.docx and .pdf contain the deployment, architecture and verification update.
 - Commission usability tasks.docx and .pdf contain independent scenarios for the examination commission.
 - Submission comments.txt contains separated draft comments for the course submission. It deliberately contains no login passwords.
