@@ -938,6 +938,11 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
 @media(max-width:600px){.catalog-filters{grid-template-columns:1fr}.catalog-filters [data-catalog-clear]{justify-self:end}}
 .catalog-select-field{min-width:0}
 .catalog-select-field.has-search{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:5px;align-items:end}
+.catalog-select-field.assignment-picker.has-search{display:grid;grid-template-columns:1fr;gap:4px}
+.assignment-picker label select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.catalog-select-field.assignment-picker .catalog-select-action{width:100%;justify-content:space-between;text-align:left;padding:10px 12px;height:auto;min-height:40px}
+.assignment-picker .catalog-select-action:after{content:'⌄'}
+@media(min-width:1100px){.group-directory-layout{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,2fr);align-items:start;gap:20px}.group-directory-layout #entity-form{display:grid;grid-template-columns:1fr}}
 .catalog-select-field.has-search label{min-width:0}
 .catalog-select-field .catalog-select-action{width:36px;min-height:40px;padding:0}
 .catalog-select-action[hidden]{display:none}
@@ -2318,6 +2323,11 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
           ${key === 'slots' ? '</section>' : ''}
           ${key === 'slots' ? renderSlotTable(rows) : renderEntityTable(config, rows)}
         `;
+        if(key==='groups'){
+          const form=document.querySelector('#entity-form');
+          const directory=document.querySelector('.campus-register');
+          if(directory){const layout=document.createElement('div');layout.className='group-directory-layout';form.before(layout);layout.append(form,directory);}
+        }
         if (key === 'slots') { renderBulkBuilder(); setupSlotActions(); return; }
         if (key === 'users') {setupUserActions();appendStudentLinks();}
         if (['courses','rooms','groups','instructors'].includes(key)) {
@@ -2382,7 +2392,8 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
         if(select.closest('#plan-load-form'))return;
         let state=longSelects.get(select);
         const optionCount=[...select.options].filter(option=>!option.hidden).length;
-        if(!state&&optionCount<12)return;
+        const inlineSearch=!!select.closest('.planning-assignment')&&['course_id','instructor_id'].includes(select.name);
+        if(!state&&!inlineSearch&&optionCount<12)return;
         if(!state){
           const caption=(select.getAttribute('aria-label')||select.labels[0]?.firstChild?.textContent||'options').trim()||'options';
           const wrapper=document.createElement('div');wrapper.className='catalog-select-field';
@@ -2410,7 +2421,13 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
               .map(option=>`<button type="button" data-s7-option="${escapeHtml(option.value)}" aria-pressed="${option.selected}">${escapeHtml(option.textContent)}</button>`).join('');
           });
         }
-        const enabled=optionCount>=12&&!select.disabled;
+        const enabled=(inlineSearch||optionCount>=12)&&!select.disabled;
+        if(inlineSearch){
+          state.wrapper.classList.add('assignment-picker');select.tabIndex=-1;
+          const syncCaption=()=>{state.trigger.textContent=select.selectedOptions[0]?.textContent||'Choose';state.trigger.setAttribute('aria-label',select.name.replace('_id','')+' '+state.trigger.textContent);};
+          syncCaption();
+          if(!select.dataset.captionBound){select.dataset.captionBound='1';select.addEventListener('change',syncCaption);}
+        }
         state.wrapper.classList.toggle('has-search',enabled);
         state.trigger.hidden=!enabled;
         if(!enabled&&state.picker.matches(':popover-open'))state.picker.hidePopover();
@@ -2428,7 +2445,7 @@ html[data-theme="dark"] #app-view .request-status-pending{color:var(--violet)}
         }
       }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
       const REFERENCE_DEMO_GROUP = 'SDU-REF';
-      function isHiddenPersonalGroup(name){return name===REFERENCE_DEMO_GROUP||String(name||'').startsWith('Personal roster: ');}
+      function isHiddenPersonalGroup(name){return name==='SDU-Student Nurdaulet 2026-2027'||name===REFERENCE_DEMO_GROUP||String(name||'').startsWith('Personal roster: ');}
       function isReferenceGroup(group){return isHiddenPersonalGroup(group.code||group.name);}
       function studentGroupLabel(name, academicYear){
         if (isHiddenPersonalGroup(name)) return '';

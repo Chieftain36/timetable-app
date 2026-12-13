@@ -1,0 +1,75 @@
+﻿Comment 1 — Deployment links
+https://timetable-app-oa6b.onrender.com/
+
+Comment 2 — Login credentials
+[Insert dedicated exam usernames and passwords for Admin, Coordinator, Instructor and Student in the restricted submission. Confirm account ownership before posting.]
+
+Comment 3 — Personal timetable
+Role: Student
+You are planning Tuesday, 8 December 2026. For INF451 section 15-P, tell a classmate when and where to meet.
+Expected outcome: The published timetable identifies 09:30–10:20 in D309.
+
+Comment 4 — Personal timetable export
+Role: Student
+A classmate needs an offline copy of the published week of 7 December 2026. Produce a PDF, then independently produce a spreadsheet for the same week.
+Expected outcome: Both files open. The visible weekday, time and room for INF451 agree across formats.
+
+Comment 5 — Instructor schedule and availability
+Role: Instructor
+For the week of 7 December 2026, report one class on your teaching timetable and whether your recorded availability allows teaching in its interval.
+Expected outcome: Identify the course, weekday and time. Distinguish a recorded availability preference or block from an existing class.
+
+Comment 6 — Teaching assignments and catalog
+Role: Admin
+You are preparing the next teaching plan. Identify the saved assignments currently available and find the official title of course INF451.
+Expected outcome: Report the assignments’ groups, instructors and weekly loads, and identify Project management information system.
+
+Comment 7 — Generation readiness without AI
+Role: Admin
+The faculty wants to add missing teaching from saved assignments while keeping existing classes. Assess the current draft independently of the AI assistant. Leave the timetable unchanged.
+Expected outcome: State whether more classes are needed or which scheduling condition requires attention.
+
+Comment 8 — Generation readiness with AI
+Role: Admin
+For the same saved assignments, obtain the assistant’s explanation of how locked classes affect generation. Leave the timetable unchanged.
+Expected outcome: The answer addresses locked classes. Record the recommendation or the exact service error. The draft remains available for the independent comparison.
+
+Comment 9 — Room availability
+Role: Admin
+A lecturer needs room G101 on Monday at 08:30. Using the imported timetable across available semesters, establish whether the 08:30–09:20 interval is free. Find one occupied interval for comparison.
+Expected outcome: Monday 08:30–09:20 is free in the checked dataset. Give a weekday, time and listed course for the occupied interval.
+
+Comment 10 — Instructor workload
+Role: Coordinator
+The faculty is reviewing 2026–2027 semester 1. Choose an instructor with classes in the imported timetable and report their course coverage and total teaching time.
+Expected outcome: The evaluator can identify the semester, instructor, course coverage and teaching time from the same selection.
+
+Comment 11 — Conflict review
+Role: Admin
+A colleague proposes using D309 for a second class on Tuesday, 8 December 2026 at 09:30. Evaluate the proposal against the published timetable.
+Expected outcome: Identify the overlap with INF451 section 15-P and explain which resource would be double-booked.
+
+Comment 12 — Versions and publication review
+Role: Admin
+Before releasing another timetable, compare the existing published version with the working draft and summarize what the next release would change. Keep the current publication in place.
+Expected outcome: Identify the current version and at least one difference, or record that there are zero differences.
+
+Comment 13 — Change requests and history
+Role: Admin
+The coordinator is reviewing historical timetable changes. Identify one existing request, report its status, and identify one recorded change with its available before and after details.
+Expected outcome: Report the request and status plus a dated event and the recorded difference. An event that creates a record may have only an after state.
+
+Comment 14 — Manual placement and draft generation
+Role: Admin · isolated exam copy
+A new practice section needs two 50-minute INF451 classes each week. In a disposable copy with a test group of 30, a qualified instructor and two eligible intervals, produce a draft and preserve an existing locked class. Repeat independently from a reset copy using manual placement.
+Expected outcome: Both approaches produce two valid weekly placements. The locked class keeps its room and time, and the published timetable is unchanged.
+
+Comment 15 — Publication and student access
+Role: Admin and Student · isolated exam copy
+An approved working draft contains a room change for INF451 section 15-P. Release the reviewed revision and establish what the assigned student sees for that class.
+Expected outcome: A new published version exists. The linked student sees the revised room; the prior version remains available for review.
+
+Comment 16 — Instructor change request
+Role: Instructor and Admin · isolated exam copy
+Your assigned Thursday class needs to move to an eligible Friday interval. Submit a request with the reason “Faculty exam rehearsal”. Independently evaluate the request as the reviewing administrator.
+Expected outcome: The request retains the proposed change and reason, and its final status reflects the administrator’s decision.
